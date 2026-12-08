@@ -538,3 +538,103 @@ function self_bleu(array $segments, int $maxOrder = 4): array
 {
     return selfBleu($segments, $maxOrder);
 }
+
+/**
+ * Single-reference LCS-based ROUGE-L precision, recall, and F-beta (Lin 2004).
+ *
+ * @param list<string> $candidate
+ * @param list<string> $reference
+ *
+ * @return array<string, mixed>
+ */
+function rougeL(array $candidate, array $reference, mixed $beta = 1.0): array
+{
+    if (! array_is_list($candidate) || ! array_is_list($reference)) {
+        throw new InvalidArgumentException('Expected two lists of strings');
+    }
+
+    foreach ($candidate as $unit) {
+        if (! is_string($unit)) {
+            throw new InvalidArgumentException('Expected two lists of strings');
+        }
+    }
+
+    foreach ($reference as $unit) {
+        if (! is_string($unit)) {
+            throw new InvalidArgumentException('Expected two lists of strings');
+        }
+    }
+
+    if ((! is_int($beta) && ! is_float($beta)) || ! is_finite((float) $beta) || $beta <= 0) {
+        throw new InvalidArgumentException('beta must be a positive finite number');
+    }
+
+    $betaF = (float) $beta;
+    $c = count($candidate);
+    $r = count($reference);
+    $base = [
+        'beta' => $betaF,
+        'candidateLength' => $c,
+        'referenceLength' => $r,
+        'unit' => 'caller-supplied string',
+        'formulaVersion' => '1.0',
+    ];
+    if ($r === 0 || $c === 0) {
+        return $base + [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => $r === 0 ? 'No reference tokens available' : 'No candidate tokens available',
+            'lcsLength' => 0,
+            'precision' => null,
+            'recall' => null,
+            'fBeta' => null,
+        ];
+    }
+
+    $a = $c >= $r ? $candidate : $reference;
+    $b = $c >= $r ? $reference : $candidate;
+    $bLen = count($b);
+    $dp = array_fill(0, $bLen + 1, 0);
+    foreach ($a as $tokA) {
+        $prev = 0;
+        for ($j = 1; $j <= $bLen; ++$j) {
+            $temp = $dp[$j];
+            if ($tokA === $b[$j - 1]) {
+                $dp[$j] = $prev + 1;
+            } elseif ($dp[$j - 1] > $dp[$j]) {
+                $dp[$j] = $dp[$j - 1];
+            }
+
+            $prev = $temp;
+        }
+    }
+
+    $lcs = $dp[$bLen];
+    $precision = (float) $lcs / $c;
+    $recall = (float) $lcs / $r;
+    $inv = $betaF > 1.0 ? 1.0 / $betaF : $betaF;
+    $square = $inv * $inv;
+    $weight = $betaF > 1.0 ? 1.0 / (1.0 + $square) : $square / (1.0 + $square);
+    $fBeta = $lcs > 0 ? ($precision * $recall) / ($weight * $precision + (1.0 - $weight) * $recall) : 0.0;
+
+    return $base + [
+        'kind' => 'observed',
+        'value' => $fBeta,
+        'reason' => null,
+        'lcsLength' => $lcs,
+        'precision' => $precision,
+        'recall' => $recall,
+        'fBeta' => $fBeta,
+    ];
+}
+
+/**
+ * @param list<string> $candidate
+ * @param list<string> $reference
+ *
+ * @return array<string, mixed>
+ */
+function rouge_l(array $candidate, array $reference, mixed $beta = 1.0): array
+{
+    return rougeL($candidate, $reference, $beta);
+}

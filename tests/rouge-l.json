@@ -1,0 +1,177 @@
+[
+  {
+    "candidate": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "reference": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "beta": 1.0,
+    "expected": {
+      "kind": "observed",
+      "value": 1.0,
+      "reason": null,
+      "lcsLength": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "fBeta": 1.0
+    }
+  },
+  {
+    "candidate": [
+      "a",
+      "c",
+      "e"
+    ],
+    "reference": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "beta": 1.0,
+    "expected": {
+      "kind": "observed",
+      "value": 0.75,
+      "reason": null,
+      "lcsLength": 3,
+      "precision": 1.0,
+      "recall": 0.6,
+      "fBeta": 0.75
+    }
+  },
+  {
+    "candidate": [
+      "a",
+      "b",
+      "c"
+    ],
+    "reference": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "beta": 2.0,
+    "expected": {
+      "kind": "observed",
+      "value": 0.6521739130434783,
+      "reason": null,
+      "lcsLength": 3,
+      "precision": 1.0,
+      "recall": 0.6,
+      "fBeta": 0.6521739130434783
+    }
+  },
+  {
+    "candidate": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "reference": [
+      "a",
+      "b",
+      "c"
+    ],
+    "beta": 0.5,
+    "expected": {
+      "kind": "observed",
+      "value": 0.6521739130434783,
+      "reason": null,
+      "lcsLength": 3,
+      "precision": 0.6,
+      "recall": 1.0,
+      "fBeta": 0.6521739130434783
+    }
+  },
+  {
+    "candidate": [
+      "x",
+      "y"
+    ],
+    "reference": [
+      "a",
+      "b",
+      "c"
+    ],
+    "beta": 1.0,
+    "expected": {
+      "kind": "observed",
+      "value": 0.0,
+      "reason": null,
+      "lcsLength": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "fBeta": 0.0
+    }
+  },
+  {
+    "candidate": [],
+    "reference": [
+      "a",
+      "b"
+    ],
+    "beta": 1.0,
+    "expected": {
+      "kind": "unavailable",
+      "value": null,
+      "reason": "No candidate tokens available",
+      "lcsLength": 0,
+      "precision": null,
+      "recall": null,
+      "fBeta": null
+    }
+  },
+  {
+    "candidate": [
+      "a",
+      "b"
+    ],
+    "reference": [],
+    "beta": 1.0,
+    "expected": {
+      "kind": "unavailable",
+      "value": null,
+      "reason": "No reference tokens available",
+      "lcsLength": 0,
+      "precision": null,
+      "recall": null,
+      "fBeta": null
+    }
+  },
+  {
+    "candidate": [
+      "राम",
+      "वन",
+      "गए"
+    ],
+    "reference": [
+      "राम",
+      "अयोध्या",
+      "से",
+      "वन",
+      "गए"
+    ],
+    "beta": 1.0,
+    "expected": {
+      "kind": "observed",
+      "value": 0.75,
+      "reason": null,
+      "lcsLength": 3,
+      "precision": 1.0,
+      "recall": 0.6,
+      "fBeta": 0.75
+    }
+  }
+]

@@ -1,0 +1,286 @@
+{
+  "syllablesAndMatras": [
+    {
+      "text": "कमल",
+      "language": "sanskrit",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 3,
+      "syllables": [
+        "क",
+        "म",
+        "ल"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 1,
+      "matraCount": 3,
+      "pattern": "LLL"
+    },
+    {
+      "text": "कमल",
+      "language": "hindi",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 2,
+      "syllables": [
+        "क",
+        "मल"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 0,
+      "matraCount": 3,
+      "pattern": "LG"
+    },
+    {
+      "text": "प्रेम",
+      "language": "sanskrit",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 2,
+      "syllables": [
+        "प्रे",
+        "म"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 0,
+      "matraCount": 3,
+      "pattern": "GL"
+    },
+    {
+      "text": "प्रेम",
+      "language": "hindi",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 1,
+      "syllables": [
+        "प्रेम"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 0,
+      "matraCount": 2,
+      "pattern": "G"
+    },
+    {
+      "text": "आत्मा",
+      "language": "sanskrit",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 2,
+      "syllables": [
+        "आ",
+        "त्मा"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 0,
+      "matraCount": 4,
+      "pattern": "GG"
+    },
+    {
+      "text": "अग्र",
+      "language": "sanskrit",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 2,
+      "syllables": [
+        "अ",
+        "ग्र"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 0,
+      "matraCount": 3,
+      "pattern": "GL"
+    },
+    {
+      "text": "श्रीगुरु चरन।",
+      "language": "awadhi",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 6,
+      "syllables": [
+        "श्री",
+        "गु",
+        "रु",
+        "च",
+        "र",
+        "न"
+      ],
+      "wordCount": 2,
+      "polysyllabicWordCount": 2,
+      "matraCount": 7,
+      "pattern": "GLLLLL"
+    },
+    {
+      "text": "ગુજરાત",
+      "language": "gujarati",
+      "anusvaraAddsWeight": true,
+      "syllableCount": 2,
+      "syllables": [
+        "ગુજ",
+        "રાત"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 0,
+      "matraCount": 4,
+      "pattern": "GG"
+    },
+    {
+      "text": "મારું",
+      "language": "gujarati",
+      "anusvaraAddsWeight": false,
+      "syllableCount": 2,
+      "syllables": [
+        "મા",
+        "રું"
+      ],
+      "wordCount": 1,
+      "polysyllabicWordCount": 0,
+      "matraCount": 3,
+      "pattern": "GL"
+    }
+  ],
+  "hindiCountsCase": {
+    "inputs": [
+      60,
+      20,
+      20,
+      10,
+      25
+    ],
+    "awl": 3.0,
+    "juk": 20.0,
+    "rh1": 4.28,
+    "rh2": 4.421
+  },
+  "mciCases": [
+    {
+      "heavy": 3,
+      "classified": 4,
+      "kind": "observed",
+      "value": 75.0
+    },
+    {
+      "heavy": 0,
+      "classified": 0,
+      "kind": "unavailable",
+      "value": null
+    }
+  ],
+  "indicReadability": [
+    {
+      "text": "कमल प्रेम आत्मा अग्र।",
+      "language": "hindi",
+      "rh1Kind": "observed",
+      "rh1Value": 2.4750000000000005,
+      "rh2Kind": "observed",
+      "rh2Value": 4.0435,
+      "mciValue": 71.42857142857143
+    },
+    {
+      "text": "મારું ગુજરાત।",
+      "language": "gujarati",
+      "rh1Kind": "N/A",
+      "rh1Value": null,
+      "rh2Kind": "N/A",
+      "rh2Value": null,
+      "mciValue": 100.0
+    }
+  ],
+  "textCounts": [
+    {
+      "original": "राम\nसीता।\n",
+      "status": "observed",
+      "scalarCount": 10,
+      "graphemeCount": 7,
+      "wordCount": 2,
+      "sentenceCount": 1,
+      "lineCount": 3,
+      "nonEmptyLineCount": 2,
+      "wordBoundaryPolicy": "whitespace-delimited-nonempty",
+      "sentenceTerminatorPolicy": "ascii-and-indic-danda-terminators"
+    },
+    {
+      "original": "",
+      "status": "observed",
+      "scalarCount": 0,
+      "graphemeCount": 0,
+      "wordCount": 0,
+      "sentenceCount": 0,
+      "lineCount": 1,
+      "nonEmptyLineCount": 0,
+      "wordBoundaryPolicy": "whitespace-delimited-nonempty",
+      "sentenceTerminatorPolicy": "ascii-and-indic-danda-terminators"
+    }
+  ],
+  "compression": [
+    {
+      "original": "कमल कमल कमल कमल",
+      "kind": "observed",
+      "value": 1.6956521739130435,
+      "inverseRatio": 0.5897435897435898,
+      "uncompressedBytes": 39,
+      "compressedBytes": 23,
+      "encoding": "utf-8",
+      "algorithm": "deterministic-lz77-utf8-v1",
+      "reason": null
+    },
+    {
+      "original": "a",
+      "kind": "observed",
+      "value": 0.5,
+      "inverseRatio": 2.0,
+      "uncompressedBytes": 1,
+      "compressedBytes": 2,
+      "encoding": "utf-8",
+      "algorithm": "deterministic-lz77-utf8-v1",
+      "reason": null
+    },
+    {
+      "original": "",
+      "kind": "unavailable",
+      "value": null,
+      "inverseRatio": null,
+      "uncompressedBytes": 0,
+      "compressedBytes": 0,
+      "encoding": "utf-8",
+      "algorithm": "deterministic-lz77-utf8-v1",
+      "reason": "Empty input has zero UTF-8 bytes"
+    }
+  ],
+  "offsetDivergence": {
+    "source": "क्ष  क॑",
+    "target": "kṣa ká",
+    "status": "observed",
+    "sourceScalarCount": 7,
+    "targetScalarCount": 7,
+    "causes": [
+      "conjunct-expansion-contraction",
+      "unicode-normalization-difference",
+      "vedic-accent-reattachment",
+      "whitespace-or-override-change",
+      "schwa-or-vowel-length-rewriting"
+    ]
+  },
+  "conversionLoss": [
+    {
+      "source": "राम",
+      "rendered": "ram",
+      "profile": "plainEnglish",
+      "direction": "brahmic_to_latin",
+      "kind": "observed",
+      "renderingIsInjective": false,
+      "hasEmbeddedMetadata": false,
+      "requiresEnvelopeForExactRecovery": true,
+      "collapsedDistinctions": [
+        "vowel-length-neutralization",
+        "diacritic-place-collapse",
+        "schwa-deletion"
+      ]
+    },
+    {
+      "source": "ॽ",
+      "rendered": "ઽ",
+      "profile": "extendedIndic",
+      "direction": "deva_to_gujr",
+      "kind": "observed",
+      "renderingIsInjective": false,
+      "hasEmbeddedMetadata": false,
+      "requiresEnvelopeForExactRecovery": true,
+      "collapsedDistinctions": [
+        "glottal-stop-to-avagraha-fallback"
+      ]
+    }
+  ]
+}

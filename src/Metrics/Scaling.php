@@ -6,6 +6,8 @@ namespace Lipimala\Metrics;
 
 use InvalidArgumentException;
 
+use function Lipimala\inspectUnicodeScalars;
+
 /**
  * @internal
  */
@@ -523,4 +525,138 @@ function vocD(array $tokens, int $seed = 1, int $trials = 100, ?array $sampleSiz
 function voc_d(array $tokens, int $seed = 1, int $trials = 100, ?array $sample_sizes = null): array
 {
     return vocD($tokens, $seed, $trials, $sample_sizes);
+}
+
+/**
+ * Compute Ure's lexical density (proportion and percentage) from token counts.
+ *
+ * @return array<string, mixed>
+ */
+function lexicalDensity(int $lexicalCount, int $totalCount): array
+{
+    if ($lexicalCount < 0 || $totalCount < 0 || $lexicalCount > $totalCount || $totalCount > 9007199254740991) {
+        throw new InvalidArgumentException('Counts must be nonnegative safe integers with lexicalCount <= totalCount');
+    }
+
+    $base = [
+        'lexicalCount' => $lexicalCount,
+        'totalCount' => $totalCount,
+        'numerator' => $lexicalCount,
+        'denominator' => $totalCount,
+        'unit' => 'ratio',
+        'formulaVersion' => '1.0',
+    ];
+    if ($totalCount === 0) {
+        return $base + [
+            'kind' => 'unavailable',
+            'value' => null,
+            'proportion' => null,
+            'percentage' => null,
+            'reason' => 'No tokens supplied',
+        ];
+    }
+
+    $proportion = (float) $lexicalCount / $totalCount;
+
+    return $base + [
+        'kind' => 'observed',
+        'value' => $proportion,
+        'proportion' => $proportion,
+        'percentage' => $proportion * 100.0,
+        'reason' => null,
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function lexical_density(int $lexical_count, int $total_count): array
+{
+    return lexicalDensity($lexical_count, $total_count);
+}
+
+/**
+ * Compute cross-port deterministic LZ77 UTF-8 byte compression ratio.
+ *
+ * @return array<string, mixed>
+ */
+function compressionRatio(string $text): array
+{
+    $scalarRes = inspectUnicodeScalars($text);
+    if ($scalarRes['scalars'] === null) {
+        return [
+            'original' => $text,
+            'kind' => 'unavailable',
+            'value' => null,
+            'inverseRatio' => null,
+            'uncompressedBytes' => null,
+            'compressedBytes' => null,
+            'encoding' => 'utf-8',
+            'algorithm' => 'deterministic-lz77-utf8-v1',
+            'reason' => 'Invalid Unicode scalar input',
+        ];
+    }
+
+    $n = strlen($text);
+    if ($n === 0) {
+        return [
+            'original' => $text,
+            'kind' => 'unavailable',
+            'value' => null,
+            'inverseRatio' => null,
+            'uncompressedBytes' => 0,
+            'compressedBytes' => 0,
+            'encoding' => 'utf-8',
+            'algorithm' => 'deterministic-lz77-utf8-v1',
+            'reason' => 'Empty input has zero UTF-8 bytes',
+        ];
+    }
+
+    $compressedBytes = 0;
+    $pos = 0;
+    while ($pos < $n) {
+        $bestLen = 0;
+        $windowStart = max(0, $pos - 255);
+        $maxLen = min(255, $n - $pos);
+        if ($maxLen >= 3) {
+            for ($cand = $windowStart; $cand < $pos; ++$cand) {
+                $length = 0;
+                while ($length < $maxLen && $text[$cand + $length] === $text[$pos + $length]) {
+                    ++$length;
+                }
+
+                if ($length > $bestLen) {
+                    $bestLen = $length;
+                }
+            }
+        }
+
+        if ($bestLen >= 3) {
+            $compressedBytes += 3;
+            $pos += $bestLen;
+        } else {
+            $compressedBytes += 2;
+            ++$pos;
+        }
+    }
+
+    return [
+        'original' => $text,
+        'kind' => 'observed',
+        'value' => (float) $n / $compressedBytes,
+        'inverseRatio' => (float) $compressedBytes / $n,
+        'uncompressedBytes' => $n,
+        'compressedBytes' => $compressedBytes,
+        'encoding' => 'utf-8',
+        'algorithm' => 'deterministic-lz77-utf8-v1',
+        'reason' => null,
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function compression_ratio(string $text): array
+{
+    return compressionRatio($text);
 }

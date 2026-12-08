@@ -331,7 +331,7 @@ final class ForwardConverter
                     continue;
                 }
 
-                $nextConsonant = $this->matchContextualConsonant($chars, $i, $options, true);
+                $nextConsonant = $this->matchContextualConsonant($chars, $i, $options);
                 if ($nextConsonant !== null) {
                     $out[] = $this->c->virama;
                     if ($deferredAccents !== []) {
@@ -440,7 +440,7 @@ final class ForwardConverter
                 continue;
             }
 
-            $consonant = $this->matchContextualConsonant($chars, $i, $options, false);
+            $consonant = $this->matchContextualConsonant($chars, $i, $options);
             if ($consonant !== null) {
                 if ($deferredAccents !== []) {
                     array_push($out, ...$deferredAccents);
@@ -587,7 +587,7 @@ final class ForwardConverter
     }
 
     /** @param list<string> $chars */
-    private function matchContextualConsonant(array $chars, int $i, object $options, bool $pendingConsonant): ?string
+    private function matchContextualConsonant(array $chars, int $i, object $options): ?string
     {
         if ($i >= count($chars)) {
             return null;

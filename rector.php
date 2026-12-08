@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
 use Rector\CodingStyle\Rector\Use_\SeparateMultiUseImportsRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\If_\ReduceAlwaysFalseIfOrRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Set\ValueObject\SetList;
 use Rector\ValueObject\PhpVersion;
@@ -36,6 +37,9 @@ return RectorConfig::configure()
 
         SeparateMultiUseImportsRector::class,
         CatchExceptionNameMatchingTypeRector::class,
+        // PHP does not enforce PHPDoc @param list<...> / string types at runtime,
+        // so runtime array_is_list() and element-type guards must remain intact.
+        ReduceAlwaysFalseIfOrRector::class,
     ])
     ->withComposerBased(
         phpunit: true,

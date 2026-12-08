@@ -425,3 +425,95 @@ function probability_calibration(array $expected, array $probabilities, int $num
 {
     return probabilityCalibration($expected, $probabilities, $num_bins);
 }
+
+/**
+ * Build confusion matrix from aligned string labels and compute micro/macro F1.
+ *
+ * @param list<string|null> $expected
+ * @param list<string|null> $predicted
+ * @param list<string> $labels
+ *
+ * @return array<string, mixed>
+ */
+function multiclassClassificationMetrics(array $expected, array $predicted, array $labels): array
+{
+    if (! array_is_list($expected) || ! array_is_list($predicted) || ! array_is_list($labels)) {
+        throw new InvalidArgumentException('Expected lists of labels');
+    }
+
+    $labelIndex = [];
+    foreach ($labels as $i => $label) {
+        if (! is_string($label)) {
+            throw new InvalidArgumentException('Declared labels must be strings');
+        }
+
+        if (array_key_exists($label, $labelIndex)) {
+            throw new InvalidArgumentException('Declared labels must be unique');
+        }
+
+        $labelIndex[$label] = $i;
+    }
+
+    foreach ($expected as $item) {
+        if ($item !== null && ! is_string($item)) {
+            throw new InvalidArgumentException('Labels must be strings or null');
+        }
+    }
+
+    foreach ($predicted as $item) {
+        if ($item !== null && ! is_string($item)) {
+            throw new InvalidArgumentException('Labels must be strings or null');
+        }
+    }
+
+    if (count($expected) !== count($predicted)) {
+        throw new InvalidArgumentException('Expected and predicted lists must have equal length');
+    }
+
+    $k = count($labels);
+    $matrix = array_fill(0, $k, array_fill(0, $k, 0));
+    $evaluated = 0;
+    foreach ($expected as $i => $actual) {
+        $guess = $predicted[$i];
+        if ($actual === null || $guess === null) {
+            continue;
+        }
+
+        if (! array_key_exists($actual, $labelIndex) || ! array_key_exists($guess, $labelIndex)) {
+            throw new InvalidArgumentException('Observed label is not in declared labels');
+        }
+
+        ++$matrix[$labelIndex[$actual]][$labelIndex[$guess]];
+        ++$evaluated;
+    }
+
+    $confusion = multiclassConfusionMetrics($matrix);
+    $classes = [];
+    foreach ($confusion['classes'] as $i => $entry) {
+        $classes[] = $entry + ['label' => $labels[$i]];
+    }
+
+    $total = count($expected);
+    $excluded = $total - $evaluated;
+
+    return array_merge($confusion, [
+        'classes' => $classes,
+        'labels' => $labels,
+        'totalItems' => $total,
+        'evaluatedItems' => $evaluated,
+        'excludedItems' => $excluded,
+        'coverage' => $total > 0 ? (float) $evaluated / $total : null,
+    ]);
+}
+
+/**
+ * @param list<string|null> $expected
+ * @param list<string|null> $predicted
+ * @param list<string> $labels
+ *
+ * @return array<string, mixed>
+ */
+function multiclass_classification_metrics(array $expected, array $predicted, array $labels): array
+{
+    return multiclassClassificationMetrics($expected, $predicted, $labels);
+}

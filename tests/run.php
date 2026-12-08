@@ -21,10 +21,12 @@ use function Lipimala\Metrics\fleschReadingEase;
 use function Lipimala\Metrics\gunningFogIndex;
 use function Lipimala\Metrics\heapsLawFit;
 use function Lipimala\Metrics\jensenShannonDivergence;
+use function Lipimala\Metrics\lexicalDensity;
 use function Lipimala\Metrics\likelihoodRatioG2;
 use function Lipimala\Metrics\logRatio;
 use function Lipimala\Metrics\mutualInformation;
 use function Lipimala\Metrics\pointwiseMutualInformation;
+use function Lipimala\Metrics\rougeL;
 use function Lipimala\Metrics\selfBleu;
 use function Lipimala\Metrics\smogIndex;
 use function Lipimala\Metrics\smoothedDistribution;
@@ -43,6 +45,7 @@ use function Lipimala\Validation\clusterBootstrap;
 use function Lipimala\Validation\exactPairedSignFlip;
 use function Lipimala\Validation\intraclassCorrelation;
 use function Lipimala\Validation\krippendorffAlpha;
+use function Lipimala\Validation\multiclassClassificationMetrics;
 use function Lipimala\Validation\multiclassConfusionMetrics;
 use function Lipimala\Validation\pairedPermutationTest;
 use function Lipimala\Validation\pairedRankBiserial;
@@ -94,27 +97,40 @@ use Lipimala\Unicode;
 use Lipimala\UnicodeData;
 use Lipimala\UnicodeNormalizationForm;
 
+use function Lipimala\classifyOffsetDivergence;
+use function Lipimala\detectLatinSchemes;
 use function Lipimala\embedExactSourceMetadata;
 use function Lipimala\hasEmbeddedExactSource;
+use function Lipimala\inspectAksaras;
+use function Lipimala\inspectConjuncts;
+use function Lipimala\inspectConversionLoss;
 use function Lipimala\inspectGraphemeFrequencies;
 use function Lipimala\inspectGraphemes;
 use function Lipimala\inspectLfLines;
+use function Lipimala\inspectMatras;
 use function Lipimala\inspectMovingAverageTtr;
 use function Lipimala\inspectScalarFrequencies;
+use function Lipimala\inspectScriptSpans;
+use function Lipimala\inspectSyllables;
+use function Lipimala\inspectTextCounts;
 use function Lipimala\inspectTokenStatistics;
 use function Lipimala\inspectUnicodeScalars;
 use function Lipimala\Metrics\adjacentCohesion;
 use function Lipimala\Metrics\burrowsDelta;
 use function Lipimala\Metrics\comparatorNovelty;
+use function Lipimala\Metrics\compressionRatio;
 use function Lipimala\Metrics\constraintInformation;
 use function Lipimala\Metrics\constraintSatisfaction;
 use function Lipimala\Metrics\cosineSimilarity;
 use function Lipimala\Metrics\hdD;
 use function Lipimala\Metrics\herdanC;
+use function Lipimala\Metrics\hindiReadabilityFromCounts;
 use function Lipimala\Metrics\honoreR;
+use function Lipimala\Metrics\indicReadability;
 use function Lipimala\Metrics\jaccardSimilarity;
 use function Lipimala\Metrics\lengthDispersion;
 use function Lipimala\Metrics\maasASquared;
+use function Lipimala\Metrics\matraComplexityIndex;
 use function Lipimala\Metrics\mtld;
 use function Lipimala\Metrics\ndcgAtK;
 use function Lipimala\Metrics\ngramNovelty;
@@ -2591,6 +2607,184 @@ test('Phase 1 completion shared cases', static function (): void {
     }
 
     throws(static fn(): array => codeSwitchRate([['language' => '', 'script' => 'Deva']]));
+
+    $ldCases = json_decode(file_get_contents(__DIR__ . '/lexical-density.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($ldCases as $case) {
+        $r = lexicalDensity($case['lexicalCount'], $case['totalCount']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        same($r['numerator'], $e['numerator']);
+        same($r['denominator'], $e['denominator']);
+        foreach (['value', 'proportion', 'percentage'] as $k) {
+            $approx($r[$k], $e[$k]);
+        }
+    }
+
+    throws(static fn(): array => lexicalDensity(5, 4));
+
+    $mcCases = json_decode(file_get_contents(__DIR__ . '/multiclass-classification.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($mcCases as $case) {
+        $r = multiclassClassificationMetrics($case['expected'], $case['predicted'], $case['labels']);
+        $e = $case['result'];
+        same($r['matrix'], $e['matrix']);
+        same($r['classCount'], $e['classCount']);
+        same($r['totalCount'], $e['totalCount']);
+        same($r['correctCount'], $e['correctCount']);
+        same($r['totalItems'], $e['totalItems']);
+        same($r['evaluatedItems'], $e['evaluatedItems']);
+        same($r['excludedItems'], $e['excludedItems']);
+        $approx($r['coverage'], $e['coverage']);
+        same($r['microF1']['kind'], $e['microF1Kind']);
+        $approx($r['microF1']['value'], $e['microF1']);
+        same($r['macroF1']['kind'], $e['macroF1Kind']);
+        $approx($r['macroF1']['value'], $e['macroF1']);
+    }
+
+    throws(static fn(): array => multiclassClassificationMetrics(['c'], ['a'], ['a', 'b']));
+
+    $rlCases = json_decode(file_get_contents(__DIR__ . '/rouge-l.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($rlCases as $case) {
+        $r = rougeL($case['candidate'], $case['reference'], $case['beta']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        same($r['lcsLength'], $e['lcsLength']);
+        foreach (['value', 'precision', 'recall', 'fBeta'] as $k) {
+            $approx($r[$k], $e[$k]);
+        }
+    }
+
+    throws(static fn(): array => rougeL(['a'], ['a'], 0.0));
+});
+
+test('indic inspection shared cases', static function (): void {
+    $approx = static function (?float $actual, ?float $expected, float $tol = 1e-12): void {
+        if ($expected === null) {
+            same($actual, null);
+
+            return;
+        }
+
+        same($actual !== null && abs($actual - $expected) <= $tol, true);
+    };
+
+    $data = json_decode(file_get_contents(__DIR__ . '/indic-inspection.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($data['aksaras'] as $c) {
+        $r = inspectAksaras($c['text']);
+        same($r['status'], 'observed');
+        same($r['count'], $c['count']);
+        same($r['unitCount'], $c['unitCount']);
+        same($r['boundaries'], $c['boundaries']);
+        same($r['aksaras'], $c['aksaras']);
+        $joined = '';
+        foreach ($r['units'] as $u) {
+            $joined .= $u['text'];
+        }
+
+        same($joined, $c['text']);
+    }
+
+    foreach ($data['conjuncts'] as $c) {
+        $r = inspectConjuncts($c['text']);
+        same($r['status'], 'observed');
+        foreach ([
+            'rawViramaCount',
+            'conjunctBondCount',
+            'conjunctClusterCount',
+            'terminalViramaCount',
+            'zwnjBrokenViramaCount',
+            'malformedViramaCount',
+            'aksaraCount',
+            'wordCount',
+        ] as $k) {
+            same($r[$k], $c[$k]);
+        }
+
+        $approx($r['conjunctBondsPerWord']['value'], $c['conjunctBondsPerWord']);
+        $approx($r['conjunctBondsPer100Words']['value'], $c['conjunctBondsPer100Words']);
+    }
+
+    foreach ($data['scriptSpans'] as $c) {
+        $r = inspectScriptSpans($c['text']);
+        same($r['status'], 'observed');
+        same($r['spans'], $c['spans']);
+        same($r['scriptedSpanCount'], $c['scriptedSpanCount']);
+        same($r['scriptTransitions'], $c['scriptTransitions']);
+        $approx($r['scriptTransitionRate']['value'], $c['scriptTransitionRate']);
+    }
+
+    foreach ($data['latinSchemes'] as $c) {
+        $r = detectLatinSchemes($c['text']);
+        same($r['kind'], $c['kind']);
+        same($r['ambiguous'], $c['ambiguous']);
+        same($r['bestCandidate'], $c['bestCandidate']);
+        same($r['compatibleSchemes'], $c['compatibleSchemes']);
+    }
+
+    $bad = "\xED\xA0\x80";
+    same(inspectAksaras($bad)['status'], 'unavailable');
+    same(inspectConjuncts($bad)['status'], 'unavailable');
+    same(inspectScriptSpans($bad)['status'], 'unavailable');
+    same(detectLatinSchemes($bad)['kind'], 'unavailable');
+    same(inspectSyllables($bad)['status'], 'unavailable');
+    same(inspectMatras($bad)['status'], 'unavailable');
+    same(inspectTextCounts($bad)['status'], 'unavailable');
+    same(compressionRatio($bad)['kind'], 'unavailable');
+
+    $pData = json_decode(file_get_contents(__DIR__ . '/indic-prosody-readability.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($pData['syllablesAndMatras'] as $c) {
+        $s = inspectSyllables($c['text'], $c['language']);
+        $m = inspectMatras($c['text'], $c['language'], $c['anusvaraAddsWeight']);
+        same($s['count'], $c['syllableCount']);
+        $sTexts = array_map(static fn(array $x): string => $x['text'], $s['syllables']);
+        same($sTexts, $c['syllables']);
+        same($s['wordCount'], $c['wordCount']);
+        same($s['polysyllabicWordCount'], $c['polysyllabicWordCount']);
+        same($m['matraCount'], $c['matraCount']);
+        same($m['pattern'], $c['pattern']);
+    }
+
+    $hc = $pData['hindiCountsCase'];
+    $hr = hindiReadabilityFromCounts(...$hc['inputs']);
+    $approx($hr['awl']['value'], $hc['awl']);
+    $approx($hr['juk']['value'], $hc['juk']);
+    $approx($hr['rh1']['value'], $hc['rh1']);
+    $approx($hr['rh2']['value'], $hc['rh2']);
+
+    foreach ($pData['mciCases'] as $c) {
+        $r = matraComplexityIndex($c['heavy'], $c['classified']);
+        same($r['kind'], $c['kind']);
+        $approx($r['value'], $c['value']);
+    }
+
+    foreach ($pData['indicReadability'] as $c) {
+        $r = indicReadability($c['text'], $c['language']);
+        same($r['rh1']['kind'], $c['rh1Kind']);
+        same($r['rh2']['kind'], $c['rh2Kind']);
+        $approx($r['rh1']['value'], $c['rh1Value']);
+        $approx($r['rh2']['value'], $c['rh2Value']);
+        $approx($r['mci']['value'], $c['mciValue']);
+    }
+
+    foreach ($pData['textCounts'] as $c) {
+        same(inspectTextCounts($c['original']), $c);
+    }
+
+    foreach ($pData['compression'] as $c) {
+        $r = compressionRatio($c['original']);
+        same($r['kind'], $c['kind']);
+        same($r['uncompressedBytes'], $c['uncompressedBytes']);
+        same($r['compressedBytes'], $c['compressedBytes']);
+        $approx($r['value'], $c['value']);
+    }
+
+    $d = $pData['offsetDivergence'];
+    same(classifyOffsetDivergence($d['source'], $d['target']), $d);
+
+    foreach ($pData['conversionLoss'] as $c) {
+        same(inspectConversionLoss($c['source'], $c['rendered'], $c['profile'], $c['direction']), $c);
+    }
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;

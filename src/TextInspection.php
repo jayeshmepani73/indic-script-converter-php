@@ -458,3 +458,78 @@ function project_scalar_span(string $source,string $target,array $spans,int $sta
 {
     return projectScalarSpan($source,$target,$spans,$start,$end,$direction);
 }
+
+/**
+ * Count words, sentences, LF lines, graphemes, and Unicode scalars deterministically.
+ *
+ * @return array<string, mixed>
+ */
+function inspectTextCounts(string $text): array
+{
+    $scalarRes = inspectUnicodeScalars($text);
+    if ($scalarRes['scalars'] === null) {
+        return [
+            'original' => $text,
+            'status' => 'unavailable',
+            'scalarCount' => null,
+            'graphemeCount' => null,
+            'wordCount' => null,
+            'sentenceCount' => null,
+            'lineCount' => null,
+            'nonEmptyLineCount' => null,
+            'wordBoundaryPolicy' => 'whitespace-delimited-nonempty',
+            'sentenceTerminatorPolicy' => 'ascii-and-indic-danda-terminators',
+        ];
+    }
+
+    $graphemeRes = inspectGraphemes($text);
+    $lfRes = inspectLfLines($text);
+    $trimmed = trim($text);
+    $words = $trimmed === '' ? [] : (preg_split('/\s+/u', $trimmed) ?: []);
+    $terminators = [0x2E, 0x21, 0x3F, 0x0964, 0x0965];
+    $ws = [0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000];
+    $sentences = 0;
+    $inSentence = false;
+    foreach ($scalarRes['scalars'] as $cp) {
+        if (in_array($cp, $terminators, true)) {
+            if ($inSentence) {
+                ++$sentences;
+                $inSentence = false;
+            }
+        } elseif (! in_array($cp, $ws, true) && ($cp < 0x2000 || $cp > 0x200A)) {
+            $inSentence = true;
+        }
+    }
+
+    if ($inSentence) {
+        ++$sentences;
+    }
+
+    $nonEmptyLines = 0;
+    foreach (explode("\n", $text) as $line) {
+        if (trim($line) !== '') {
+            ++$nonEmptyLines;
+        }
+    }
+
+    return [
+        'original' => $text,
+        'status' => 'observed',
+        'scalarCount' => $scalarRes['scalarCount'],
+        'graphemeCount' => $graphemeRes['count'],
+        'wordCount' => count($words),
+        'sentenceCount' => $sentences,
+        'lineCount' => $lfRes['lineCount'],
+        'nonEmptyLineCount' => $nonEmptyLines,
+        'wordBoundaryPolicy' => 'whitespace-delimited-nonempty',
+        'sentenceTerminatorPolicy' => 'ascii-and-indic-danda-terminators',
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function inspect_text_counts(string $text): array
+{
+    return inspectTextCounts($text);
+}

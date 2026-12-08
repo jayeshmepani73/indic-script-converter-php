@@ -935,7 +935,7 @@ function krippendorffAlpha(array $ratings, string $metric = 'nominal'): array
     $diag = 0.0;
     for ($c = 0; $c < $kLen; ++$c) { $diag += $o[$c][$c]; }
 
-    $raw = (float) ($diag / $nPairable);
+    $raw = $diag / $nPairable;
     $cum = [];
     $running = 0;
     for ($c = 0; $c < $kLen; ++$c) { $running += $n[$c]; $cum[] = $running; }

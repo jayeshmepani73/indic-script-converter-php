@@ -1,0 +1,218 @@
+[
+  {
+    "expected": [
+      "a",
+      "b",
+      "c",
+      "a",
+      "b"
+    ],
+    "predicted": [
+      "a",
+      "b",
+      "a",
+      "a",
+      "c"
+    ],
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "result": {
+      "matrix": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "classCount": 3,
+      "totalCount": 5,
+      "correctCount": 3,
+      "totalItems": 5,
+      "evaluatedItems": 5,
+      "excludedItems": 0,
+      "coverage": 1.0,
+      "microF1Kind": "observed",
+      "microF1": 0.6,
+      "macroF1Kind": "observed",
+      "macroF1": 0.4888888888888889
+    }
+  },
+  {
+    "expected": [
+      "a",
+      null,
+      "b",
+      "c"
+    ],
+    "predicted": [
+      "a",
+      "b",
+      null,
+      "c"
+    ],
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "result": {
+      "matrix": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "classCount": 3,
+      "totalCount": 2,
+      "correctCount": 2,
+      "totalItems": 4,
+      "evaluatedItems": 2,
+      "excludedItems": 2,
+      "coverage": 0.5,
+      "microF1Kind": "observed",
+      "microF1": 1.0,
+      "macroF1Kind": "unavailable",
+      "macroF1": null
+    }
+  },
+  {
+    "expected": [
+      "a",
+      "a"
+    ],
+    "predicted": [
+      "a",
+      "a"
+    ],
+    "labels": [
+      "a",
+      "b"
+    ],
+    "result": {
+      "matrix": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "classCount": 2,
+      "totalCount": 2,
+      "correctCount": 2,
+      "totalItems": 2,
+      "evaluatedItems": 2,
+      "excludedItems": 0,
+      "coverage": 1.0,
+      "microF1Kind": "observed",
+      "microF1": 1.0,
+      "macroF1Kind": "unavailable",
+      "macroF1": null
+    }
+  },
+  {
+    "expected": [],
+    "predicted": [],
+    "labels": [
+      "a",
+      "b"
+    ],
+    "result": {
+      "matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "classCount": 2,
+      "totalCount": 0,
+      "correctCount": 0,
+      "totalItems": 0,
+      "evaluatedItems": 0,
+      "excludedItems": 0,
+      "coverage": null,
+      "microF1Kind": "unavailable",
+      "microF1": null,
+      "macroF1Kind": "unavailable",
+      "macroF1": null
+    }
+  },
+  {
+    "expected": [
+      "a"
+    ],
+    "predicted": [
+      "a"
+    ],
+    "labels": [
+      "a"
+    ],
+    "result": {
+      "matrix": [
+        [
+          1
+        ]
+      ],
+      "classCount": 1,
+      "totalCount": 1,
+      "correctCount": 1,
+      "totalItems": 1,
+      "evaluatedItems": 1,
+      "excludedItems": 0,
+      "coverage": 1.0,
+      "microF1Kind": "observed",
+      "microF1": 1.0,
+      "macroF1Kind": "observed",
+      "macroF1": 1.0
+    }
+  },
+  {
+    "expected": [],
+    "predicted": [],
+    "labels": [],
+    "result": {
+      "matrix": [],
+      "classCount": 0,
+      "totalCount": 0,
+      "correctCount": 0,
+      "totalItems": 0,
+      "evaluatedItems": 0,
+      "excludedItems": 0,
+      "coverage": null,
+      "microF1Kind": "unavailable",
+      "microF1": null,
+      "macroF1Kind": "unavailable",
+      "macroF1": null
+    }
+  }
+]

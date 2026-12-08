@@ -1,0 +1,93 @@
+[
+  {
+    "lexicalCount": 0,
+    "totalCount": 0,
+    "expected": {
+      "kind": "unavailable",
+      "value": null,
+      "proportion": null,
+      "percentage": null,
+      "reason": "No tokens supplied",
+      "numerator": 0,
+      "denominator": 0
+    }
+  },
+  {
+    "lexicalCount": 0,
+    "totalCount": 10,
+    "expected": {
+      "kind": "observed",
+      "value": 0.0,
+      "proportion": 0.0,
+      "percentage": 0.0,
+      "reason": null,
+      "numerator": 0,
+      "denominator": 10
+    }
+  },
+  {
+    "lexicalCount": 5,
+    "totalCount": 10,
+    "expected": {
+      "kind": "observed",
+      "value": 0.5,
+      "proportion": 0.5,
+      "percentage": 50.0,
+      "reason": null,
+      "numerator": 5,
+      "denominator": 10
+    }
+  },
+  {
+    "lexicalCount": 10,
+    "totalCount": 10,
+    "expected": {
+      "kind": "observed",
+      "value": 1.0,
+      "proportion": 1.0,
+      "percentage": 100.0,
+      "reason": null,
+      "numerator": 10,
+      "denominator": 10
+    }
+  },
+  {
+    "lexicalCount": 17,
+    "totalCount": 40,
+    "expected": {
+      "kind": "observed",
+      "value": 0.425,
+      "proportion": 0.425,
+      "percentage": 42.5,
+      "reason": null,
+      "numerator": 17,
+      "denominator": 40
+    }
+  },
+  {
+    "lexicalCount": 1,
+    "totalCount": 3,
+    "expected": {
+      "kind": "observed",
+      "value": 0.3333333333333333,
+      "proportion": 0.3333333333333333,
+      "percentage": 33.33333333333333,
+      "reason": null,
+      "numerator": 1,
+      "denominator": 3
+    }
+  },
+  {
+    "lexicalCount": 9007199254740990,
+    "totalCount": 9007199254740991,
+    "expected": {
+      "kind": "observed",
+      "value": 0.9999999999999999,
+      "proportion": 0.9999999999999999,
+      "percentage": 99.99999999999999,
+      "reason": null,
+      "numerator": 9007199254740990,
+      "denominator": 9007199254740991
+    }
+  }
+]
