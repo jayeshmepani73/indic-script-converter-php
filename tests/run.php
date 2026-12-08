@@ -15,26 +15,42 @@ use function Lipimala\Metrics\chrf;
 use function Lipimala\Metrics\codeSwitchRate;
 use function Lipimala\Metrics\colemanLiauIndex;
 use function Lipimala\Metrics\conditionalEntropy;
+use function Lipimala\Metrics\cooccurrence_louvain_null_comparison;
 use function Lipimala\Metrics\cooccurrenceAggregate;
 use function Lipimala\Metrics\cooccurrenceClustering;
 use function Lipimala\Metrics\cooccurrenceDegrees;
 use function Lipimala\Metrics\cooccurrenceGraph;
 use function Lipimala\Metrics\cooccurrenceLocalMove;
 use function Lipimala\Metrics\cooccurrenceLouvain;
+use function Lipimala\Metrics\cooccurrenceLouvainNullComparison;
 use function Lipimala\Metrics\cooccurrenceModularity;
 use function Lipimala\Metrics\cooccurrencePmi;
 use function Lipimala\Metrics\corpusBleu;
+use function Lipimala\Metrics\evaluate_boundary_arrangements;
+use function Lipimala\Metrics\evaluate_constraint_matrix;
+use function Lipimala\Metrics\evaluateBoundaryArrangements;
+use function Lipimala\Metrics\evaluateConstraintMatrix;
 use function Lipimala\Metrics\fleschKincaidGrade;
 use function Lipimala\Metrics\fleschReadingEase;
 use function Lipimala\Metrics\gunningFogIndex;
 use function Lipimala\Metrics\heapsLawFit;
+use function Lipimala\Metrics\jensen_shannon_divergence_from_probabilities;
 use function Lipimala\Metrics\jensenShannonDivergence;
+use function Lipimala\Metrics\jensenShannonDivergenceFromProbabilities;
+use function Lipimala\Metrics\lexical_sophistication;
 use function Lipimala\Metrics\lexicalDensity;
+use function Lipimala\Metrics\lexicalSophistication;
 use function Lipimala\Metrics\likelihoodRatioG2;
 use function Lipimala\Metrics\logRatio;
 use function Lipimala\Metrics\mutualInformation;
 use function Lipimala\Metrics\pointwiseMutualInformation;
+use function Lipimala\Metrics\rouge_l_best_reference;
+use function Lipimala\Metrics\rouge_l_jackknife;
+use function Lipimala\Metrics\rouge_l_pooled_recall;
 use function Lipimala\Metrics\rougeL;
+use function Lipimala\Metrics\rougeLBestReference;
+use function Lipimala\Metrics\rougeLJackknife;
+use function Lipimala\Metrics\rougeLPooledRecall;
 use function Lipimala\Metrics\selfBleu;
 use function Lipimala\Metrics\smogIndex;
 use function Lipimala\Metrics\smoothedDistribution;
@@ -56,6 +72,7 @@ use function Lipimala\Phonology\weighted_phone_edit_distance;
 use function Lipimala\Phonology\weightedPhoneEditDistance;
 use function Lipimala\projectScalarSpan;
 use function Lipimala\resolveLatinCollision;
+use function Lipimala\toPlainEnglishFromDevanagariResult;
 use function Lipimala\validateScalarSpanPartition;
 use function Lipimala\Validation\buildAnalysisEvidence;
 use function Lipimala\Validation\cliffsDelta;
@@ -142,6 +159,8 @@ use function Lipimala\Metrics\compressionRatio;
 use function Lipimala\Metrics\constraintInformation;
 use function Lipimala\Metrics\constraintSatisfaction;
 use function Lipimala\Metrics\cosineSimilarity;
+use function Lipimala\Metrics\diction_profile;
+use function Lipimala\Metrics\dictionProfile;
 use function Lipimala\Metrics\hdD;
 use function Lipimala\Metrics\herdanC;
 use function Lipimala\Metrics\hindi_hrs;
@@ -3074,6 +3093,196 @@ test('target range utility and reconciled Hindi HRS match shared vectors', stati
     throws(static fn(): array => hindiHrs('यह सरल वाक्य है।', 'klingon'));
     throws(static fn(): array => hindiHrsFromCounts(1, 1, 1, 0, 1, 2));
     throws(static fn(): array => hindiHrsFromCounts(-1, 1, 1, 0, 0, 0));
+});
+
+test('lexicalSophistication and dictionProfile match shared vectors', static function (): void {
+    $assertCloseOrEq = static function (mixed $actual, mixed $expected, string $label = '') use (&$assertCloseOrEq): void {
+        if (is_array($expected)) {
+            same(is_array($actual), true, $label);
+            if ($expected === []) {
+                same($actual, [], $label);
+
+                return;
+            }
+            if (array_is_list($expected)) {
+                same(array_is_list($actual) && count($actual) === count($expected), true, $label);
+                foreach ($expected as $idx => $val) {
+                    $assertCloseOrEq($actual[$idx], $val, "{$label}[{$idx}]");
+                }
+            } else {
+                $expKeys = array_keys($expected);
+                $actKeys = array_keys($actual);
+                sort($expKeys, SORT_STRING);
+                sort($actKeys, SORT_STRING);
+                same($actKeys, $expKeys, $label);
+                foreach ($expected as $k => $val) {
+                    $assertCloseOrEq($actual[$k], $val, "{$label}.{$k}");
+                }
+            }
+        } elseif (is_float($expected)) {
+            same(is_float($actual) || is_int($actual), true, $label);
+            same(abs((float) $actual - $expected) <= 1e-14, true, $label);
+        } else {
+            same($actual, $expected, $label);
+        }
+    };
+
+    $data = json_decode(file_get_contents(__DIR__.'/lexical-sophistication-and-diction.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($data['sophisticationCases'] as $c) {
+        $res = lexicalSophistication(
+            $c['tokens'],
+            $c['referenceFrequencies'],
+            $c['referenceTotal'],
+            $c['thresholdPercentile'],
+            $c['frequencyThreshold'],
+            $c['ageOfAcquisition'],
+            $c['provenance'],
+        );
+        $assertCloseOrEq($res, $c['expected'], $c['name']);
+        $aliasRes = lexical_sophistication(
+            $c['tokens'],
+            $c['referenceFrequencies'],
+            $c['referenceTotal'],
+            $c['thresholdPercentile'],
+            $c['frequencyThreshold'],
+            $c['ageOfAcquisition'],
+            $c['provenance'],
+        );
+        same($aliasRes['kind'], $c['expected']['kind'], $c['name']);
+    }
+
+    throws(static fn(): array => lexicalSophistication(['a' => 'x'], ['a' => 1]));
+    throws(static fn(): array => lexicalSophistication(['a'], []));
+    throws(static fn(): array => lexicalSophistication(['a'], ['a' => 0]));
+    throws(static fn(): array => lexicalSophistication(['a'], ['a' => 10], null, 0.5, 5));
+    throws(static fn(): array => lexicalSophistication(['a'], ['a' => 10], null, null, null, null, '   '));
+
+    foreach ($data['dictionCases'] as $c) {
+        $res = dictionProfile($c['tokens'], $c['provenance']);
+        $assertCloseOrEq($res, $c['expected'], $c['name']);
+        same(diction_profile($c['tokens'], $c['provenance'])['kind'], $c['expected']['kind'], $c['name']);
+    }
+
+    throws(static fn(): array => dictionProfile(['a' => ['token' => 'a']]));
+    throws(static fn(): array => dictionProfile([['token' => '']]));
+    throws(static fn(): array => dictionProfile([['token' => 'a', 'ambiguous' => 'yes']]));
+    throws(static fn(): array => dictionProfile([['token' => 'a', 'stratum' => '   ']]));
+    throws(static fn(): array => dictionProfile([], '  '));
+});
+
+test('pure-code closures, scalarSpans, and toAnalysisEvidence match shared vectors', static function (): void {
+    $assertCloseOrEq = static function (mixed $actual, mixed $expected, string $label = '') use (&$assertCloseOrEq): void {
+        if (is_array($expected)) {
+            same(is_array($actual), true, $label);
+            if ($expected === []) {
+                same($actual, [], $label);
+
+                return;
+            }
+            if (array_is_list($expected)) {
+                same(array_is_list($actual) && count($actual) === count($expected), true, $label);
+                foreach ($expected as $idx => $val) {
+                    $assertCloseOrEq($actual[$idx], $val, "{$label}[{$idx}]");
+                }
+            } else {
+                $expKeys = array_keys($expected);
+                $actKeys = array_keys($actual);
+                sort($expKeys, SORT_STRING);
+                sort($actKeys, SORT_STRING);
+                same($actKeys, $expKeys, $label);
+                foreach ($expected as $k => $val) {
+                    $assertCloseOrEq($actual[$k], $val, "{$label}.{$k}");
+                }
+            }
+        } elseif (is_float($expected)) {
+            same(is_float($actual) || is_int($actual), true, $label);
+            same(abs((float) $actual - $expected) <= 1e-12, true, $label);
+        } else {
+            same($actual, $expected, $label);
+        }
+    };
+
+    $data = json_decode(file_get_contents(__DIR__.'/pure-code-closures.json'), true, 512, JSON_THROW_ON_ERROR);
+    $rl = $data['rougeLVariants'];
+    $assertCloseOrEq(rougeLBestReference($rl['candidate'], $rl['references'], $rl['beta']), $rl['best'], 'rougeL.best');
+    $assertCloseOrEq(rougeLPooledRecall($rl['candidate'], $rl['references'], $rl['beta']), $rl['pooled'], 'rougeL.pooled');
+    $assertCloseOrEq(rougeLJackknife($rl['candidate'], $rl['references'], $rl['beta']), $rl['jackknife'], 'rougeL.jackknife');
+    $assertCloseOrEq(rouge_l_jackknife(['a', 'b'], [['a', 'b']], 1), $rl['singleRefUnavailable'], 'rougeL.singleRefUnavailable');
+    $assertCloseOrEq(rouge_l_best_reference(['a', 'b'], [], 1), $rl['emptyRefs'], 'rougeL.emptyRefs');
+    same(rouge_l_pooled_recall($rl['candidate'], $rl['references'], $rl['beta'])['kind'], 'observed');
+
+    $sm = $data['smoothing'];
+    $assertCloseOrEq(corpusBleu([['a', 'b', 'c']], [[['a', 'd', 'c']]], 3, 'floor', 0.1), $sm['bleuFloor'], 'smoothing.bleuFloor');
+    $assertCloseOrEq(corpusBleu([['a', 'b', 'c']], [[['a', 'd', 'c']]], 3, 'add-one'), $sm['bleuAddOne'], 'smoothing.bleuAddOne');
+    $assertCloseOrEq(corpusBleu([['a', 'b', 'c']], [[['a', 'd', 'c']]], 3, 'exponential'), $sm['bleuExponential'], 'smoothing.bleuExponential');
+    $assertCloseOrEq(selfBleu([['a', 'b', 'c'], ['a', 'd', 'c']], 3, 'floor', 0.2), $sm['selfBleuFloor'], 'smoothing.selfBleuFloor');
+    $assertCloseOrEq(chrf(['a', 'b', 'c'], ['a', 'd', 'c'], 3, 2.0, 'floor', 0.1), $sm['chrfFloor'], 'smoothing.chrfFloor');
+    $assertCloseOrEq(chrf(['a', 'b', 'c'], ['a', 'd', 'c'], 3, 2.0, 'add-one'), $sm['chrfAddOne'], 'smoothing.chrfAddOne');
+    $assertCloseOrEq(chrf(['a', 'b', 'c'], ['a', 'd', 'c'], 3, 2.0, 'laplace'), $sm['chrfLaplace'], 'smoothing.chrfLaplace');
+
+    $jsd = $data['jsdProbabilities'];
+    $assertCloseOrEq(jensenShannonDivergenceFromProbabilities([0.25, 0.75], [0.25, 0.75]), $jsd['identical'], 'jsd.identical');
+    $assertCloseOrEq(jensenShannonDivergenceFromProbabilities([1, 0], [0, 1]), $jsd['disjoint'], 'jsd.disjoint');
+    $assertCloseOrEq(jensenShannonDivergenceFromProbabilities([0.7, 0.2, 0.1], [0.1, 0.4, 0.5]), $jsd['asymmetric'], 'jsd.asymmetric');
+    $assertCloseOrEq(jensen_shannon_divergence_from_probabilities([], []), $jsd['empty'], 'jsd.empty');
+
+    $lv = $data['louvainResolutionAndNull'];
+    $units = $lv['units'];
+    $assertCloseOrEq(cooccurrenceModularity($units, 1, [0, 0, 1, 1], 0.5), $lv['modLowRes'], 'louvain.modLowRes');
+    $assertCloseOrEq(cooccurrenceModularity($units, 1, [0, 0, 1, 1], 1.5), $lv['modHighRes'], 'louvain.modHighRes');
+    $assertCloseOrEq(cooccurrenceLocalMove($units, 1, 5, 1.5), $lv['localMoveHighRes'], 'louvain.localMoveHighRes');
+    $assertCloseOrEq(cooccurrenceLouvain($units, 1, 5, 3, 1.5), $lv['louvainHighRes'], 'louvain.louvainHighRes');
+    $assertCloseOrEq(cooccurrenceLouvainNullComparison($units, 1, 5, 3, 1.0, 15, 7, 'configuration-model'), $lv['nullConfigModel'], 'louvain.nullConfigModel');
+    $assertCloseOrEq(cooccurrence_louvain_null_comparison($units, 1, 5, 3, 1.0, 15, 7, 'sequence-permutation'), $lv['nullSeqPerm'], 'louvain.nullSeqPerm');
+    $assertCloseOrEq(cooccurrenceLouvainNullComparison(['a'], 1, 5, 3, 1.0, 5, 1), $lv['nullUnavailable'], 'louvain.nullUnavailable');
+
+    $ca = $data['constraintsArrangements'];
+    $assertCloseOrEq(evaluateBoundaryArrangements(['a', 'b', 'c', 'd'], 1, 2, [2], [1], null, true), $ca['enumBoundary'], 'constraints.enumBoundary');
+    $assertCloseOrEq(evaluate_boundary_arrangements(['k', 'a', 'm', 'a'], 1, null, null, null, [['k', 'a'], ['m', 'a'], ['k', 'a', 'm', 'a']], true), $ca['allowedSegments'], 'constraints.allowedSegments');
+    $assertCloseOrEq(evaluateBoundaryArrangements(['a', 'b', 'c'], 1, null, [1], [1], null, true), $ca['infeasible'], 'constraints.infeasible');
+    $assertCloseOrEq(evaluateBoundaryArrangements([]), $ca['empty'], 'constraints.empty');
+    $assertCloseOrEq(evaluate_constraint_matrix([[true, true], [true, false], [false, true], [true, true]]), $ca['matrix'], 'constraints.matrix');
+    $assertCloseOrEq(evaluateConstraintMatrix([]), $ca['matrixEmpty'], 'constraints.matrixEmpty');
+
+    $envelopes = [
+        toDevanagari('Kṛṣṇa ā́tman ḷa'),
+        toDevanagari('Kṛṣṇa', new IastToDevanagariOptions(embedExactSourceMetadata: true)),
+        toGujarati('Kṛṣṇa namaste'),
+        toPlainEnglish('Kṛṣṇa namaste'),
+        toPlainEnglishFromDevanagariResult('कमल खिलता है'),
+        toHunterianFromGujaratiResult('નમસ્તે દુનિયા'),
+        toDevanagari(''),
+    ];
+    foreach ($envelopes as $env) {
+        same(is_array($env->scalarSpans), true);
+        $part = validateScalarSpanPartition($env->original, $env->rendered, $env->scalarSpans);
+        same($part['valid'], true);
+        $rt = TransliterationResult::fromJson($env->toJson());
+        same($rt->scalarSpans, $env->scalarSpans);
+    }
+
+    same(count($envelopes[0]->scalarSpans), 5);
+    same(count($envelopes[1]->scalarSpans), 2);
+    same($envelopes[1]->scalarSpans[1][0], $envelopes[1]->scalarSpans[1][1]);
+    same($envelopes[6]->scalarSpans, []);
+
+    $ng = toAnalysisEvidence(ngramStatistics(['a', 'b', 'a'], 1), profile: 'test');
+    same($ng['kind'], 'observed');
+    same($ng['numerator'], 2);
+    same($ng['denominator'], 3);
+    same(toAnalysisEvidence(probabilityCalibration([true, false], [0.9, 0.1], 2))['kind'], 'observed');
+    same(toAnalysisEvidence(cooccurrenceLouvain(['a', 'b', 'a', 'b'], 1, 5, 3))['kind'], 'observed');
+    same(toAnalysisEvidence(hindiHrs('यह सरल वाक्य है।', 'hindi'))['profile'], 'hindi');
+    same(toAnalysisEvidence(indicReadability('यह सरल वाक्य है।', 'hindi'))['profile'], 'hi');
+    same(toAnalysisEvidence(rougeL(['a', 'b'], ['a', 'c']))['kind'], 'observed');
+
+    throws(static fn(): array => corpusBleu([['a']], [[['a']]], 1, 'bad'));
+    throws(static fn(): array => chrf(['a'], ['a'], 1, 2.0, 'exponential'));
+    throws(static fn(): array => jensenShannonDivergenceFromProbabilities([0.4, 0.4], [0.5, 0.5]));
+    throws(static fn(): array => cooccurrenceLouvain(['a', 'b'], 1, 5, 3, 0));
+    throws(static fn(): array => cooccurrenceLouvainNullComparison(['a', 'b'], 1, 5, 3, 1.0, 5, 1, 'bad'));
+    throws(static fn(): array => evaluateBoundaryArrangements(['a', 'b'], 1, null, [2]));
+    throws(static fn(): array => evaluateConstraintMatrix([[true], [true, false]]));
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;

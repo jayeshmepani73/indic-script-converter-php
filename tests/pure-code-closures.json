@@ -1,0 +1,1349 @@
+{
+  "rougeLVariants": {
+    "candidate": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "references": [
+      [
+        "a",
+        "b",
+        "x",
+        "d"
+      ],
+      [
+        "a",
+        "c",
+        "d"
+      ]
+    ],
+    "beta": 1.0,
+    "best": {
+      "kind": "observed",
+      "value": 0.8571428571428571,
+      "reason": null,
+      "beta": 1.0,
+      "unit": "caller-supplied string",
+      "policy": "maximum-pairwise-f-beta",
+      "formulaVersion": "1.0",
+      "referenceCount": 2,
+      "evaluatedReferenceCount": 2,
+      "bestReferenceIndices": [
+        1
+      ],
+      "pairwise": [
+        {
+          "beta": 1.0,
+          "candidateLength": 4,
+          "referenceLength": 4,
+          "unit": "caller-supplied string",
+          "formulaVersion": "1.0",
+          "kind": "observed",
+          "value": 0.75,
+          "reason": null,
+          "lcsLength": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "fBeta": 0.75
+        },
+        {
+          "beta": 1.0,
+          "candidateLength": 4,
+          "referenceLength": 3,
+          "unit": "caller-supplied string",
+          "formulaVersion": "1.0",
+          "kind": "observed",
+          "value": 0.8571428571428571,
+          "reason": null,
+          "lcsLength": 3,
+          "precision": 0.75,
+          "recall": 1.0,
+          "fBeta": 0.8571428571428571
+        }
+      ]
+    },
+    "pooled": {
+      "kind": "observed",
+      "value": 0.8571428571428571,
+      "reason": null,
+      "beta": 1.0,
+      "unit": "caller-supplied string",
+      "policy": "pooled-reference-recall",
+      "formulaVersion": "1.0",
+      "numerator": 6,
+      "denominator": 7,
+      "pooledPrecision": 0.75,
+      "pooledFBeta": 0.7999999999999999,
+      "referenceCount": 2,
+      "evaluatedReferenceCount": 2,
+      "pairwise": [
+        {
+          "beta": 1.0,
+          "candidateLength": 4,
+          "referenceLength": 4,
+          "unit": "caller-supplied string",
+          "formulaVersion": "1.0",
+          "kind": "observed",
+          "value": 0.75,
+          "reason": null,
+          "lcsLength": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "fBeta": 0.75
+        },
+        {
+          "beta": 1.0,
+          "candidateLength": 4,
+          "referenceLength": 3,
+          "unit": "caller-supplied string",
+          "formulaVersion": "1.0",
+          "kind": "observed",
+          "value": 0.8571428571428571,
+          "reason": null,
+          "lcsLength": 3,
+          "precision": 0.75,
+          "recall": 1.0,
+          "fBeta": 0.8571428571428571
+        }
+      ]
+    },
+    "jackknife": {
+      "kind": "observed",
+      "value": 0.8035714285714286,
+      "recallValue": 0.875,
+      "reason": null,
+      "beta": 1.0,
+      "unit": "caller-supplied string",
+      "policy": "jackknife-mean-best-pairwise-f-beta",
+      "formulaVersion": "1.0",
+      "referenceCount": 2,
+      "evaluatedReferenceCount": 2,
+      "leaveOneOutScores": [
+        0.8571428571428571,
+        0.75
+      ],
+      "leaveOneOutRecallScores": [
+        1.0,
+        0.75
+      ],
+      "pairwise": [
+        {
+          "beta": 1.0,
+          "candidateLength": 4,
+          "referenceLength": 4,
+          "unit": "caller-supplied string",
+          "formulaVersion": "1.0",
+          "kind": "observed",
+          "value": 0.75,
+          "reason": null,
+          "lcsLength": 3,
+          "precision": 0.75,
+          "recall": 0.75,
+          "fBeta": 0.75
+        },
+        {
+          "beta": 1.0,
+          "candidateLength": 4,
+          "referenceLength": 3,
+          "unit": "caller-supplied string",
+          "formulaVersion": "1.0",
+          "kind": "observed",
+          "value": 0.8571428571428571,
+          "reason": null,
+          "lcsLength": 3,
+          "precision": 0.75,
+          "recall": 1.0,
+          "fBeta": 0.8571428571428571
+        }
+      ]
+    },
+    "singleRefUnavailable": {
+      "kind": "unavailable",
+      "value": null,
+      "recallValue": null,
+      "reason": "At least two references required",
+      "beta": 1.0,
+      "unit": "caller-supplied string",
+      "policy": "jackknife-mean-best-pairwise-f-beta",
+      "formulaVersion": "1.0",
+      "referenceCount": 1,
+      "evaluatedReferenceCount": 1,
+      "leaveOneOutScores": null,
+      "leaveOneOutRecallScores": null,
+      "pairwise": [
+        {
+          "beta": 1.0,
+          "candidateLength": 2,
+          "referenceLength": 2,
+          "unit": "caller-supplied string",
+          "formulaVersion": "1.0",
+          "kind": "observed",
+          "value": 1.0,
+          "reason": null,
+          "lcsLength": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "fBeta": 1.0
+        }
+      ]
+    },
+    "emptyRefs": {
+      "kind": "unavailable",
+      "value": null,
+      "reason": "No references supplied",
+      "beta": 1.0,
+      "unit": "caller-supplied string",
+      "policy": "maximum-pairwise-f-beta",
+      "formulaVersion": "1.0",
+      "referenceCount": 0,
+      "evaluatedReferenceCount": 0,
+      "bestReferenceIndices": null,
+      "pairwise": []
+    }
+  },
+  "smoothing": {
+    "bleuFloor": {
+      "maxOrder": 3,
+      "candidateLength": 3,
+      "referenceLength": 3,
+      "unit": "caller-supplied string",
+      "smoothing": "floor",
+      "smoothingEpsilon": 0.1,
+      "kind": "observed",
+      "value": 0.14938015821857215,
+      "reason": null,
+      "orders": [
+        {
+          "n": 1,
+          "numerator": 2,
+          "denominator": 3,
+          "precision": 0.6666666666666666
+        },
+        {
+          "n": 2,
+          "numerator": 0,
+          "denominator": 2,
+          "precision": 0.05
+        },
+        {
+          "n": 3,
+          "numerator": 0,
+          "denominator": 1,
+          "precision": 0.1
+        }
+      ],
+      "brevityPenalty": 1.0
+    },
+    "bleuAddOne": {
+      "maxOrder": 3,
+      "candidateLength": 3,
+      "referenceLength": 3,
+      "unit": "caller-supplied string",
+      "smoothing": "add-one",
+      "kind": "observed",
+      "value": 0.48074985676913606,
+      "reason": null,
+      "orders": [
+        {
+          "n": 1,
+          "numerator": 2,
+          "denominator": 3,
+          "precision": 0.6666666666666666
+        },
+        {
+          "n": 2,
+          "numerator": 0,
+          "denominator": 2,
+          "precision": 0.3333333333333333
+        },
+        {
+          "n": 3,
+          "numerator": 0,
+          "denominator": 1,
+          "precision": 0.5
+        }
+      ],
+      "brevityPenalty": 1.0
+    },
+    "bleuExponential": {
+      "maxOrder": 3,
+      "candidateLength": 3,
+      "referenceLength": 3,
+      "unit": "caller-supplied string",
+      "smoothing": "exponential",
+      "kind": "observed",
+      "value": 0.3466806371753174,
+      "reason": null,
+      "orders": [
+        {
+          "n": 1,
+          "numerator": 2,
+          "denominator": 3,
+          "precision": 0.6666666666666666
+        },
+        {
+          "n": 2,
+          "numerator": 0,
+          "denominator": 2,
+          "precision": 0.25
+        },
+        {
+          "n": 3,
+          "numerator": 0,
+          "denominator": 1,
+          "precision": 0.25
+        }
+      ],
+      "brevityPenalty": 1.0
+    },
+    "selfBleuFloor": {
+      "maxOrder": 3,
+      "unit": "caller-supplied string",
+      "smoothing": "floor",
+      "segmentCount": 2,
+      "referencePolicy": "leave-one-out",
+      "smoothingEpsilon": 0.2,
+      "kind": "observed",
+      "value": 0.23712622029933755,
+      "reason": null,
+      "scores": [
+        {
+          "maxOrder": 3,
+          "candidateLength": 3,
+          "referenceLength": 3,
+          "unit": "caller-supplied string",
+          "smoothing": "floor",
+          "smoothingEpsilon": 0.2,
+          "kind": "observed",
+          "value": 0.23712622029933755,
+          "reason": null,
+          "orders": [
+            {
+              "n": 1,
+              "numerator": 2,
+              "denominator": 3,
+              "precision": 0.6666666666666666
+            },
+            {
+              "n": 2,
+              "numerator": 0,
+              "denominator": 2,
+              "precision": 0.1
+            },
+            {
+              "n": 3,
+              "numerator": 0,
+              "denominator": 1,
+              "precision": 0.2
+            }
+          ],
+          "brevityPenalty": 1.0
+        },
+        {
+          "maxOrder": 3,
+          "candidateLength": 3,
+          "referenceLength": 3,
+          "unit": "caller-supplied string",
+          "smoothing": "floor",
+          "smoothingEpsilon": 0.2,
+          "kind": "observed",
+          "value": 0.23712622029933755,
+          "reason": null,
+          "orders": [
+            {
+              "n": 1,
+              "numerator": 2,
+              "denominator": 3,
+              "precision": 0.6666666666666666
+            },
+            {
+              "n": 2,
+              "numerator": 0,
+              "denominator": 2,
+              "precision": 0.1
+            },
+            {
+              "n": 3,
+              "numerator": 0,
+              "denominator": 1,
+              "precision": 0.2
+            }
+          ],
+          "brevityPenalty": 1.0
+        }
+      ],
+      "evaluatedCount": 2
+    },
+    "chrfFloor": {
+      "maxOrder": 3,
+      "beta": 2.0,
+      "unit": "caller-supplied character unit",
+      "whitespace": "as supplied",
+      "smoothing": "floor",
+      "smoothingEpsilon": 0.1,
+      "kind": "observed",
+      "value": 0.2722222222222222,
+      "reason": null,
+      "orders": [
+        {
+          "n": 1,
+          "overlap": 2,
+          "candidateCount": 3,
+          "referenceCount": 3,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666
+        },
+        {
+          "n": 2,
+          "overlap": 0,
+          "candidateCount": 2,
+          "referenceCount": 2,
+          "precision": 0.05,
+          "recall": 0.05
+        },
+        {
+          "n": 3,
+          "overlap": 0,
+          "candidateCount": 1,
+          "referenceCount": 1,
+          "precision": 0.1,
+          "recall": 0.1
+        }
+      ],
+      "meanPrecision": 0.2722222222222222,
+      "meanRecall": 0.2722222222222222
+    },
+    "chrfAddOne": {
+      "maxOrder": 3,
+      "beta": 2.0,
+      "unit": "caller-supplied character unit",
+      "whitespace": "as supplied",
+      "smoothing": "add-one",
+      "kind": "observed",
+      "value": 0.5,
+      "reason": null,
+      "orders": [
+        {
+          "n": 1,
+          "overlap": 2,
+          "candidateCount": 3,
+          "referenceCount": 3,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666
+        },
+        {
+          "n": 2,
+          "overlap": 0,
+          "candidateCount": 2,
+          "referenceCount": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333
+        },
+        {
+          "n": 3,
+          "overlap": 0,
+          "candidateCount": 1,
+          "referenceCount": 1,
+          "precision": 0.5,
+          "recall": 0.5
+        }
+      ],
+      "meanPrecision": 0.5,
+      "meanRecall": 0.5
+    },
+    "chrfLaplace": {
+      "maxOrder": 3,
+      "beta": 2.0,
+      "unit": "caller-supplied character unit",
+      "whitespace": "as supplied",
+      "smoothing": "laplace",
+      "kind": "observed",
+      "value": 0.5277777777777778,
+      "reason": null,
+      "orders": [
+        {
+          "n": 1,
+          "overlap": 2,
+          "candidateCount": 3,
+          "referenceCount": 3,
+          "precision": 0.75,
+          "recall": 0.75
+        },
+        {
+          "n": 2,
+          "overlap": 0,
+          "candidateCount": 2,
+          "referenceCount": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333
+        },
+        {
+          "n": 3,
+          "overlap": 0,
+          "candidateCount": 1,
+          "referenceCount": 1,
+          "precision": 0.5,
+          "recall": 0.5
+        }
+      ],
+      "meanPrecision": 0.5277777777777778,
+      "meanRecall": 0.5277777777777778
+    }
+  },
+  "jsdProbabilities": {
+    "identical": {
+      "kind": "observed",
+      "reason": null,
+      "value": 0.0,
+      "p": [
+        0.25,
+        0.75
+      ],
+      "q": [
+        0.25,
+        0.75
+      ],
+      "pSum": 1.0,
+      "qSum": 1.0,
+      "entropyP": 0.8112781244591328,
+      "entropyQ": 0.8112781244591328,
+      "entropyMixture": 0.8112781244591328,
+      "tolerance": 1e-09,
+      "unit": "bits",
+      "inputType": "probability-vector",
+      "smoothing": "none"
+    },
+    "disjoint": {
+      "kind": "observed",
+      "reason": null,
+      "value": 1.0,
+      "p": [
+        1.0,
+        0.0
+      ],
+      "q": [
+        0.0,
+        1.0
+      ],
+      "pSum": 1.0,
+      "qSum": 1.0,
+      "entropyP": -0.0,
+      "entropyQ": -0.0,
+      "entropyMixture": 1.0,
+      "tolerance": 1e-09,
+      "unit": "bits",
+      "inputType": "probability-vector",
+      "smoothing": "none"
+    },
+    "asymmetric": {
+      "kind": "observed",
+      "reason": null,
+      "value": 0.3120787460093084,
+      "p": [
+        0.7,
+        0.2,
+        0.1
+      ],
+      "q": [
+        0.1,
+        0.4,
+        0.5
+      ],
+      "pSum": 1.0,
+      "qSum": 1.0,
+      "entropyP": 1.1567796494470395,
+      "entropyQ": 1.360964047443681,
+      "entropyMixture": 1.5709505944546687,
+      "tolerance": 1e-09,
+      "unit": "bits",
+      "inputType": "probability-vector",
+      "smoothing": "none"
+    },
+    "empty": {
+      "kind": "unavailable",
+      "reason": "Both distributions must be nonempty",
+      "value": null,
+      "p": [],
+      "q": [],
+      "pSum": 0.0,
+      "qSum": 0.0,
+      "entropyP": null,
+      "entropyQ": null,
+      "entropyMixture": null,
+      "tolerance": 1e-09,
+      "unit": "bits",
+      "inputType": "probability-vector",
+      "smoothing": "none"
+    }
+  },
+  "louvainResolutionAndNull": {
+    "units": [
+      "a",
+      "b",
+      "a",
+      "b",
+      "c",
+      "d",
+      "c",
+      "d"
+    ],
+    "modLowRes": {
+      "kind": "observed",
+      "value": 0.6071428571428571,
+      "reason": null,
+      "graph": {
+        "kind": "observed",
+        "unit": "caller-supplied string",
+        "directed": false,
+        "window": 1,
+        "tokenCount": 8,
+        "totalPairs": 7,
+        "nodes": [
+          {
+            "id": 0,
+            "unit": "a",
+            "count": 2
+          },
+          {
+            "id": 1,
+            "unit": "b",
+            "count": 2
+          },
+          {
+            "id": 2,
+            "unit": "c",
+            "count": 2
+          },
+          {
+            "id": 3,
+            "unit": "d",
+            "count": 2
+          }
+        ],
+        "edges": [
+          {
+            "source": 0,
+            "target": 1,
+            "count": 3
+          },
+          {
+            "source": 1,
+            "target": 2,
+            "count": 1
+          },
+          {
+            "source": 2,
+            "target": 3,
+            "count": 3
+          }
+        ]
+      },
+      "totalEdgeWeight": 7,
+      "resolution": 0.5,
+      "communities": [
+        {
+          "label": 0,
+          "nodeCount": 2,
+          "internalWeight": 3,
+          "weightedDegree": 7,
+          "contribution": 0.30357142857142855
+        },
+        {
+          "label": 1,
+          "nodeCount": 2,
+          "internalWeight": 3,
+          "weightedDegree": 7,
+          "contribution": 0.30357142857142855
+        }
+      ],
+      "selfLoopDegreeContribution": 2
+    },
+    "modHighRes": {
+      "kind": "observed",
+      "value": 0.1071428571428571,
+      "reason": null,
+      "graph": {
+        "kind": "observed",
+        "unit": "caller-supplied string",
+        "directed": false,
+        "window": 1,
+        "tokenCount": 8,
+        "totalPairs": 7,
+        "nodes": [
+          {
+            "id": 0,
+            "unit": "a",
+            "count": 2
+          },
+          {
+            "id": 1,
+            "unit": "b",
+            "count": 2
+          },
+          {
+            "id": 2,
+            "unit": "c",
+            "count": 2
+          },
+          {
+            "id": 3,
+            "unit": "d",
+            "count": 2
+          }
+        ],
+        "edges": [
+          {
+            "source": 0,
+            "target": 1,
+            "count": 3
+          },
+          {
+            "source": 1,
+            "target": 2,
+            "count": 1
+          },
+          {
+            "source": 2,
+            "target": 3,
+            "count": 3
+          }
+        ]
+      },
+      "totalEdgeWeight": 7,
+      "resolution": 1.5,
+      "communities": [
+        {
+          "label": 0,
+          "nodeCount": 2,
+          "internalWeight": 3,
+          "weightedDegree": 7,
+          "contribution": 0.05357142857142855
+        },
+        {
+          "label": 1,
+          "nodeCount": 2,
+          "internalWeight": 3,
+          "weightedDegree": 7,
+          "contribution": 0.05357142857142855
+        }
+      ],
+      "selfLoopDegreeContribution": 2
+    },
+    "localMoveHighRes": {
+      "kind": "observed",
+      "reason": null,
+      "graph": {
+        "kind": "observed",
+        "unit": "caller-supplied string",
+        "directed": false,
+        "window": 1,
+        "tokenCount": 8,
+        "totalPairs": 7,
+        "nodes": [
+          {
+            "id": 0,
+            "unit": "a",
+            "count": 2
+          },
+          {
+            "id": 1,
+            "unit": "b",
+            "count": 2
+          },
+          {
+            "id": 2,
+            "unit": "c",
+            "count": 2
+          },
+          {
+            "id": 3,
+            "unit": "d",
+            "count": 2
+          }
+        ],
+        "edges": [
+          {
+            "source": 0,
+            "target": 1,
+            "count": 3
+          },
+          {
+            "source": 1,
+            "target": 2,
+            "count": 1
+          },
+          {
+            "source": 2,
+            "target": 3,
+            "count": 3
+          }
+        ]
+      },
+      "partition": [
+        1,
+        1,
+        3,
+        3
+      ],
+      "passes": 2,
+      "moveCount": 2,
+      "converged": true,
+      "maxPasses": 5,
+      "resolution": 1.5,
+      "initialModularity": -0.3826530612244898,
+      "finalModularity": 0.1071428571428571,
+      "maxTotalEdgeWeight": 33554431,
+      "phase": "local move only"
+    },
+    "louvainHighRes": {
+      "kind": "observed",
+      "reason": null,
+      "graph": {
+        "kind": "observed",
+        "unit": "caller-supplied string",
+        "directed": false,
+        "window": 1,
+        "tokenCount": 8,
+        "totalPairs": 7,
+        "nodes": [
+          {
+            "id": 0,
+            "unit": "a",
+            "count": 2
+          },
+          {
+            "id": 1,
+            "unit": "b",
+            "count": 2
+          },
+          {
+            "id": 2,
+            "unit": "c",
+            "count": 2
+          },
+          {
+            "id": 3,
+            "unit": "d",
+            "count": 2
+          }
+        ],
+        "edges": [
+          {
+            "source": 0,
+            "target": 1,
+            "count": 3
+          },
+          {
+            "source": 1,
+            "target": 2,
+            "count": 1
+          },
+          {
+            "source": 2,
+            "target": 3,
+            "count": 3
+          }
+        ]
+      },
+      "partition": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "levels": [
+        {
+          "nodeCount": 4,
+          "edgeCount": 3,
+          "passes": 2,
+          "moveCount": 2,
+          "converged": true,
+          "communityCount": 2,
+          "nodeToCommunity": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "nodeCount": 2,
+          "edgeCount": 3,
+          "passes": 1,
+          "moveCount": 0,
+          "converged": true,
+          "communityCount": 2,
+          "nodeToCommunity": [
+            0,
+            1
+          ]
+        }
+      ],
+      "converged": true,
+      "maxPasses": 5,
+      "maxLevels": 3,
+      "resolution": 1.5,
+      "initialModularity": -0.3826530612244898,
+      "finalModularity": 0.1071428571428571,
+      "maxTotalEdgeWeight": 33554431,
+      "phase": "multilevel"
+    },
+    "nullConfigModel": {
+      "observed": {
+        "kind": "observed",
+        "reason": null,
+        "graph": {
+          "kind": "observed",
+          "unit": "caller-supplied string",
+          "directed": false,
+          "window": 1,
+          "tokenCount": 8,
+          "totalPairs": 7,
+          "nodes": [
+            {
+              "id": 0,
+              "unit": "a",
+              "count": 2
+            },
+            {
+              "id": 1,
+              "unit": "b",
+              "count": 2
+            },
+            {
+              "id": 2,
+              "unit": "c",
+              "count": 2
+            },
+            {
+              "id": 3,
+              "unit": "d",
+              "count": 2
+            }
+          ],
+          "edges": [
+            {
+              "source": 0,
+              "target": 1,
+              "count": 3
+            },
+            {
+              "source": 1,
+              "target": 2,
+              "count": 1
+            },
+            {
+              "source": 2,
+              "target": 3,
+              "count": 3
+            }
+          ]
+        },
+        "partition": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "levels": [
+          {
+            "nodeCount": 4,
+            "edgeCount": 3,
+            "passes": 2,
+            "moveCount": 2,
+            "converged": true,
+            "communityCount": 2,
+            "nodeToCommunity": [
+              0,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "nodeCount": 2,
+            "edgeCount": 3,
+            "passes": 1,
+            "moveCount": 0,
+            "converged": true,
+            "communityCount": 2,
+            "nodeToCommunity": [
+              0,
+              1
+            ]
+          }
+        ],
+        "converged": true,
+        "maxPasses": 5,
+        "maxLevels": 3,
+        "resolution": 1.0,
+        "initialModularity": -0.2551020408163265,
+        "finalModularity": 0.3571428571428571,
+        "maxTotalEdgeWeight": 33554431,
+        "phase": "multilevel"
+      },
+      "resolution": 1.0,
+      "nullModel": "configuration-model",
+      "nullIterations": 15,
+      "seed": 7,
+      "pValueFormula": "(extremeCount + 1) / (nullIterations + 1)",
+      "kind": "observed",
+      "value": 0.19659863945578226,
+      "reason": null,
+      "observedModularity": 0.3571428571428571,
+      "nullMeanModularity": 0.16054421768707483,
+      "nullSdModularity": 0.09130610116196433,
+      "excessModularity": 0.19659863945578226,
+      "zScore": 2.153181846052583,
+      "extremeCount": 1,
+      "empiricalPValue": 0.125,
+      "nullModularities": [
+        0.12244897959183669,
+        0.19387755102040816,
+        0.0,
+        0.22448979591836737,
+        0.0714285714285714,
+        0.12244897959183669,
+        0.19387755102040816,
+        0.20408163265306123,
+        0.0,
+        0.20408163265306123,
+        0.1938775510204082,
+        0.1938775510204082,
+        0.12244897959183669,
+        0.20408163265306123,
+        0.3571428571428571
+      ]
+    },
+    "nullSeqPerm": {
+      "observed": {
+        "kind": "observed",
+        "reason": null,
+        "graph": {
+          "kind": "observed",
+          "unit": "caller-supplied string",
+          "directed": false,
+          "window": 1,
+          "tokenCount": 8,
+          "totalPairs": 7,
+          "nodes": [
+            {
+              "id": 0,
+              "unit": "a",
+              "count": 2
+            },
+            {
+              "id": 1,
+              "unit": "b",
+              "count": 2
+            },
+            {
+              "id": 2,
+              "unit": "c",
+              "count": 2
+            },
+            {
+              "id": 3,
+              "unit": "d",
+              "count": 2
+            }
+          ],
+          "edges": [
+            {
+              "source": 0,
+              "target": 1,
+              "count": 3
+            },
+            {
+              "source": 1,
+              "target": 2,
+              "count": 1
+            },
+            {
+              "source": 2,
+              "target": 3,
+              "count": 3
+            }
+          ]
+        },
+        "partition": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "levels": [
+          {
+            "nodeCount": 4,
+            "edgeCount": 3,
+            "passes": 2,
+            "moveCount": 2,
+            "converged": true,
+            "communityCount": 2,
+            "nodeToCommunity": [
+              0,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "nodeCount": 2,
+            "edgeCount": 3,
+            "passes": 1,
+            "moveCount": 0,
+            "converged": true,
+            "communityCount": 2,
+            "nodeToCommunity": [
+              0,
+              1
+            ]
+          }
+        ],
+        "converged": true,
+        "maxPasses": 5,
+        "maxLevels": 3,
+        "resolution": 1.0,
+        "initialModularity": -0.2551020408163265,
+        "finalModularity": 0.3571428571428571,
+        "maxTotalEdgeWeight": 33554431,
+        "phase": "multilevel"
+      },
+      "resolution": 1.0,
+      "nullModel": "sequence-permutation",
+      "nullIterations": 15,
+      "seed": 7,
+      "pValueFormula": "(extremeCount + 1) / (nullIterations + 1)",
+      "kind": "observed",
+      "value": 0.22517006802721085,
+      "reason": null,
+      "observedModularity": 0.3571428571428571,
+      "nullMeanModularity": 0.13197278911564625,
+      "nullSdModularity": 0.0956035608959862,
+      "excessModularity": 0.22517006802721085,
+      "zScore": 2.355247711664099,
+      "extremeCount": 1,
+      "empiricalPValue": 0.125,
+      "nullModularities": [
+        0.20408163265306123,
+        0.20408163265306123,
+        0.12244897959183669,
+        0.12244897959183669,
+        0.0,
+        0.0714285714285714,
+        0.12244897959183669,
+        0.12244897959183669,
+        0.12244897959183669,
+        0.0,
+        0.20408163265306123,
+        0.0,
+        0.20408163265306123,
+        0.3571428571428571,
+        0.12244897959183669
+      ]
+    },
+    "nullUnavailable": {
+      "observed": {
+        "kind": "unavailable",
+        "reason": "Graph has no edge weight",
+        "graph": {
+          "kind": "observed",
+          "unit": "caller-supplied string",
+          "directed": false,
+          "window": 1,
+          "tokenCount": 1,
+          "totalPairs": 0,
+          "nodes": [
+            {
+              "id": 0,
+              "unit": "a",
+              "count": 1
+            }
+          ],
+          "edges": []
+        },
+        "partition": [
+          0
+        ],
+        "levels": [],
+        "converged": true,
+        "maxPasses": 5,
+        "maxLevels": 3,
+        "resolution": 1.0,
+        "initialModularity": null,
+        "finalModularity": null,
+        "maxTotalEdgeWeight": 33554431,
+        "phase": "multilevel"
+      },
+      "resolution": 1.0,
+      "nullModel": "configuration-model",
+      "nullIterations": 5,
+      "seed": 1,
+      "pValueFormula": "(extremeCount + 1) / (nullIterations + 1)",
+      "kind": "unavailable",
+      "value": null,
+      "reason": "Graph has no edge weight",
+      "observedModularity": null,
+      "nullMeanModularity": null,
+      "nullSdModularity": null,
+      "excessModularity": null,
+      "zScore": null,
+      "extremeCount": 0,
+      "empiricalPValue": null,
+      "nullModularities": []
+    }
+  },
+  "constraintsArrangements": {
+    "enumBoundary": {
+      "kind": "observed",
+      "value": 2.0,
+      "reason": null,
+      "feasibility": "feasible",
+      "validCount": 2,
+      "totalCount": 8,
+      "unit": "bits",
+      "unitCount": 4,
+      "boundarySlotCount": 3,
+      "permittedBoundaries": [
+        2,
+        3
+      ],
+      "validArrangements": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "d"
+          ]
+        ],
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ]
+      ]
+    },
+    "allowedSegments": {
+      "kind": "observed",
+      "value": 2.0,
+      "reason": null,
+      "feasibility": "feasible",
+      "validCount": 2,
+      "totalCount": 8,
+      "unit": "bits",
+      "unitCount": 4,
+      "boundarySlotCount": 3,
+      "permittedBoundaries": [
+        1,
+        2,
+        3
+      ],
+      "validArrangements": [
+        [
+          [
+            "k",
+            "a"
+          ],
+          [
+            "m",
+            "a"
+          ]
+        ],
+        [
+          [
+            "k",
+            "a",
+            "m",
+            "a"
+          ]
+        ]
+      ]
+    },
+    "infeasible": {
+      "kind": "unavailable",
+      "value": null,
+      "reason": "No valid arrangements",
+      "feasibility": "infeasible",
+      "validCount": 0,
+      "totalCount": 4,
+      "unit": "bits",
+      "unitCount": 3,
+      "boundarySlotCount": 2,
+      "permittedBoundaries": [
+        2
+      ],
+      "validArrangements": []
+    },
+    "empty": {
+      "kind": "unavailable",
+      "value": null,
+      "reason": "No units supplied",
+      "feasibility": "unavailable",
+      "validCount": 0,
+      "totalCount": 0,
+      "unit": "bits",
+      "unitCount": 0,
+      "boundarySlotCount": 0,
+      "permittedBoundaries": [],
+      "validArrangements": null
+    },
+    "matrix": {
+      "satisfaction": {
+        "kind": "observed",
+        "value": 0.75,
+        "reason": null,
+        "numerator": 6,
+        "denominator": 8,
+        "violations": 2,
+        "unit": "constraint"
+      },
+      "information": {
+        "kind": "observed",
+        "value": 1.0,
+        "reason": null,
+        "feasibility": "feasible",
+        "validCount": 2,
+        "totalCount": 4,
+        "unit": "bits"
+      },
+      "arrangementCount": 4,
+      "validArrangementCount": 2,
+      "constraintCount": 2
+    },
+    "matrixEmpty": {
+      "satisfaction": {
+        "kind": "unavailable",
+        "value": null,
+        "reason": "No constraints tested",
+        "numerator": 0,
+        "denominator": 0,
+        "violations": 0,
+        "unit": "constraint"
+      },
+      "information": {
+        "kind": "unavailable",
+        "value": null,
+        "reason": "No arrangements supplied",
+        "feasibility": "unavailable",
+        "validCount": 0,
+        "totalCount": 0,
+        "unit": "bits"
+      },
+      "arrangementCount": 0,
+      "validArrangementCount": 0,
+      "constraintCount": 0
+    }
+  }
+}

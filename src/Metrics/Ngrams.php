@@ -314,19 +314,33 @@ function rouge_n_jackknife_recall(array $candidate, array $references, int $n): 
 }
 
 /**
- * Unsmoothed corpus BLEU over caller-tokenized segments and multiple references.
+ * Corpus BLEU over caller-tokenized segments and multiple references with optional smoothing.
  *
  * @param list<list<string>> $candidates
  * @param list<list<list<string>>> $references
  *
  * @return array<string, mixed>
  */
-function corpusBleu(array $candidates, array $references, int $maxOrder = 4): array
-{
+function corpusBleu(
+    array $candidates,
+    array $references,
+    int $maxOrder = 4,
+    string $smoothing = 'none',
+    mixed $smoothingEpsilon = 0.1,
+): array {
     if ($maxOrder <= 0 || $maxOrder > 9007199254740991) {
         throw new InvalidArgumentException('maxOrder must be a positive safe integer');
     }
 
+    if (! in_array($smoothing, ['none', 'floor', 'add-one', 'exponential'], true)) {
+        throw new InvalidArgumentException("smoothing must be one of 'none', 'floor', 'add-one', 'exponential'");
+    }
+
+    if ((! is_int($smoothingEpsilon) && ! is_float($smoothingEpsilon)) || ! is_finite((float) $smoothingEpsilon) || $smoothingEpsilon <= 0 || $smoothingEpsilon > 1) {
+        throw new InvalidArgumentException('smoothingEpsilon must be a finite number in (0, 1]');
+    }
+
+    $epsF = (float) $smoothingEpsilon;
     if (! array_is_list($candidates) || ! array_is_list($references) || count($candidates) !== count($references)) {
         throw new InvalidArgumentException('Candidates and references must be equally sized lists');
     }
@@ -372,7 +386,11 @@ function corpusBleu(array $candidates, array $references, int $maxOrder = 4): ar
         $longest = max($longest, $length);
     }
 
-    $base = ['maxOrder' => $maxOrder, 'candidateLength' => $c, 'referenceLength' => $r, 'unit' => 'caller-supplied string', 'smoothing' => 'none'];
+    $base = ['maxOrder' => $maxOrder, 'candidateLength' => $c, 'referenceLength' => $r, 'unit' => 'caller-supplied string', 'smoothing' => $smoothing];
+    if ($smoothing === 'floor') {
+        $base['smoothingEpsilon'] = $epsF;
+    }
+
     if ($c === 0 || $maxOrder > $longest) {
         return $base + ['kind' => 'unavailable', 'value' => null, 'reason' => 'No candidate n-grams for at least one order', 'orders' => null, 'brevityPenalty' => null];
     }
@@ -390,6 +408,7 @@ function corpusBleu(array $candidates, array $references, int $maxOrder = 4): ar
     $orders = [];
     $sumLog = 0.0;
     $zero = false;
+    $invcnt = 1;
     for ($n = 1; $n <= $maxOrder; $n++) {
         $numerator = 0;
         $denominator = 0;
@@ -409,10 +428,36 @@ function corpusBleu(array $candidates, array $references, int $maxOrder = 4): ar
             $denominator += max(0, count($candidate) - $n + 1);
         }
 
-        $precision = (float) ($numerator / $denominator);
-        if ($numerator === 0) {
-            $zero = true;
+        if ($smoothing === 'none') {
+            $precision = (float) ($numerator / $denominator);
+            if ($numerator === 0) {
+                $zero = true;
+            } else {
+                $sumLog += log($precision);
+            }
+        } elseif ($smoothing === 'floor') {
+            $precision = $numerator === 0 ? $epsF / $denominator : (float) ($numerator / $denominator);
+            $sumLog += log($precision);
+        } elseif ($smoothing === 'add-one') {
+            if ($n >= 2) {
+                $precision = (float) (($numerator + 1) / ($denominator + 1));
+                $sumLog += log($precision);
+            } else {
+                $precision = (float) ($numerator / $denominator);
+                if ($numerator === 0) {
+                    $zero = true;
+                } else {
+                    $sumLog += log($precision);
+                }
+            }
         } else {
+            if ($numerator === 0) {
+                $invcnt *= 2;
+                $precision = 1.0 / ($invcnt * $denominator);
+            } else {
+                $precision = (float) ($numerator / $denominator);
+            }
+
             $sumLog += log($precision);
         }
 
@@ -427,21 +472,32 @@ function corpusBleu(array $candidates, array $references, int $maxOrder = 4): ar
 /**
  * @param list<list<string>> $candidates @param list<list<list<string>>> $references @return array<string, mixed>
  */
-function corpus_bleu(array $candidates, array $references, int $maxOrder = 4): array
-{
-    return corpusBleu($candidates, $references, $maxOrder);
+function corpus_bleu(
+    array $candidates,
+    array $references,
+    int $maxOrder = 4,
+    string $smoothing = 'none',
+    mixed $smoothingEpsilon = 0.1,
+): array {
+    return corpusBleu($candidates, $references, $maxOrder, $smoothing, $smoothingEpsilon);
 }
 
 /**
- * Single-reference chrF over caller-supplied character units, without smoothing.
+ * Single-reference chrF over caller-supplied character units with optional smoothing.
  *
  * @param list<string> $candidate
  * @param list<string> $reference
  *
  * @return array<string, mixed>
  */
-function chrf(array $candidate, array $reference, int $maxOrder = 6, mixed $beta = 2.0): array
-{
+function chrf(
+    array $candidate,
+    array $reference,
+    int $maxOrder = 6,
+    mixed $beta = 2.0,
+    string $smoothing = 'none',
+    mixed $smoothingEpsilon = 0.1,
+): array {
     if ($maxOrder <= 0 || $maxOrder > 9007199254740991) {
         throw new InvalidArgumentException('maxOrder must be a positive safe integer');
     }
@@ -450,13 +506,26 @@ function chrf(array $candidate, array $reference, int $maxOrder = 6, mixed $beta
         throw new InvalidArgumentException('beta must be a positive finite number');
     }
 
+    if (! in_array($smoothing, ['none', 'floor', 'add-one', 'laplace'], true)) {
+        throw new InvalidArgumentException("smoothing must be one of 'none', 'floor', 'add-one', 'laplace'");
+    }
+
+    if ((! is_int($smoothingEpsilon) && ! is_float($smoothingEpsilon)) || ! is_finite((float) $smoothingEpsilon) || $smoothingEpsilon <= 0 || $smoothingEpsilon > 1) {
+        throw new InvalidArgumentException('smoothingEpsilon must be a finite number in (0, 1]');
+    }
+
     $beta = (float) $beta;
+    $epsF = (float) $smoothingEpsilon;
     if (! array_is_list($candidate) || ! array_is_list($reference)) {
         throw new InvalidArgumentException('Expected two lists of strings');
     }
 
     rougeN($candidate, $reference, 1);
-    $base = ['maxOrder' => $maxOrder, 'beta' => $beta, 'unit' => 'caller-supplied character unit', 'whitespace' => 'as supplied', 'smoothing' => 'none'];
+    $base = ['maxOrder' => $maxOrder, 'beta' => $beta, 'unit' => 'caller-supplied character unit', 'whitespace' => 'as supplied', 'smoothing' => $smoothing];
+    if ($smoothing === 'floor') {
+        $base['smoothingEpsilon'] = $epsF;
+    }
+
     if ($maxOrder > min(count($candidate), count($reference))) {
         return $base + ['kind' => 'unavailable', 'value' => null, 'reason' => 'An n-gram order is unavailable', 'orders' => null, 'meanPrecision' => null, 'meanRecall' => null];
     }
@@ -469,8 +538,17 @@ function chrf(array $candidate, array $reference, int $maxOrder = 6, mixed $beta
         $overlap = $score['numerator'];
         $ct = $score['candidateNgramCount'];
         $rt = $score['denominator'];
-        $precision = (float) ($overlap / $ct);
-        $recall = (float) ($overlap / $rt);
+        if ($smoothing === 'floor' && $overlap === 0) {
+            $precision = $epsF / $ct;
+            $recall = $epsF / $rt;
+        } elseif (($smoothing === 'add-one' && $n >= 2) || $smoothing === 'laplace') {
+            $precision = (float) (($overlap + 1) / ($ct + 1));
+            $recall = (float) (($overlap + 1) / ($rt + 1));
+        } else {
+            $precision = (float) ($overlap / $ct);
+            $recall = (float) ($overlap / $rt);
+        }
+
         $p += $precision;
         $r += $recall;
         $orders[] = ['n' => $n, 'overlap' => $overlap, 'candidateCount' => $ct, 'referenceCount' => $rt, 'precision' => $precision, 'recall' => $recall];
@@ -487,15 +565,19 @@ function chrf(array $candidate, array $reference, int $maxOrder = 6, mixed $beta
 }
 
 /**
- * Mean unsmoothed leave-one-out segment BLEU on supplied token sequences.
+ * Mean leave-one-out segment BLEU on supplied token sequences.
  *
  * @param list<list<string>> $segments
  *
  * @return array<string, mixed>
  */
-function selfBleu(array $segments, int $maxOrder = 4): array
-{
-    corpusBleu([], [], $maxOrder);
+function selfBleu(
+    array $segments,
+    int $maxOrder = 4,
+    string $smoothing = 'none',
+    mixed $smoothingEpsilon = 0.1,
+): array {
+    corpusBleu([], [], $maxOrder, $smoothing, $smoothingEpsilon);
     if (! array_is_list($segments)) {
         throw new InvalidArgumentException('Expected a list of token lists');
     }
@@ -505,12 +587,18 @@ function selfBleu(array $segments, int $maxOrder = 4): array
             throw new InvalidArgumentException('Expected a list of token lists');
         }
 
-        foreach ($segment as $unit) { if (! is_string($unit)) {
-            throw new InvalidArgumentException('Expected a list of token lists');
-        } }
+        foreach ($segment as $unit) {
+            if (! is_string($unit)) {
+                throw new InvalidArgumentException('Expected a list of token lists');
+            }
+        }
     }
 
-    $base = ['maxOrder' => $maxOrder, 'unit' => 'caller-supplied string', 'smoothing' => 'none', 'segmentCount' => count($segments), 'referencePolicy' => 'leave-one-out'];
+    $base = ['maxOrder' => $maxOrder, 'unit' => 'caller-supplied string', 'smoothing' => $smoothing, 'segmentCount' => count($segments), 'referencePolicy' => 'leave-one-out'];
+    if ($smoothing === 'floor') {
+        $base['smoothingEpsilon'] = (float) $smoothingEpsilon;
+    }
+
     if (count($segments) < 2) {
         return $base + ['kind' => 'unavailable', 'value' => null, 'reason' => 'At least two segments required', 'scores' => [], 'evaluatedCount' => 0];
     }
@@ -520,9 +608,12 @@ function selfBleu(array $segments, int $maxOrder = 4): array
     $evaluated = 0;
     foreach ($segments as $i => $segment) {
         $refs = array_merge(array_slice($segments, 0, $i), array_slice($segments, $i + 1));
-        $score = corpusBleu([$segment], [$refs], $maxOrder);
+        $score = corpusBleu([$segment], [$refs], $maxOrder, $smoothing, $smoothingEpsilon);
         $scores[] = $score;
-        if ($score['kind'] === 'observed') { $evaluated++; $sum += $score['value']; }
+        if ($score['kind'] === 'observed') {
+            $evaluated++;
+            $sum += $score['value'];
+        }
     }
 
     $complete = $evaluated === count($segments);
@@ -534,9 +625,26 @@ function selfBleu(array $segments, int $maxOrder = 4): array
 /**
  * @param list<list<string>> $segments @return array<string, mixed>
  */
-function self_bleu(array $segments, int $maxOrder = 4): array
+function self_bleu(
+    array $segments,
+    int $maxOrder = 4,
+    string $smoothing = 'none',
+    mixed $smoothingEpsilon = 0.1,
+): array {
+    return selfBleu($segments, $maxOrder, $smoothing, $smoothingEpsilon);
+}
+
+function fBetaFromPr(float $precision, float $recall, float $betaF): float
 {
-    return selfBleu($segments, $maxOrder);
+    if ($precision <= 0.0 || $recall <= 0.0) {
+        return 0.0;
+    }
+
+    $inv = $betaF > 1.0 ? 1.0 / $betaF : $betaF;
+    $square = $inv * $inv;
+    $weight = $betaF > 1.0 ? 1.0 / (1.0 + $square) : $square / (1.0 + $square);
+
+    return ($precision * $recall) / ($weight * $precision + (1.0 - $weight) * $recall);
 }
 
 /**
@@ -612,10 +720,7 @@ function rougeL(array $candidate, array $reference, mixed $beta = 1.0): array
     $lcs = $dp[$bLen];
     $precision = (float) $lcs / $c;
     $recall = (float) $lcs / $r;
-    $inv = $betaF > 1.0 ? 1.0 / $betaF : $betaF;
-    $square = $inv * $inv;
-    $weight = $betaF > 1.0 ? 1.0 / (1.0 + $square) : $square / (1.0 + $square);
-    $fBeta = $lcs > 0 ? ($precision * $recall) / ($weight * $precision + (1.0 - $weight) * $recall) : 0.0;
+    $fBeta = $lcs > 0 ? fBetaFromPr($precision, $recall, $betaF) : 0.0;
 
     return $base + [
         'kind' => 'observed',
@@ -637,4 +742,219 @@ function rougeL(array $candidate, array $reference, mixed $beta = 1.0): array
 function rouge_l(array $candidate, array $reference, mixed $beta = 1.0): array
 {
     return rougeL($candidate, $reference, $beta);
+}
+
+/**
+ * Best pairwise ROUGE-L F-beta; requires candidate and every reference to be evaluable.
+ *
+ * @param list<string> $candidate
+ * @param list<list<string>> $references
+ *
+ * @return array<string, mixed>
+ */
+function rougeLBestReference(array $candidate, array $references, mixed $beta = 1.0): array
+{
+    rougeL($candidate, [], $beta);
+    if (! array_is_list($references)) {
+        throw new InvalidArgumentException('Expected a list of reference lists');
+    }
+
+    $scores = [];
+    foreach ($references as $ref) {
+        if (! is_array($ref)) {
+            throw new InvalidArgumentException('Expected a list of reference lists');
+        }
+
+        $scores[] = rougeL($candidate, $ref, $beta);
+    }
+
+    $betaF = (float) $beta;
+    $evaluated = 0;
+    foreach ($scores as $s) {
+        if ($s['kind'] === 'observed') {
+            ++$evaluated;
+        }
+    }
+
+    $reason = null;
+    if ($scores === []) {
+        $reason = 'No references supplied';
+    } elseif ($evaluated < count($scores)) {
+        $reason = 'Pairwise ROUGE-L unavailable';
+    }
+
+    $value = null;
+    $indices = null;
+    if ($reason === null) {
+        $value = max(array_map(static fn(array $s): float => (float) $s['value'], $scores));
+        $indices = [];
+        foreach ($scores as $i => $s) {
+            if ($s['value'] === $value) {
+                $indices[] = $i;
+            }
+        }
+    }
+
+    return [
+        'kind' => $reason === null ? 'observed' : 'unavailable',
+        'value' => $value,
+        'reason' => $reason,
+        'beta' => $betaF,
+        'unit' => 'caller-supplied string',
+        'policy' => 'maximum-pairwise-f-beta',
+        'formulaVersion' => '1.0',
+        'referenceCount' => count($scores),
+        'evaluatedReferenceCount' => $evaluated,
+        'bestReferenceIndices' => $indices,
+        'pairwise' => $scores,
+    ];
+}
+
+/**
+ * @param list<string> $candidate
+ * @param list<list<string>> $references
+ *
+ * @return array<string, mixed>
+ */
+function rouge_l_best_reference(array $candidate, array $references, mixed $beta = 1.0): array
+{
+    return rougeLBestReference($candidate, $references, $beta);
+}
+
+/**
+ * Pooled-reference ROUGE-L recall (plus pooled precision and F-beta) across references.
+ *
+ * @param list<string> $candidate
+ * @param list<list<string>> $references
+ *
+ * @return array<string, mixed>
+ */
+function rougeLPooledRecall(array $candidate, array $references, mixed $beta = 1.0): array
+{
+    $base = rougeLBestReference($candidate, $references, $beta);
+    $scores = $base['pairwise'];
+    $numerator = 0;
+    $denominator = 0;
+    $candTotal = 0;
+    foreach ($scores as $s) {
+        $numerator += $s['lcsLength'];
+        $denominator += $s['referenceLength'];
+        $candTotal += $s['candidateLength'];
+    }
+
+    $recall = null;
+    $precision = null;
+    $fBeta = null;
+    if ($base['kind'] === 'observed') {
+        $recall = (float) ($numerator / $denominator);
+        $precision = (float) ($numerator / $candTotal);
+        $fBeta = $numerator > 0 ? fBetaFromPr($precision, $recall, (float) $beta) : 0.0;
+    }
+
+    return [
+        'kind' => $base['kind'],
+        'value' => $recall,
+        'reason' => $base['reason'],
+        'beta' => $base['beta'],
+        'unit' => 'caller-supplied string',
+        'policy' => 'pooled-reference-recall',
+        'formulaVersion' => '1.0',
+        'numerator' => $numerator,
+        'denominator' => $denominator,
+        'pooledPrecision' => $precision,
+        'pooledFBeta' => $fBeta,
+        'referenceCount' => $base['referenceCount'],
+        'evaluatedReferenceCount' => $base['evaluatedReferenceCount'],
+        'pairwise' => $scores,
+    ];
+}
+
+/**
+ * @param list<string> $candidate
+ * @param list<list<string>> $references
+ *
+ * @return array<string, mixed>
+ */
+function rouge_l_pooled_recall(array $candidate, array $references, mixed $beta = 1.0): array
+{
+    return rougeLPooledRecall($candidate, $references, $beta);
+}
+
+/**
+ * Mean of leave-one-reference-out best pairwise ROUGE-L F-beta (and recall).
+ *
+ * @param list<string> $candidate
+ * @param list<list<string>> $references
+ *
+ * @return array<string, mixed>
+ */
+function rougeLJackknife(array $candidate, array $references, mixed $beta = 1.0): array
+{
+    $base = rougeLBestReference($candidate, $references, $beta);
+    $scores = $base['pairwise'];
+    $reason = $base['reason'] ?? (count($scores) < 2 ? 'At least two references required' : null);
+    $leaveOneOut = null;
+    $leaveOneOutRecall = null;
+    $value = null;
+    $recallValue = null;
+    if ($reason === null) {
+        /**
+         * @param list<float> $vals
+         *
+         * @return array{0: list<float>, 1: float}
+         */
+        $loo = static function (array $vals): array {
+            $first = -1.0;
+            $second = -1.0;
+            $bestIdx = -1;
+            foreach ($vals as $i => $x) {
+                if ($x >= $first) {
+                    $second = $first;
+                    $first = $x;
+                    $bestIdx = $i;
+                } elseif ($x > $second) {
+                    $second = $x;
+                }
+            }
+
+            $out = [];
+            $total = 0.0;
+            foreach ($vals as $i => $_) {
+                $val = $i === $bestIdx ? $second : $first;
+                $out[] = $val;
+                $total += $val;
+            }
+
+            return [$out, $total / count($vals)];
+        };
+        [$leaveOneOut, $value] = $loo(array_map(static fn(array $s): float => (float) $s['value'], $scores));
+        [$leaveOneOutRecall, $recallValue] = $loo(array_map(static fn(array $s): float => (float) $s['recall'], $scores));
+    }
+
+    return [
+        'kind' => $reason === null ? 'observed' : 'unavailable',
+        'value' => $value,
+        'recallValue' => $recallValue,
+        'reason' => $reason,
+        'beta' => $base['beta'],
+        'unit' => 'caller-supplied string',
+        'policy' => 'jackknife-mean-best-pairwise-f-beta',
+        'formulaVersion' => '1.0',
+        'referenceCount' => $base['referenceCount'],
+        'evaluatedReferenceCount' => $base['evaluatedReferenceCount'],
+        'leaveOneOutScores' => $leaveOneOut,
+        'leaveOneOutRecallScores' => $leaveOneOutRecall,
+        'pairwise' => $scores,
+    ];
+}
+
+/**
+ * @param list<string> $candidate
+ * @param list<list<string>> $references
+ *
+ * @return array<string, mixed>
+ */
+function rouge_l_jackknife(array $candidate, array $references, mixed $beta = 1.0): array
+{
+    return rougeLJackknife($candidate, $references, $beta);
 }

@@ -110,6 +110,118 @@ function jensenShannonDivergence(array $pCounts, array $qCounts): array
 }
 
 /**
+ * Jensen-Shannon divergence of two pre-normalized probability vectors, in bits.
+ *
+ * @param list<float|int> $p
+ * @param list<float|int> $q
+ *
+ * @return array<string, mixed>
+ */
+function jensenShannonDivergenceFromProbabilities(array $p, array $q, mixed $tolerance = 1e-9): array
+{
+    if (! array_is_list($p) || ! array_is_list($q)) {
+        throw new InvalidArgumentException('p and q must be lists of probabilities');
+    }
+
+    if (count($p) !== count($q)) {
+        throw new InvalidArgumentException('Probability vectors must have equal length');
+    }
+
+    foreach ([$p, $q] as $vec) {
+        foreach ($vec as $x) {
+            if ((! is_int($x) && ! is_float($x)) || ! is_finite((float) $x) || $x < 0 || $x > 1) {
+                throw new InvalidArgumentException('Probabilities must be finite numbers in [0, 1]');
+            }
+        }
+    }
+
+    if ((! is_int($tolerance) && ! is_float($tolerance)) || ! is_finite((float) $tolerance) || $tolerance < 0 || $tolerance >= 1) {
+        throw new InvalidArgumentException('tolerance must be a finite number in [0, 1)');
+    }
+
+    $tol = (float) $tolerance;
+    if ($p === []) {
+        return [
+            'kind' => 'unavailable',
+            'reason' => 'Both distributions must be nonempty',
+            'value' => null,
+            'p' => $p,
+            'q' => $q,
+            'pSum' => 0.0,
+            'qSum' => 0.0,
+            'entropyP' => null,
+            'entropyQ' => null,
+            'entropyMixture' => null,
+            'tolerance' => $tol,
+            'unit' => 'bits',
+            'inputType' => 'probability-vector',
+            'smoothing' => 'none',
+        ];
+    }
+
+    /** @param list<float> $arr */
+    $kahanSum = static function (array $arr): float {
+        $sum = 0.0;
+        $comp = 0.0;
+        foreach ($arr as $x) {
+            $t = $sum + $x;
+            $comp += abs($sum) >= abs($x) ? $sum - $t + $x : $x - $t + $sum;
+            $sum = $t;
+        }
+
+        return $sum + $comp;
+    };
+    $pVals = array_map(static fn(float|int $x): float => (float) $x, $p);
+    $qVals = array_map(static fn(float|int $x): float => (float) $x, $q);
+    $pSum = $kahanSum($pVals);
+    $qSum = $kahanSum($qVals);
+    if (abs($pSum - 1.0) > $tol || abs($qSum - 1.0) > $tol) {
+        throw new InvalidArgumentException('Probability vectors must sum to 1 within tolerance');
+    }
+
+    $pNorm = array_map(static fn(float $x): float => $x / $pSum, $pVals);
+    $qNorm = array_map(static fn(float $x): float => $x / $qSum, $qVals);
+    /** @param list<float> $values */
+    $entropy = static function (array $values): float {
+        $sum = 0.0;
+        foreach ($values as $x) {
+            if ($x > 0.0) {
+                $sum -= $x * log($x, 2);
+            }
+        }
+
+        return $sum;
+    };
+    $hp = $entropy($pNorm);
+    $hq = $entropy($qNorm);
+    $mixture = [];
+    foreach ($pNorm as $i => $a) {
+        $mixture[] = ($a + $qNorm[$i]) / 2.0;
+    }
+
+    $hm = $entropy($mixture);
+    $rawValue = $hm - ($hp + $hq) / 2.0;
+    $value = $rawValue <= 0.0 ? 0.0 : $rawValue;
+
+    return [
+        'kind' => 'observed',
+        'reason' => null,
+        'value' => $value,
+        'p' => $p,
+        'q' => $q,
+        'pSum' => $pSum,
+        'qSum' => $qSum,
+        'entropyP' => $hp,
+        'entropyQ' => $hq,
+        'entropyMixture' => $hm,
+        'tolerance' => $tol,
+        'unit' => 'bits',
+        'inputType' => 'probability-vector',
+        'smoothing' => 'none',
+    ];
+}
+
+/**
  * Surprisal and perplexity from caller-supplied conditional probabilities.
  */
 function surprisalPerplexity(array $probabilities): array
@@ -252,6 +364,17 @@ function mutual_information(array $counts): array
 function jensen_shannon_divergence(array $p_counts, array $q_counts): array
 {
     return jensenShannonDivergence($p_counts, $q_counts);
+}
+
+/**
+ * @param list<float|int> $p
+ * @param list<float|int> $q
+ *
+ * @return array<string, mixed>
+ */
+function jensen_shannon_divergence_from_probabilities(array $p, array $q, mixed $tolerance = 1e-9): array
+{
+    return jensenShannonDivergenceFromProbabilities($p, $q, $tolerance);
 }
 
 /**

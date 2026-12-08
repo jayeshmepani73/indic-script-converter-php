@@ -73,7 +73,10 @@ final readonly class TransliterationIssue implements JsonSerializable
 
 final readonly class TransliterationResult implements JsonSerializable
 {
-    /** @param list<TransliterationIssue> $issues */
+    /**
+     * @param list<TransliterationIssue> $issues
+     * @param list<list<int>>|null $scalarSpans
+     */
     public function __construct(
         public string $original,
         public string $normalizedInput,
@@ -83,6 +86,7 @@ final readonly class TransliterationResult implements JsonSerializable
         public UnicodeNormalizationForm $outputNormalization,
         public bool $renderingIsInjective,
         public array $issues = [],
+        public ?array $scalarSpans = null,
     ) {}
 
     /** @return list<int> */
@@ -115,7 +119,7 @@ final readonly class TransliterationResult implements JsonSerializable
     /** @return array<string,mixed> */
     public function toJson(): array
     {
-        return [
+        $payload = [
             'schema' => 'indic-script-converter/1',
             'original' => $this->original,
             'originalCodePoints' => $this->originalCodePoints(),
@@ -127,6 +131,11 @@ final readonly class TransliterationResult implements JsonSerializable
             'renderingIsInjective' => $this->renderingIsInjective,
             'issues' => array_map(static fn(TransliterationIssue $issue): array => $issue->toJson(), $this->issues),
         ];
+        if ($this->scalarSpans !== null) {
+            $payload['scalarSpans'] = $this->scalarSpans;
+        }
+
+        return $payload;
     }
 
     public function jsonSerialize(): array
@@ -158,6 +167,16 @@ final readonly class TransliterationResult implements JsonSerializable
             $issues[] = TransliterationIssue::fromJson($item);
         }
 
+        $scalarSpans = null;
+        if (isset($value['scalarSpans']) && is_array($value['scalarSpans'])) {
+            $scalarSpans = [];
+            foreach ($value['scalarSpans'] as $span) {
+                if (is_array($span) && count($span) === 4) {
+                    $scalarSpans[] = [(int) $span[0], (int) $span[1], (int) $span[2], (int) $span[3]];
+                }
+            }
+        }
+
         return new self(
             original: $original,
             normalizedInput: (string) $value['normalizedInput'],
@@ -167,6 +186,7 @@ final readonly class TransliterationResult implements JsonSerializable
             outputNormalization: UnicodeNormalizationForm::from((string) $value['outputNormalization']),
             renderingIsInjective: (bool) $value['renderingIsInjective'],
             issues: $issues,
+            scalarSpans: $scalarSpans,
         );
     }
 
@@ -490,4 +510,92 @@ function hasEmbeddedExactSource(string $text): bool
 function has_embedded_exact_source(string $text): bool
 {
     return hasEmbeddedExactSource($text);
+}
+
+function isSpanWsCp(int $cp): bool
+{
+    return ($cp >= 0x09 && $cp <= 0x0D)
+        || $cp === 0x20
+        || $cp === 0x85
+        || $cp === 0xA0
+        || $cp === 0x1680
+        || ($cp >= 0x2000 && $cp <= 0x200A)
+        || $cp === 0x2028
+        || $cp === 0x2029
+        || $cp === 0x202F
+        || $cp === 0x205F
+        || $cp === 0x3000;
+}
+
+/**
+ * @return list<array{0: int, 1: int, 2: bool}>
+ */
+function segmentWsScalars(string $text): array
+{
+    $cps = Unicode::codePoints($text);
+    $segs = [];
+    $n = count($cps);
+    if ($n === 0) {
+        return $segs;
+    }
+
+    $start = 0;
+    $curWs = isSpanWsCp($cps[0]);
+    for ($idx = 1; $idx < $n; ++$idx) {
+        $ws = isSpanWsCp($cps[$idx]);
+        if ($ws !== $curWs) {
+            $segs[] = [$start, $idx, $curWs];
+            $start = $idx;
+            $curWs = $ws;
+        }
+    }
+
+    $segs[] = [$start, $n, $curWs];
+
+    return $segs;
+}
+
+/**
+ * @return list<list<int>>
+ */
+function computeTransliterationScalarSpans(string $original, string $rendered): array
+{
+    $visible = stripExactSourceMetadata($rendered);
+    $origLen = count(Unicode::codePoints($original));
+    $visLen = count(Unicode::codePoints($visible));
+    $fullLen = count(Unicode::codePoints($rendered));
+    $origSegs = segmentWsScalars($original);
+    $visSegs = segmentWsScalars($visible);
+    $spans = [];
+    $aligned = count($origSegs) === count($visSegs);
+    if ($aligned) {
+        foreach ($origSegs as $i => $o) {
+            if ($o[2] !== $visSegs[$i][2]) {
+                $aligned = false;
+                break;
+            }
+        }
+    }
+
+    if ($aligned) {
+        foreach ($origSegs as $i => $o) {
+            $spans[] = [$o[0], $o[1], $visSegs[$i][0], $visSegs[$i][1]];
+        }
+    } elseif ($origLen > 0 || $visLen > 0) {
+        $spans[] = [0, $origLen, 0, $visLen];
+    }
+
+    if ($fullLen > $visLen) {
+        $spans[] = [$origLen, $origLen, $visLen, $fullLen];
+    }
+
+    return $spans;
+}
+
+/**
+ * @return list<list<int>>
+ */
+function compute_transliteration_scalar_spans(string $original, string $rendered): array
+{
+    return computeTransliterationScalarSpans($original, $rendered);
 }

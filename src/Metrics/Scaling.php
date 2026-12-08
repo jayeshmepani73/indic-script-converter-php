@@ -660,3 +660,556 @@ function compression_ratio(string $text): array
 {
     return compressionRatio($text);
 }
+
+/**
+ * @param list<float> $sortedVals
+ */
+function scalingType7Quantile(array $sortedVals, float $p): float
+{
+    $h = (count($sortedVals) - 1) * $p;
+    $lo = (int) floor($h);
+    $hi = (int) ceil($h);
+    $fraction = $h - $lo;
+    if ($sortedVals[$lo] === $sortedVals[$hi]) {
+        return $sortedVals[$lo];
+    }
+    if (max(abs($sortedVals[$lo]), abs($sortedVals[$hi])) < 2.2250738585072014e-308) {
+        $scale = 4503599627370496.0;
+
+        return (($sortedVals[$lo] * $scale) * (1.0 - $fraction) + ($sortedVals[$hi] * $scale) * $fraction) / $scale;
+    }
+
+    return $sortedVals[$lo] * (1.0 - $fraction) + $sortedVals[$hi] * $fraction;
+}
+
+/**
+ * Compute reference-corpus lexical sophistication, coverage, OOV rate, rare share, and AoA.
+ *
+ * @param list<string> $tokens
+ * @param array<string, float|int> $referenceFrequencies
+ * @param array<string, float|int>|null $ageOfAcquisition
+ *
+ * @return array<string, mixed>
+ */
+function lexicalSophistication(
+    array $tokens,
+    array $referenceFrequencies,
+    float|int|null $referenceTotal = null,
+    ?float $thresholdPercentile = null,
+    float|int|null $frequencyThreshold = null,
+    ?array $ageOfAcquisition = null,
+    ?string $provenance = null,
+): array {
+    if (! array_is_list($tokens)) {
+        throw new InvalidArgumentException('Expected a list of string tokens');
+    }
+    foreach ($tokens as $t) {
+        if (! is_string($t)) {
+            throw new InvalidArgumentException('Expected a list of string tokens');
+        }
+    }
+    if ($referenceFrequencies === [] || array_is_list($referenceFrequencies)) {
+        throw new InvalidArgumentException('reference_frequencies must be a nonempty mapping of token to positive frequency');
+    }
+
+    $refFreqs = [];
+    foreach ($referenceFrequencies as $key => $val) {
+        $kStr = (string) $key;
+        if ($kStr === '' || (! is_int($val) && ! is_float($val)) || ! is_finite((float) $val) || (float) $val <= 0.0) {
+            throw new InvalidArgumentException('reference_frequencies values must be positive finite numbers');
+        }
+        $refFreqs[$kStr] = (float) $val;
+    }
+
+    $refTotalVal = null;
+    if ($referenceTotal !== null) {
+        if (! is_finite((float) $referenceTotal) || (float) $referenceTotal <= 0.0) {
+            throw new InvalidArgumentException('reference_total must be a positive finite number');
+        }
+        $refTotalVal = (float) $referenceTotal;
+    }
+
+    if ($thresholdPercentile !== null && $frequencyThreshold !== null) {
+        throw new InvalidArgumentException('Specify either threshold_percentile or frequency_threshold, not both');
+    }
+    $threshPct = null;
+    if ($thresholdPercentile !== null) {
+        if (! is_finite($thresholdPercentile) || $thresholdPercentile <= 0.0 || $thresholdPercentile >= 1.0) {
+            throw new InvalidArgumentException('threshold_percentile must be in (0, 1)');
+        }
+        $threshPct = $thresholdPercentile;
+    }
+    $freqThresh = null;
+    if ($frequencyThreshold !== null) {
+        if (! is_finite((float) $frequencyThreshold) || (float) $frequencyThreshold <= 0.0) {
+            throw new InvalidArgumentException('frequency_threshold must be a positive finite number');
+        }
+        $freqThresh = (float) $frequencyThreshold;
+    }
+
+    $aoaMap = null;
+    if ($ageOfAcquisition !== null) {
+        $aoaMap = [];
+        foreach ($ageOfAcquisition as $key => $val) {
+            $kStr = (string) $key;
+            if ($kStr === '' || (! is_int($val) && ! is_float($val)) || ! is_finite((float) $val) || (float) $val < 0.0) {
+                throw new InvalidArgumentException('age_of_acquisition values must be nonnegative finite numbers');
+            }
+            $aoaMap[$kStr] = (float) $val;
+        }
+    }
+
+    $cleanProvenance = null;
+    if ($provenance !== null) {
+        $trimmed = trim($provenance);
+        if ($trimmed === '') {
+            throw new InvalidArgumentException('provenance must be a nonempty string when provided');
+        }
+        $cleanProvenance = $trimmed;
+    }
+
+    $nTokens = count($tokens);
+    $uniqueMap = [];
+    foreach ($tokens as $t) {
+        $uniqueMap[$t] = true;
+    }
+    $nTypes = count($uniqueMap);
+
+    $coveredFreqs = [];
+    foreach ($tokens as $t) {
+        if (array_key_exists($t, $refFreqs)) {
+            $coveredFreqs[] = $refFreqs[$t];
+        }
+    }
+    $coveredTokens = count($coveredFreqs);
+    $oovTokens = $nTokens - $coveredTokens;
+    $coveredTypes = 0;
+    foreach (array_keys($uniqueMap) as $t) {
+        if (array_key_exists((string) $t, $refFreqs)) {
+            ++$coveredTypes;
+        }
+    }
+    $oovTypes = $nTypes - $coveredTypes;
+
+    $aoaVals = [];
+    if ($aoaMap !== null) {
+        foreach ($tokens as $t) {
+            if (array_key_exists($t, $aoaMap)) {
+                $aoaVals[] = $aoaMap[$t];
+            }
+        }
+    }
+
+    $aoaSub = static function (string $reasonEmpty) use ($aoaMap, $aoaVals, $nTokens): array {
+        if ($aoaMap === null) {
+            return [
+                'kind' => 'N/A',
+                'value' => null,
+                'coveredTokenCount' => null,
+                'tokenCoverage' => null,
+                'reason' => 'ageOfAcquisition ratings not supplied',
+            ];
+        }
+        if ($nTokens === 0) {
+            return [
+                'kind' => 'unavailable',
+                'value' => null,
+                'coveredTokenCount' => 0,
+                'tokenCoverage' => null,
+                'reason' => $reasonEmpty,
+            ];
+        }
+        if ($aoaVals === []) {
+            return [
+                'kind' => 'unavailable',
+                'value' => null,
+                'coveredTokenCount' => 0,
+                'tokenCoverage' => 0.0,
+                'reason' => 'No tokens covered by age-of-acquisition ratings',
+            ];
+        }
+
+        return [
+            'kind' => 'observed',
+            'value' => array_sum($aoaVals) / count($aoaVals),
+            'coveredTokenCount' => count($aoaVals),
+            'tokenCoverage' => (float) count($aoaVals) / $nTokens,
+            'reason' => null,
+        ];
+    };
+
+    $base = [
+        'tokenCount' => $nTokens,
+        'typeCount' => $nTypes,
+        'coveredTokenCount' => $coveredTokens,
+        'oovTokenCount' => $oovTokens,
+        'coveredTypeCount' => $coveredTypes,
+        'oovTypeCount' => $oovTypes,
+        'numerator' => $coveredTokens,
+        'denominator' => $nTokens,
+        'unit' => 'mean log10 frequency',
+        'requiresMatchedReferenceCorpus' => true,
+        'provenance' => $cleanProvenance,
+        'formulaVersion' => '1.0',
+    ];
+
+    if ($nTokens === 0) {
+        $unavailReason = 'No tokens supplied';
+
+        return $base + [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => $unavailReason,
+            'coverage' => null,
+            'tokenCoverage' => null,
+            'oovRate' => null,
+            'typeCoverage' => null,
+            'meanLog10Frequency' => null,
+            'meanLnFrequency' => null,
+            'meanZipfFrequency' => $refTotalVal === null
+                ? ['kind' => 'N/A', 'value' => null, 'reason' => 'referenceTotal not supplied']
+                : ['kind' => 'unavailable', 'value' => null, 'reason' => $unavailReason],
+            'shareBelowThreshold' => ($threshPct === null && $freqThresh === null)
+                ? ['kind' => 'N/A', 'value' => null, 'reason' => 'No reference threshold or percentile supplied']
+                : ['kind' => 'unavailable', 'value' => null, 'reason' => $unavailReason],
+            'meanAgeOfAcquisition' => $aoaSub($unavailReason),
+        ];
+    }
+
+    $tokCov = (float) $coveredTokens / $nTokens;
+    $oovRate = (float) $oovTokens / $nTokens;
+    $typCov = (float) $coveredTypes / $nTypes;
+
+    if ($coveredTokens === 0) {
+        $unavailReason = 'No tokens covered by reference frequencies';
+
+        return $base + [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => $unavailReason,
+            'coverage' => $tokCov,
+            'tokenCoverage' => $tokCov,
+            'oovRate' => $oovRate,
+            'typeCoverage' => $typCov,
+            'meanLog10Frequency' => null,
+            'meanLnFrequency' => null,
+            'meanZipfFrequency' => $refTotalVal === null
+                ? ['kind' => 'N/A', 'value' => null, 'reason' => 'referenceTotal not supplied']
+                : ['kind' => 'unavailable', 'value' => null, 'reason' => $unavailReason],
+            'shareBelowThreshold' => ($threshPct === null && $freqThresh === null)
+                ? ['kind' => 'N/A', 'value' => null, 'reason' => 'No reference threshold or percentile supplied']
+                : ['kind' => 'unavailable', 'value' => null, 'reason' => $unavailReason],
+            'meanAgeOfAcquisition' => $aoaSub($unavailReason),
+        ];
+    }
+
+    $log10Sum = 0.0;
+    $lnSum = 0.0;
+    foreach ($coveredFreqs as $f) {
+        $log10Sum += log10($f);
+        $lnSum += log($f);
+    }
+    $meanLog10 = $log10Sum / $coveredTokens;
+    $meanLn = $lnSum / $coveredTokens;
+
+    if ($refTotalVal === null) {
+        $zipfSub = ['kind' => 'N/A', 'value' => null, 'reason' => 'referenceTotal not supplied'];
+    } else {
+        $log10Total = log10($refTotalVal);
+        $zipfSum = 0.0;
+        foreach ($coveredFreqs as $f) {
+            $zipfSum += log10($f) - $log10Total + 9.0;
+        }
+        $zipfSub = [
+            'kind' => 'observed',
+            'value' => $zipfSum / $coveredTokens,
+            'unit' => 'Zipf scale (log10 per billion)',
+            'referenceTotal' => $refTotalVal,
+            'reason' => null,
+        ];
+    }
+
+    if ($threshPct !== null) {
+        $sortedRef = array_values($refFreqs);
+        sort($sortedRef, SORT_NUMERIC);
+        $cutoff = scalingType7Quantile($sortedRef, $threshPct);
+        $below = 0;
+        foreach ($coveredFreqs as $f) {
+            if ($f < $cutoff) {
+                ++$below;
+            }
+        }
+        $threshSub = [
+            'kind' => 'observed',
+            'value' => (float) $below / $coveredTokens,
+            'threshold' => $cutoff,
+            'thresholdType' => 'reference-percentile',
+            'thresholdPercentile' => $threshPct,
+            'belowCount' => $below,
+            'denominator' => $coveredTokens,
+            'reason' => null,
+        ];
+    } elseif ($freqThresh !== null) {
+        $below = 0;
+        foreach ($coveredFreqs as $f) {
+            if ($f < $freqThresh) {
+                ++$below;
+            }
+        }
+        $threshSub = [
+            'kind' => 'observed',
+            'value' => (float) $below / $coveredTokens,
+            'threshold' => $freqThresh,
+            'thresholdType' => 'frequency-threshold',
+            'thresholdPercentile' => null,
+            'belowCount' => $below,
+            'denominator' => $coveredTokens,
+            'reason' => null,
+        ];
+    } else {
+        $threshSub = [
+            'kind' => 'N/A',
+            'value' => null,
+            'reason' => 'No reference threshold or percentile supplied',
+        ];
+    }
+
+    return $base + [
+        'kind' => 'observed',
+        'value' => $meanLog10,
+        'reason' => null,
+        'coverage' => $tokCov,
+        'tokenCoverage' => $tokCov,
+        'oovRate' => $oovRate,
+        'typeCoverage' => $typCov,
+        'meanLog10Frequency' => $meanLog10,
+        'meanLnFrequency' => $meanLn,
+        'meanZipfFrequency' => $zipfSub,
+        'shareBelowThreshold' => $threshSub,
+        'meanAgeOfAcquisition' => $aoaSub('No tokens supplied'),
+    ];
+}
+
+/**
+ * @param list<string> $tokens
+ * @param array<string, float|int> $reference_frequencies
+ * @param array<string, float|int>|null $age_of_acquisition
+ *
+ * @return array<string, mixed>
+ */
+function lexical_sophistication(
+    array $tokens,
+    array $reference_frequencies,
+    float|int|null $reference_total = null,
+    ?float $threshold_percentile = null,
+    float|int|null $frequency_threshold = null,
+    ?array $age_of_acquisition = null,
+    ?string $provenance = null,
+): array {
+    return lexicalSophistication(
+        $tokens,
+        $reference_frequencies,
+        $reference_total,
+        $threshold_percentile,
+        $frequency_threshold,
+        $age_of_acquisition,
+        $provenance,
+    );
+}
+
+/**
+ * @param list<string|null> $labels
+ *
+ * @return array<string, mixed>
+ */
+function summarizeDictionDimension(array $labels): array
+{
+    $counts = [];
+    $classified = 0;
+    $ambiguous = 0;
+    $unclassified = 0;
+    foreach ($labels as $label) {
+        if ($label === null) {
+            ++$unclassified;
+        } elseif ($label === 'ambiguous') {
+            ++$ambiguous;
+        } else {
+            ++$classified;
+            $counts[$label] = ($counts[$label] ?? 0) + 1;
+        }
+    }
+    ksort($counts, SORT_STRING);
+    $fractions = [];
+    foreach ($counts as $k => $c) {
+        $fractions[$k] = (float) $c / $classified;
+    }
+
+    return [
+        'counts' => $counts,
+        'fractions' => $fractions,
+        'classifiedCount' => $classified,
+        'ambiguousCount' => $ambiguous,
+        'unclassifiedCount' => $unclassified,
+    ];
+}
+
+/**
+ * Summarize lexical stratum (etymology) and register/era/concreteness diction annotations.
+ *
+ * @param list<array<string, mixed>> $tokens
+ *
+ * @return array<string, mixed>
+ */
+function dictionProfile(array $tokens, ?string $provenance = null): array
+{
+    if (! array_is_list($tokens)) {
+        throw new InvalidArgumentException('Expected a list of token dictionaries');
+    }
+    $cleanProvenance = null;
+    if ($provenance !== null) {
+        $trimmed = trim($provenance);
+        if ($trimmed === '') {
+            throw new InvalidArgumentException('provenance must be a nonempty string when provided');
+        }
+        $cleanProvenance = $trimmed;
+    }
+
+    $stratumTokCounts = [];
+    $classifiedTok = 0;
+    $ambiguousTok = 0;
+    $unclassifiedTok = 0;
+
+    $typeStrata = [];
+    $typeAmbiguous = [];
+    $registers = [];
+    $eras = [];
+    $concretenessVals = [];
+
+    foreach ($tokens as $item) {
+        if (! is_array($item)) {
+            throw new InvalidArgumentException('Each token entry must be a dictionary');
+        }
+        $tok = $item['token'] ?? null;
+        if (! is_string($tok) || $tok === '') {
+            throw new InvalidArgumentException('Each token entry requires a nonempty string token');
+        }
+        $ambiguous = array_key_exists('ambiguous', $item) ? $item['ambiguous'] : false;
+        if (! is_bool($ambiguous)) {
+            throw new InvalidArgumentException('Token ambiguous flag must be a boolean');
+        }
+
+        $optLabel = static function (string $field) use ($item): ?string {
+            $val = $item[$field] ?? null;
+            if ($val === null) {
+                return null;
+            }
+            if (! is_string($val) || trim($val) === '') {
+                throw new InvalidArgumentException("Token $field must be a nonempty string or null");
+            }
+
+            return trim($val);
+        };
+
+        $stratum = $optLabel('stratum');
+        $registers[] = $optLabel('register');
+        $eras[] = $optLabel('era');
+        $concretenessVals[] = $optLabel('concreteness');
+
+        if (! array_key_exists($tok, $typeStrata)) {
+            $typeStrata[$tok] = [];
+            $typeAmbiguous[$tok] = false;
+        }
+
+        if ($ambiguous || $stratum === 'ambiguous') {
+            ++$ambiguousTok;
+            $typeAmbiguous[$tok] = true;
+        } elseif ($stratum !== null) {
+            ++$classifiedTok;
+            $stratumTokCounts[$stratum] = ($stratumTokCounts[$stratum] ?? 0) + 1;
+            $typeStrata[$tok][$stratum] = $stratum;
+        } else {
+            ++$unclassifiedTok;
+        }
+    }
+
+    $stratumTypCounts = [];
+    $classifiedTyp = 0;
+    $ambiguousTyp = 0;
+    $unclassifiedTyp = 0;
+    foreach ($typeStrata as $tok => $strata) {
+        if ($typeAmbiguous[$tok] || count($strata) > 1) {
+            ++$ambiguousTyp;
+        } elseif (count($strata) === 1) {
+            ++$classifiedTyp;
+            $label = reset($strata);
+            $stratumTypCounts[$label] = ($stratumTypCounts[$label] ?? 0) + 1;
+        } else {
+            ++$unclassifiedTyp;
+        }
+    }
+
+    $nTokens = count($tokens);
+    $nTypes = count($typeStrata);
+    ksort($stratumTokCounts, SORT_STRING);
+    ksort($stratumTypCounts, SORT_STRING);
+    $tokFractions = [];
+    foreach ($stratumTokCounts as $k => $c) {
+        $tokFractions[$k] = (float) $c / $classifiedTok;
+    }
+    $typFractions = [];
+    foreach ($stratumTypCounts as $k => $c) {
+        $typFractions[$k] = (float) $c / $classifiedTyp;
+    }
+    $tokCov = $nTokens > 0 ? (float) $classifiedTok / $nTokens : null;
+    $typCov = $nTypes > 0 ? (float) $classifiedTyp / $nTypes : null;
+
+    if ($classifiedTok === 0) {
+        $kind = 'unavailable';
+        $value = null;
+        $reason = $nTokens === 0 ? 'No tokens supplied' : 'No non-ambiguous stratum-classified tokens';
+    } else {
+        $kind = 'observed';
+        $value = $tokFractions;
+        $reason = null;
+    }
+
+    return [
+        'kind' => $kind,
+        'value' => $value,
+        'reason' => $reason,
+        'tokenCount' => $nTokens,
+        'typeCount' => $nTypes,
+        'classifiedTokenCount' => $classifiedTok,
+        'ambiguousTokenCount' => $ambiguousTok,
+        'unclassifiedTokenCount' => $unclassifiedTok,
+        'classifiedTypeCount' => $classifiedTyp,
+        'ambiguousTypeCount' => $ambiguousTyp,
+        'unclassifiedTypeCount' => $unclassifiedTyp,
+        'tokenCoverage' => $tokCov,
+        'typeCoverage' => $typCov,
+        'coverage' => $tokCov,
+        'numerator' => $classifiedTok,
+        'denominator' => $nTokens,
+        'unit' => 'stratum-fraction',
+        'stratumTokenCounts' => $stratumTokCounts,
+        'stratumTokenFractions' => $tokFractions,
+        'stratumTypeCounts' => $stratumTypCounts,
+        'stratumTypeFractions' => $typFractions,
+        'registerSummary' => summarizeDictionDimension($registers),
+        'eraSummary' => summarizeDictionDimension($eras),
+        'concretenessSummary' => summarizeDictionDimension($concretenessVals),
+        'ambiguousPreservedSeparately' => true,
+        'provenance' => $cleanProvenance,
+        'formulaVersion' => '1.0',
+    ];
+}
+
+/**
+ * @param list<array<string, mixed>> $tokens
+ *
+ * @return array<string, mixed>
+ */
+function diction_profile(array $tokens, ?string $provenance = null): array
+{
+    return dictionProfile($tokens, $provenance);
+}

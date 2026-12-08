@@ -148,16 +148,59 @@ function toAnalysisEvidence(
     ?string $provenance = null,
 ): array {
     $kind = $result['kind'] ?? $result['status'] ?? null;
+    $primarySub = null;
+    if ($kind === null) {
+        foreach (['f1', 'accuracy', 'hrs', 'rh1', 'awl'] as $subKey) {
+            $sub = $result[$subKey] ?? null;
+            if (is_array($sub) && (($sub['kind'] ?? null) !== null || ($sub['status'] ?? null) !== null)) {
+                $primarySub = $sub;
+                $kind = $sub['kind'] ?? $sub['status'];
+                break;
+            }
+        }
+    }
+
     if (! is_string($kind)) {
         throw new InvalidArgumentException('result must declare a four-way kind or status');
     }
 
     $value = null;
     if ($kind === 'observed') {
-        foreach (['value', 'count', 'score'] as $key) {
+        foreach ([
+            'value',
+            'count',
+            'score',
+            'distinctN',
+            'ece',
+            'estimate',
+            'pValue',
+            'finalModularity',
+            'partitionModularity',
+            'ttr',
+            'movingAverageTtr',
+            'mean',
+            'meanDifference',
+            'slope',
+            'beta',
+            'wordCount',
+            'classifiedCount',
+            'violationCount',
+            'ipa',
+        ] as $key) {
             if (($result[$key] ?? null) !== null) {
                 $value = $result[$key];
                 break;
+            }
+        }
+
+        if ($value === null) {
+            foreach (['hrs', 'f1', 'accuracy', 'rh1', 'awl'] as $subKey) {
+                $sub = $result[$subKey] ?? null;
+                if (is_array($sub) && ($sub['value'] ?? null) !== null) {
+                    $primarySub ??= $sub;
+                    $value = $sub['value'];
+                    break;
+                }
             }
         }
 
@@ -166,14 +209,19 @@ function toAnalysisEvidence(
         }
     }
 
-    $reason = $kind === 'observed' ? null : ($result['reason'] ?? null);
+    $reason = $kind === 'observed' ? null : ($result['reason'] ?? ($primarySub['reason'] ?? null));
     if ($reason !== null && ! is_string($reason)) {
         throw new InvalidArgumentException('A reason must be a string or null');
     }
 
-    $resolvedUnit = $unit ?? ($result['unit'] ?? null);
+    $resolvedUnit = $unit ?? ($result['unit'] ?? ($primarySub['unit'] ?? null));
     $num = $result['numerator'] ?? null;
     $den = $result['denominator'] ?? null;
+    if ($num === null && $den === null && $primarySub !== null && isset($primarySub['numerator'], $primarySub['denominator'])) {
+        $num = $primarySub['numerator'];
+        $den = $primarySub['denominator'];
+    }
+
     if ($num === null && $den === null) {
         if (isset($result['passed'], $result['tested'])) {
             $num = $result['passed'];
@@ -181,6 +229,9 @@ function toAnalysisEvidence(
         } elseif (isset($result['matchedCount'], $result['evaluatedItems'])) {
             $num = $result['matchedCount'];
             $den = $result['evaluatedItems'];
+        } elseif (isset($result['unique'], $result['total'])) {
+            $num = $result['unique'];
+            $den = $result['total'];
         } elseif (isset($result['uniqueCount'], $result['tokenCount'])) {
             $num = $result['uniqueCount'];
             $den = $result['tokenCount'];

@@ -40,6 +40,7 @@ function toDevanagari(
             message: 'Keep this envelope to recover exact source case, aliases, and code points.',
             severity: TransliterationIssueSeverity::INFO,
         )],
+        scalarSpans: computeTransliterationScalarSpans($text, $rendered),
     );
 }
 
@@ -83,6 +84,7 @@ function toGujarati(
             message: 'Keep this envelope to recover exact source case, aliases, and code points.',
             severity: TransliterationIssueSeverity::INFO,
         )],
+        scalarSpans: computeTransliterationScalarSpans($text, $rendered),
     );
 }
 
@@ -121,6 +123,7 @@ function toPlainEnglish(
                 : 'Plain-English rendering merges scholarly distinctions. Exact recovery uses the retained source envelope.',
             severity: TransliterationIssueSeverity::INFO,
         )],
+        scalarSpans: computeTransliterationScalarSpans($text, $rendered),
     );
 }
 
@@ -165,6 +168,7 @@ function brahmicPlainEnglishResult(
             message: 'The rendered Latin view is pronunciation-oriented and lossy; the result envelope retains the exact Brahmic source.',
             severity: TransliterationIssueSeverity::INFO,
         )],
+        scalarSpans: computeTransliterationScalarSpans($text, $rendered),
     );
 }
 

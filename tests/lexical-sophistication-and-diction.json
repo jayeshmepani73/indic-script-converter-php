@@ -1,0 +1,714 @@
+{
+  "sophisticationCases": [
+    {
+      "name": "full_options_zipf_percentile_aoa",
+      "tokens": [
+        "अग्नि",
+        "आग",
+        "पानी",
+        "आग",
+        "unknown"
+      ],
+      "referenceFrequencies": {
+        "अग्नि": 100,
+        "आग": 1000,
+        "पानी": 5000,
+        "कमल": 250,
+        "घर": 10000
+      },
+      "referenceTotal": 1000000,
+      "thresholdPercentile": 0.25,
+      "frequencyThreshold": null,
+      "ageOfAcquisition": {
+        "अग्नि": 7.5,
+        "आग": 3.0,
+        "पानी": 2.5,
+        "unknown": 8.0
+      },
+      "provenance": "matched-hindi-corpus-v1",
+      "expected": {
+        "tokenCount": 5,
+        "typeCount": 4,
+        "coveredTokenCount": 4,
+        "oovTokenCount": 1,
+        "coveredTypeCount": 3,
+        "oovTypeCount": 1,
+        "numerator": 4,
+        "denominator": 5,
+        "unit": "mean log10 frequency",
+        "requiresMatchedReferenceCorpus": true,
+        "provenance": "matched-hindi-corpus-v1",
+        "formulaVersion": "1.0",
+        "kind": "observed",
+        "value": 2.9247425010840047,
+        "reason": null,
+        "coverage": 0.8,
+        "tokenCoverage": 0.8,
+        "oovRate": 0.2,
+        "typeCoverage": 0.75,
+        "meanLog10Frequency": 2.9247425010840047,
+        "meanLnFrequency": 6.734468483842151,
+        "meanZipfFrequency": {
+          "kind": "observed",
+          "value": 5.924742501084005,
+          "unit": "Zipf scale (log10 per billion)",
+          "referenceTotal": 1000000.0,
+          "reason": null
+        },
+        "shareBelowThreshold": {
+          "kind": "observed",
+          "value": 0.25,
+          "threshold": 250.0,
+          "thresholdType": "reference-percentile",
+          "thresholdPercentile": 0.25,
+          "belowCount": 1,
+          "denominator": 4,
+          "reason": null
+        },
+        "meanAgeOfAcquisition": {
+          "kind": "observed",
+          "value": 4.8,
+          "coveredTokenCount": 5,
+          "tokenCoverage": 1.0,
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "frequency_threshold_only",
+      "tokens": [
+        "अग्नि",
+        "कमल",
+        "घर"
+      ],
+      "referenceFrequencies": {
+        "अग्नि": 100,
+        "आग": 1000,
+        "पानी": 5000,
+        "कमल": 250,
+        "घर": 10000
+      },
+      "referenceTotal": null,
+      "thresholdPercentile": null,
+      "frequencyThreshold": 500,
+      "ageOfAcquisition": null,
+      "provenance": null,
+      "expected": {
+        "tokenCount": 3,
+        "typeCount": 3,
+        "coveredTokenCount": 3,
+        "oovTokenCount": 0,
+        "coveredTypeCount": 3,
+        "oovTypeCount": 0,
+        "numerator": 3,
+        "denominator": 3,
+        "unit": "mean log10 frequency",
+        "requiresMatchedReferenceCorpus": true,
+        "provenance": null,
+        "formulaVersion": "1.0",
+        "kind": "observed",
+        "value": 2.7993133362240123,
+        "reason": null,
+        "coverage": 1.0,
+        "tokenCoverage": 1.0,
+        "oovRate": 0.0,
+        "typeCoverage": 1.0,
+        "meanLog10Frequency": 2.7993133362240123,
+        "meanLnFrequency": 6.445657158608841,
+        "meanZipfFrequency": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "referenceTotal not supplied"
+        },
+        "shareBelowThreshold": {
+          "kind": "observed",
+          "value": 0.6666666666666666,
+          "threshold": 500.0,
+          "thresholdType": "frequency-threshold",
+          "thresholdPercentile": null,
+          "belowCount": 2,
+          "denominator": 3,
+          "reason": null
+        },
+        "meanAgeOfAcquisition": {
+          "kind": "N/A",
+          "value": null,
+          "coveredTokenCount": null,
+          "tokenCoverage": null,
+          "reason": "ageOfAcquisition ratings not supplied"
+        }
+      }
+    },
+    {
+      "name": "all_oov_with_partial_aoa",
+      "tokens": [
+        "unknown",
+        "rareword"
+      ],
+      "referenceFrequencies": {
+        "अग्नि": 100,
+        "आग": 1000,
+        "पानी": 5000,
+        "कमल": 250,
+        "घर": 10000
+      },
+      "referenceTotal": 1000000,
+      "thresholdPercentile": 0.5,
+      "frequencyThreshold": null,
+      "ageOfAcquisition": {
+        "अग्नि": 7.5,
+        "आग": 3.0,
+        "पानी": 2.5,
+        "unknown": 8.0
+      },
+      "provenance": "matched-hindi-corpus-v1",
+      "expected": {
+        "tokenCount": 2,
+        "typeCount": 2,
+        "coveredTokenCount": 0,
+        "oovTokenCount": 2,
+        "coveredTypeCount": 0,
+        "oovTypeCount": 2,
+        "numerator": 0,
+        "denominator": 2,
+        "unit": "mean log10 frequency",
+        "requiresMatchedReferenceCorpus": true,
+        "provenance": "matched-hindi-corpus-v1",
+        "formulaVersion": "1.0",
+        "kind": "unavailable",
+        "value": null,
+        "reason": "No tokens covered by reference frequencies",
+        "coverage": 0.0,
+        "tokenCoverage": 0.0,
+        "oovRate": 1.0,
+        "typeCoverage": 0.0,
+        "meanLog10Frequency": null,
+        "meanLnFrequency": null,
+        "meanZipfFrequency": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No tokens covered by reference frequencies"
+        },
+        "shareBelowThreshold": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No tokens covered by reference frequencies"
+        },
+        "meanAgeOfAcquisition": {
+          "kind": "observed",
+          "value": 8.0,
+          "coveredTokenCount": 1,
+          "tokenCoverage": 0.5,
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "empty_tokens",
+      "tokens": [],
+      "referenceFrequencies": {
+        "अग्नि": 100,
+        "आग": 1000,
+        "पानी": 5000,
+        "कमल": 250,
+        "घर": 10000
+      },
+      "referenceTotal": null,
+      "thresholdPercentile": null,
+      "frequencyThreshold": null,
+      "ageOfAcquisition": null,
+      "provenance": null,
+      "expected": {
+        "tokenCount": 0,
+        "typeCount": 0,
+        "coveredTokenCount": 0,
+        "oovTokenCount": 0,
+        "coveredTypeCount": 0,
+        "oovTypeCount": 0,
+        "numerator": 0,
+        "denominator": 0,
+        "unit": "mean log10 frequency",
+        "requiresMatchedReferenceCorpus": true,
+        "provenance": null,
+        "formulaVersion": "1.0",
+        "kind": "unavailable",
+        "value": null,
+        "reason": "No tokens supplied",
+        "coverage": null,
+        "tokenCoverage": null,
+        "oovRate": null,
+        "typeCoverage": null,
+        "meanLog10Frequency": null,
+        "meanLnFrequency": null,
+        "meanZipfFrequency": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "referenceTotal not supplied"
+        },
+        "shareBelowThreshold": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "No reference threshold or percentile supplied"
+        },
+        "meanAgeOfAcquisition": {
+          "kind": "N/A",
+          "value": null,
+          "coveredTokenCount": null,
+          "tokenCoverage": null,
+          "reason": "ageOfAcquisition ratings not supplied"
+        }
+      }
+    },
+    {
+      "name": "zipf_extreme_scale",
+      "tokens": [
+        "tiny",
+        "huge"
+      ],
+      "referenceFrequencies": {
+        "tiny": 0.001,
+        "huge": 1000000
+      },
+      "referenceTotal": 1000000000000.0,
+      "thresholdPercentile": null,
+      "frequencyThreshold": 1.0,
+      "ageOfAcquisition": null,
+      "provenance": "large-corpus",
+      "expected": {
+        "tokenCount": 2,
+        "typeCount": 2,
+        "coveredTokenCount": 2,
+        "oovTokenCount": 0,
+        "coveredTypeCount": 2,
+        "oovTypeCount": 0,
+        "numerator": 2,
+        "denominator": 2,
+        "unit": "mean log10 frequency",
+        "requiresMatchedReferenceCorpus": true,
+        "provenance": "large-corpus",
+        "formulaVersion": "1.0",
+        "kind": "observed",
+        "value": 1.5,
+        "reason": null,
+        "coverage": 1.0,
+        "tokenCoverage": 1.0,
+        "oovRate": 0.0,
+        "typeCoverage": 1.0,
+        "meanLog10Frequency": 1.5,
+        "meanLnFrequency": 3.4538776394910684,
+        "meanZipfFrequency": {
+          "kind": "observed",
+          "value": -1.5,
+          "unit": "Zipf scale (log10 per billion)",
+          "referenceTotal": 1000000000000.0,
+          "reason": null
+        },
+        "shareBelowThreshold": {
+          "kind": "observed",
+          "value": 0.5,
+          "threshold": 1.0,
+          "thresholdType": "frequency-threshold",
+          "thresholdPercentile": null,
+          "belowCount": 1,
+          "denominator": 2,
+          "reason": null
+        },
+        "meanAgeOfAcquisition": {
+          "kind": "N/A",
+          "value": null,
+          "coveredTokenCount": null,
+          "tokenCoverage": null,
+          "reason": "ageOfAcquisition ratings not supplied"
+        }
+      }
+    }
+  ],
+  "dictionCases": [
+    {
+      "name": "indic_strata_with_ambiguous_and_dimensions",
+      "tokens": [
+        {
+          "token": "अग्नि",
+          "stratum": "tatsama",
+          "register": "formal",
+          "era": "archaic",
+          "concreteness": "concrete"
+        },
+        {
+          "token": "आग",
+          "stratum": "tadbhava",
+          "register": "colloquial",
+          "era": "modern",
+          "concreteness": "concrete"
+        },
+        {
+          "token": "आग",
+          "stratum": "tadbhava",
+          "register": "colloquial",
+          "era": "modern",
+          "concreteness": "concrete"
+        },
+        {
+          "token": "लोटा",
+          "stratum": "deshaj",
+          "register": "colloquial",
+          "era": "modern",
+          "concreteness": "concrete"
+        },
+        {
+          "token": "कमरा",
+          "stratum": "persoarabic",
+          "register": "colloquial",
+          "era": "modern",
+          "concreteness": "concrete"
+        },
+        {
+          "token": "कल",
+          "stratum": "tadbhava",
+          "register": "colloquial",
+          "era": "modern",
+          "concreteness": "abstract"
+        },
+        {
+          "token": "कल",
+          "stratum": "tatsama",
+          "register": "formal",
+          "era": "modern",
+          "concreteness": "abstract"
+        },
+        {
+          "token": "शायद",
+          "stratum": "persoarabic",
+          "ambiguous": true,
+          "register": "ambiguous",
+          "era": "modern",
+          "concreteness": "abstract"
+        },
+        {
+          "token": "अज्ञात",
+          "stratum": "ambiguous",
+          "register": null,
+          "era": null,
+          "concreteness": null
+        },
+        {
+          "token": "x",
+          "stratum": null,
+          "register": null,
+          "era": null,
+          "concreteness": null
+        }
+      ],
+      "provenance": "hindi-lexicon-annotation-v1",
+      "expected": {
+        "kind": "observed",
+        "value": {
+          "deshaj": 0.14285714285714285,
+          "persoarabic": 0.14285714285714285,
+          "tadbhava": 0.42857142857142855,
+          "tatsama": 0.2857142857142857
+        },
+        "reason": null,
+        "tokenCount": 10,
+        "typeCount": 8,
+        "classifiedTokenCount": 7,
+        "ambiguousTokenCount": 2,
+        "unclassifiedTokenCount": 1,
+        "classifiedTypeCount": 4,
+        "ambiguousTypeCount": 3,
+        "unclassifiedTypeCount": 1,
+        "tokenCoverage": 0.7,
+        "typeCoverage": 0.5,
+        "coverage": 0.7,
+        "numerator": 7,
+        "denominator": 10,
+        "unit": "stratum-fraction",
+        "stratumTokenCounts": {
+          "deshaj": 1,
+          "persoarabic": 1,
+          "tadbhava": 3,
+          "tatsama": 2
+        },
+        "stratumTokenFractions": {
+          "deshaj": 0.14285714285714285,
+          "persoarabic": 0.14285714285714285,
+          "tadbhava": 0.42857142857142855,
+          "tatsama": 0.2857142857142857
+        },
+        "stratumTypeCounts": {
+          "deshaj": 1,
+          "persoarabic": 1,
+          "tadbhava": 1,
+          "tatsama": 1
+        },
+        "stratumTypeFractions": {
+          "deshaj": 0.25,
+          "persoarabic": 0.25,
+          "tadbhava": 0.25,
+          "tatsama": 0.25
+        },
+        "registerSummary": {
+          "counts": {
+            "colloquial": 5,
+            "formal": 2
+          },
+          "fractions": {
+            "colloquial": 0.7142857142857143,
+            "formal": 0.2857142857142857
+          },
+          "classifiedCount": 7,
+          "ambiguousCount": 1,
+          "unclassifiedCount": 2
+        },
+        "eraSummary": {
+          "counts": {
+            "archaic": 1,
+            "modern": 7
+          },
+          "fractions": {
+            "archaic": 0.125,
+            "modern": 0.875
+          },
+          "classifiedCount": 8,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 2
+        },
+        "concretenessSummary": {
+          "counts": {
+            "abstract": 3,
+            "concrete": 5
+          },
+          "fractions": {
+            "abstract": 0.375,
+            "concrete": 0.625
+          },
+          "classifiedCount": 8,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 2
+        },
+        "ambiguousPreservedSeparately": true,
+        "provenance": "hindi-lexicon-annotation-v1",
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "english_latinate_germanic",
+      "tokens": [
+        {
+          "token": "liberty",
+          "stratum": "latinate",
+          "register": "formal",
+          "era": "modern",
+          "concreteness": "abstract"
+        },
+        {
+          "token": "freedom",
+          "stratum": "germanic",
+          "register": "formal",
+          "era": "modern",
+          "concreteness": "abstract"
+        },
+        {
+          "token": "house",
+          "stratum": "germanic",
+          "register": "colloquial",
+          "era": "modern",
+          "concreteness": "concrete"
+        }
+      ],
+      "provenance": null,
+      "expected": {
+        "kind": "observed",
+        "value": {
+          "germanic": 0.6666666666666666,
+          "latinate": 0.3333333333333333
+        },
+        "reason": null,
+        "tokenCount": 3,
+        "typeCount": 3,
+        "classifiedTokenCount": 3,
+        "ambiguousTokenCount": 0,
+        "unclassifiedTokenCount": 0,
+        "classifiedTypeCount": 3,
+        "ambiguousTypeCount": 0,
+        "unclassifiedTypeCount": 0,
+        "tokenCoverage": 1.0,
+        "typeCoverage": 1.0,
+        "coverage": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "unit": "stratum-fraction",
+        "stratumTokenCounts": {
+          "germanic": 2,
+          "latinate": 1
+        },
+        "stratumTokenFractions": {
+          "germanic": 0.6666666666666666,
+          "latinate": 0.3333333333333333
+        },
+        "stratumTypeCounts": {
+          "germanic": 2,
+          "latinate": 1
+        },
+        "stratumTypeFractions": {
+          "germanic": 0.6666666666666666,
+          "latinate": 0.3333333333333333
+        },
+        "registerSummary": {
+          "counts": {
+            "colloquial": 1,
+            "formal": 2
+          },
+          "fractions": {
+            "colloquial": 0.3333333333333333,
+            "formal": 0.6666666666666666
+          },
+          "classifiedCount": 3,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 0
+        },
+        "eraSummary": {
+          "counts": {
+            "modern": 3
+          },
+          "fractions": {
+            "modern": 1.0
+          },
+          "classifiedCount": 3,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 0
+        },
+        "concretenessSummary": {
+          "counts": {
+            "abstract": 2,
+            "concrete": 1
+          },
+          "fractions": {
+            "abstract": 0.6666666666666666,
+            "concrete": 0.3333333333333333
+          },
+          "classifiedCount": 3,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 0
+        },
+        "ambiguousPreservedSeparately": true,
+        "provenance": null,
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "all_ambiguous_or_unclassified",
+      "tokens": [
+        {
+          "token": "a",
+          "stratum": "tatsama",
+          "ambiguous": true
+        },
+        {
+          "token": "b",
+          "stratum": null
+        }
+      ],
+      "provenance": null,
+      "expected": {
+        "kind": "unavailable",
+        "value": null,
+        "reason": "No non-ambiguous stratum-classified tokens",
+        "tokenCount": 2,
+        "typeCount": 2,
+        "classifiedTokenCount": 0,
+        "ambiguousTokenCount": 1,
+        "unclassifiedTokenCount": 1,
+        "classifiedTypeCount": 0,
+        "ambiguousTypeCount": 1,
+        "unclassifiedTypeCount": 1,
+        "tokenCoverage": 0.0,
+        "typeCoverage": 0.0,
+        "coverage": 0.0,
+        "numerator": 0,
+        "denominator": 2,
+        "unit": "stratum-fraction",
+        "stratumTokenCounts": {},
+        "stratumTokenFractions": {},
+        "stratumTypeCounts": {},
+        "stratumTypeFractions": {},
+        "registerSummary": {
+          "counts": {},
+          "fractions": {},
+          "classifiedCount": 0,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 2
+        },
+        "eraSummary": {
+          "counts": {},
+          "fractions": {},
+          "classifiedCount": 0,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 2
+        },
+        "concretenessSummary": {
+          "counts": {},
+          "fractions": {},
+          "classifiedCount": 0,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 2
+        },
+        "ambiguousPreservedSeparately": true,
+        "provenance": null,
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "empty_tokens",
+      "tokens": [],
+      "provenance": null,
+      "expected": {
+        "kind": "unavailable",
+        "value": null,
+        "reason": "No tokens supplied",
+        "tokenCount": 0,
+        "typeCount": 0,
+        "classifiedTokenCount": 0,
+        "ambiguousTokenCount": 0,
+        "unclassifiedTokenCount": 0,
+        "classifiedTypeCount": 0,
+        "ambiguousTypeCount": 0,
+        "unclassifiedTypeCount": 0,
+        "tokenCoverage": null,
+        "typeCoverage": null,
+        "coverage": null,
+        "numerator": 0,
+        "denominator": 0,
+        "unit": "stratum-fraction",
+        "stratumTokenCounts": {},
+        "stratumTokenFractions": {},
+        "stratumTypeCounts": {},
+        "stratumTypeFractions": {},
+        "registerSummary": {
+          "counts": {},
+          "fractions": {},
+          "classifiedCount": 0,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 0
+        },
+        "eraSummary": {
+          "counts": {},
+          "fractions": {},
+          "classifiedCount": 0,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 0
+        },
+        "concretenessSummary": {
+          "counts": {},
+          "fractions": {},
+          "classifiedCount": 0,
+          "ambiguousCount": 0,
+          "unclassifiedCount": 0
+        },
+        "ambiguousPreservedSeparately": true,
+        "provenance": null,
+        "formulaVersion": "1.0"
+      }
+    }
+  ]
+}

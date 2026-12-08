@@ -523,12 +523,12 @@ function indicReadability(string $text, string $language = 'hindi'): array
     $polysyllabic = polysyllabicWhitespaceWords($aks['units'], $syl['syllables']);
     $conjunctBonds = $conj['conjunctBondCount'];
     if ($language === 'hindi') {
-        return [
+        return array_merge([
             'original' => $text,
             'language' => $language,
             'kind' => 'observed',
             'mci' => $mci,
-        ] + hindiReadabilityFromCounts($visualUnits, $words, $polysyllabic, $conjunctBonds, $sentences);
+        ], hindiReadabilityFromCounts($visualUnits, $words, $polysyllabic, $conjunctBonds, $sentences));
     }
 
     $awl = $words > 0 ? (float) $visualUnits / $words : null;
