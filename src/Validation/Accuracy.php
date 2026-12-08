@@ -167,7 +167,7 @@ function brierScore(array $expected, array $probabilities): array
         ++$evaluated;
     }
 
-    return ['kind' => $evaluated === 0 ? 'unavailable' : 'observed', 'value' => $evaluated === 0 ? null : (float) ($squaredError / $evaluated), 'reason' => $evaluated === 0 ? 'No evaluable items' : null, 'numerator' => $squaredError, 'denominator' => $evaluated, 'totalItems' => count($expected), 'excludedItems' => count($expected) - $evaluated, 'unit' => 'item'];
+    return ['kind' => $evaluated === 0 ? 'unavailable' : 'observed', 'value' => $evaluated === 0 ? null : $squaredError / $evaluated, 'reason' => $evaluated === 0 ? 'No evaluable items' : null, 'numerator' => $squaredError, 'denominator' => $evaluated, 'totalItems' => count($expected), 'excludedItems' => count($expected) - $evaluated, 'unit' => 'item'];
 }
 
 /**
@@ -277,4 +277,151 @@ function multiclassConfusionMetrics(array $matrix): array
 function multiclass_confusion_metrics(array $matrix): array
 {
     return multiclassConfusionMetrics($matrix);
+}
+
+/**
+ * Uniform-bin ECE, MCE, Brier score, and calibration-in-the-large.
+ *
+ * @param list<bool|null> $expected
+ * @param list<float|int|null> $probabilities
+ *
+ * @return array<string, mixed>
+ */
+function probabilityCalibration(array $expected, array $probabilities, int $numBins = 10): array
+{
+    if (! array_is_list($expected) || ! array_is_list($probabilities)) {
+        throw new InvalidArgumentException('Expected two lists of labels and probabilities');
+    }
+
+    foreach ($expected as $item) {
+        if ($item !== null && ! is_bool($item)) {
+            throw new InvalidArgumentException('Labels must be booleans or null');
+        }
+    }
+
+    foreach ($probabilities as $value) {
+        if ($value !== null && ((! is_int($value) && ! is_float($value)) || ! is_finite((float) $value) || $value < 0 || $value > 1)) {
+            throw new InvalidArgumentException('Probabilities must be finite numbers in [0, 1] or null');
+        }
+    }
+
+    if (count($expected) !== count($probabilities)) {
+        throw new InvalidArgumentException('Lists must have equal length');
+    }
+
+    if ($numBins < 1 || $numBins > 1000) {
+        throw new InvalidArgumentException('Bin count must be an integer in [1, 1000]');
+    }
+
+    $counts = array_fill(0, $numBins, 0);
+    $probSums = array_fill(0, $numBins, 0.0);
+    $outcomeSums = array_fill(0, $numBins, 0);
+    $evaluated = 0;
+    $totalProb = 0.0;
+    $totalOutcome = 0;
+    $squaredError = 0.0;
+    foreach ($expected as $i => $actual) {
+        $probability = $probabilities[$i];
+        if ($actual === null || $probability === null) {
+            continue;
+        }
+
+        $p = (float) $probability;
+        $y = $actual ? 1 : 0;
+        $b = min($numBins - 1, (int) floor($p * $numBins));
+        ++$counts[$b];
+        $probSums[$b] += $p;
+        $outcomeSums[$b] += $y;
+        $totalProb += $p;
+        $totalOutcome += $y;
+        $diff = $p - $y;
+        $squaredError += $diff * $diff;
+        ++$evaluated;
+    }
+
+    $total = count($expected);
+    $excluded = $total - $evaluated;
+    $coverage = $total === 0 ? null : (float) ($evaluated / $total);
+    if ($evaluated === 0) {
+        return [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => 'No evaluable items',
+            'ece' => null,
+            'mce' => null,
+            'brierScore' => null,
+            'meanProbability' => null,
+            'empiricalRate' => null,
+            'calibrationInTheLarge' => null,
+            'numBins' => $numBins,
+            'binningPolicy' => 'uniform',
+            'bins' => [],
+            'totalItems' => $total,
+            'evaluatedItems' => 0,
+            'excludedItems' => $excluded,
+            'coverage' => $coverage,
+            'unit' => 'item',
+        ];
+    }
+
+    $bins = [];
+    $eceSum = 0.0;
+    $mce = 0.0;
+    for ($b = 0; $b < $numBins; ++$b) {
+        $cnt = $counts[$b];
+        $meanP = $cnt === 0 ? null : (float) ($probSums[$b] / $cnt);
+        $empR = $cnt === 0 ? null : (float) ($outcomeSums[$b] / $cnt);
+        $gap = $meanP === null || $empR === null ? null : abs($empR - $meanP);
+        if ($cnt > 0 && $gap !== null) {
+            $eceSum += $cnt * $gap;
+            if ($gap > $mce) {
+                $mce = $gap;
+            }
+        }
+
+        $bins[] = [
+            'index' => $b,
+            'lower' => (float) ($b / $numBins),
+            'upper' => (float) (($b + 1) / $numBins),
+            'count' => $cnt,
+            'meanProbability' => $meanP,
+            'empiricalRate' => $empR,
+            'gap' => $gap,
+        ];
+    }
+
+    $ece = $eceSum / $evaluated;
+    $meanProbability = (float) ($totalProb / $evaluated);
+    $empiricalRate = (float) ($totalOutcome / $evaluated);
+
+    return [
+        'kind' => 'observed',
+        'value' => $ece,
+        'reason' => null,
+        'ece' => $ece,
+        'mce' => $mce,
+        'brierScore' => $squaredError / $evaluated,
+        'meanProbability' => $meanProbability,
+        'empiricalRate' => $empiricalRate,
+        'calibrationInTheLarge' => $empiricalRate - $meanProbability,
+        'numBins' => $numBins,
+        'binningPolicy' => 'uniform',
+        'bins' => $bins,
+        'totalItems' => $total,
+        'evaluatedItems' => $evaluated,
+        'excludedItems' => $excluded,
+        'coverage' => $coverage,
+        'unit' => 'item',
+    ];
+}
+
+/**
+ * @param list<bool|null> $expected
+ * @param list<float|int|null> $probabilities
+ *
+ * @return array<string, mixed>
+ */
+function probability_calibration(array $expected, array $probabilities, int $num_bins = 10): array
+{
+    return probabilityCalibration($expected, $probabilities, $num_bins);
 }

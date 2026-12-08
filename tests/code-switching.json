@@ -1,0 +1,124 @@
+[
+    {
+        "name": "empty",
+        "tokens": [],
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "No comparable adjacent classified language pairs",
+            "scriptTransitionRate": null,
+            "tokenCount": 0,
+            "classifiedLanguageTokens": 0,
+            "ambiguousTokens": 0,
+            "comparableLanguagePairs": 0,
+            "languageSwitches": 0,
+            "comparableScriptPairs": 0,
+            "scriptTransitions": 0,
+            "unit": "adjacent token pair"
+        }
+    },
+    {
+        "name": "only_ambiguous",
+        "tokens": [
+            {
+                "language": "hi",
+                "script": "Deva",
+                "ambiguous": true
+            },
+            {
+                "language": "en",
+                "script": "Latn",
+                "ambiguous": true
+            }
+        ],
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "No comparable adjacent classified language pairs",
+            "scriptTransitionRate": 1.0,
+            "tokenCount": 2,
+            "classifiedLanguageTokens": 0,
+            "ambiguousTokens": 2,
+            "comparableLanguagePairs": 0,
+            "languageSwitches": 0,
+            "comparableScriptPairs": 1,
+            "scriptTransitions": 1,
+            "unit": "adjacent token pair"
+        }
+    },
+    {
+        "name": "monolingual_multiscript",
+        "tokens": [
+            {
+                "language": "hi",
+                "script": "Deva"
+            },
+            {
+                "language": "hi",
+                "script": "Latn"
+            },
+            {
+                "language": "hi",
+                "script": "Deva"
+            }
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": 0.0,
+            "reason": null,
+            "scriptTransitionRate": 1.0,
+            "tokenCount": 3,
+            "classifiedLanguageTokens": 3,
+            "ambiguousTokens": 0,
+            "comparableLanguagePairs": 2,
+            "languageSwitches": 0,
+            "comparableScriptPairs": 2,
+            "scriptTransitions": 2,
+            "unit": "adjacent token pair"
+        }
+    },
+    {
+        "name": "mixed_with_ambiguous_and_null",
+        "tokens": [
+            {
+                "language": "hi",
+                "script": "Deva"
+            },
+            {
+                "language": "en",
+                "script": "Latn"
+            },
+            {
+                "language": "hi",
+                "script": "Latn",
+                "ambiguous": true
+            },
+            {
+                "language": "en",
+                "script": "Latn"
+            },
+            {
+                "language": null,
+                "script": null
+            },
+            {
+                "language": "gu",
+                "script": "Gujr"
+            }
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": 1.0,
+            "reason": null,
+            "scriptTransitionRate": 0.3333333333333333,
+            "tokenCount": 6,
+            "classifiedLanguageTokens": 4,
+            "ambiguousTokens": 1,
+            "comparableLanguagePairs": 1,
+            "languageSwitches": 1,
+            "comparableScriptPairs": 3,
+            "scriptTransitions": 1,
+            "unit": "adjacent token pair"
+        }
+    }
+]

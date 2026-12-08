@@ -43,7 +43,7 @@ function lengthDispersion(array $lengths): array
     $variance = $squares / $n;
     $sd = sqrt($variance);
 
-    return ['kind' => 'observed', 'reason' => null, 'count' => $n, 'mean' => (float) $mean, 'median' => (float) $median, 'variance' => (float) $variance, 'standardDeviation' => $sd, 'coefficientOfVariation' => $mean == 0 ? null : $sd / $mean, 'histogramEntropyBits' => inspectTokenStatistics(array_map(strval(...), $lengths))['entropyBits'], 'cvReason' => $mean == 0 ? 'Mean is zero' : null];
+    return ['kind' => 'observed', 'reason' => null, 'count' => $n, 'mean' => $mean, 'median' => (float) $median, 'variance' => $variance, 'standardDeviation' => $sd, 'coefficientOfVariation' => $mean == 0 ? null : $sd / $mean, 'histogramEntropyBits' => inspectTokenStatistics(array_map(strval(...), $lengths))['entropyBits'], 'cvReason' => $mean == 0 ? 'Mean is zero' : null];
 }
 
 /**

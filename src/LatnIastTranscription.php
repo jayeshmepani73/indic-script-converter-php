@@ -279,14 +279,14 @@ final class PlainEnglishConverter
             } elseif ($parsingVowel === $isV) {
                 $current .= $ch;
             } else {
-                $segments[] = new PlainEnglishSegment($current, (bool) $parsingVowel);
+                $segments[] = new PlainEnglishSegment($current, $parsingVowel);
                 $current = $ch;
                 $parsingVowel = $isV;
             }
         }
 
         if ($current !== '' && $parsingVowel !== null) {
-            $segments[] = new PlainEnglishSegment($current, (bool) $parsingVowel);
+            $segments[] = new PlainEnglishSegment($current, $parsingVowel);
         }
 
         $vis = [];

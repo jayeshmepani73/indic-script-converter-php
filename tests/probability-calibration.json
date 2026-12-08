@@ -1,0 +1,273 @@
+[
+    {
+        "name": "empty",
+        "expected": [],
+        "probabilities": [],
+        "numBins": 10,
+        "result": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "No evaluable items",
+            "ece": null,
+            "mce": null,
+            "brierScore": null,
+            "meanProbability": null,
+            "empiricalRate": null,
+            "calibrationInTheLarge": null,
+            "numBins": 10,
+            "binningPolicy": "uniform",
+            "bins": [],
+            "totalItems": 0,
+            "evaluatedItems": 0,
+            "excludedItems": 0,
+            "coverage": null,
+            "unit": "item"
+        }
+    },
+    {
+        "name": "all_null",
+        "expected": [
+            true,
+            null
+        ],
+        "probabilities": [
+            null,
+            0.5
+        ],
+        "numBins": 5,
+        "result": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "No evaluable items",
+            "ece": null,
+            "mce": null,
+            "brierScore": null,
+            "meanProbability": null,
+            "empiricalRate": null,
+            "calibrationInTheLarge": null,
+            "numBins": 5,
+            "binningPolicy": "uniform",
+            "bins": [],
+            "totalItems": 2,
+            "evaluatedItems": 0,
+            "excludedItems": 2,
+            "coverage": 0.0,
+            "unit": "item"
+        }
+    },
+    {
+        "name": "perfect",
+        "expected": [
+            false,
+            true,
+            false,
+            true
+        ],
+        "probabilities": [
+            0.0,
+            1.0,
+            0.0,
+            1.0
+        ],
+        "numBins": 2,
+        "result": {
+            "kind": "observed",
+            "value": 0.0,
+            "reason": null,
+            "ece": 0.0,
+            "mce": 0.0,
+            "brierScore": 0.0,
+            "meanProbability": 0.5,
+            "empiricalRate": 0.5,
+            "calibrationInTheLarge": 0.0,
+            "numBins": 2,
+            "binningPolicy": "uniform",
+            "bins": [
+                {
+                    "index": 0,
+                    "lower": 0.0,
+                    "upper": 0.5,
+                    "count": 2,
+                    "meanProbability": 0.0,
+                    "empiricalRate": 0.0,
+                    "gap": 0.0
+                },
+                {
+                    "index": 1,
+                    "lower": 0.5,
+                    "upper": 1.0,
+                    "count": 2,
+                    "meanProbability": 1.0,
+                    "empiricalRate": 1.0,
+                    "gap": 0.0
+                }
+            ],
+            "totalItems": 4,
+            "evaluatedItems": 4,
+            "excludedItems": 0,
+            "coverage": 1.0,
+            "unit": "item"
+        }
+    },
+    {
+        "name": "mixed_with_nulls",
+        "expected": [
+            true,
+            false,
+            true,
+            null,
+            false,
+            true,
+            false
+        ],
+        "probabilities": [
+            0.9,
+            0.2,
+            0.75,
+            0.5,
+            0.4,
+            0.85,
+            null
+        ],
+        "numBins": 5,
+        "result": {
+            "kind": "observed",
+            "value": 0.22000000000000003,
+            "reason": null,
+            "ece": 0.22000000000000003,
+            "mce": 0.4,
+            "brierScore": 0.05900000000000001,
+            "meanProbability": 0.62,
+            "empiricalRate": 0.6,
+            "calibrationInTheLarge": -0.020000000000000018,
+            "numBins": 5,
+            "binningPolicy": "uniform",
+            "bins": [
+                {
+                    "index": 0,
+                    "lower": 0.0,
+                    "upper": 0.2,
+                    "count": 0,
+                    "meanProbability": null,
+                    "empiricalRate": null,
+                    "gap": null
+                },
+                {
+                    "index": 1,
+                    "lower": 0.2,
+                    "upper": 0.4,
+                    "count": 1,
+                    "meanProbability": 0.2,
+                    "empiricalRate": 0.0,
+                    "gap": 0.2
+                },
+                {
+                    "index": 2,
+                    "lower": 0.4,
+                    "upper": 0.6,
+                    "count": 1,
+                    "meanProbability": 0.4,
+                    "empiricalRate": 0.0,
+                    "gap": 0.4
+                },
+                {
+                    "index": 3,
+                    "lower": 0.6,
+                    "upper": 0.8,
+                    "count": 1,
+                    "meanProbability": 0.75,
+                    "empiricalRate": 1.0,
+                    "gap": 0.25
+                },
+                {
+                    "index": 4,
+                    "lower": 0.8,
+                    "upper": 1.0,
+                    "count": 2,
+                    "meanProbability": 0.875,
+                    "empiricalRate": 1.0,
+                    "gap": 0.125
+                }
+            ],
+            "totalItems": 7,
+            "evaluatedItems": 5,
+            "excludedItems": 2,
+            "coverage": 0.7142857142857143,
+            "unit": "item"
+        }
+    },
+    {
+        "name": "boundary_values",
+        "expected": [
+            false,
+            false,
+            true,
+            true,
+            true
+        ],
+        "probabilities": [
+            0.0,
+            0.25,
+            0.5,
+            0.75,
+            1.0
+        ],
+        "numBins": 4,
+        "result": {
+            "kind": "observed",
+            "value": 0.2,
+            "reason": null,
+            "ece": 0.2,
+            "mce": 0.5,
+            "brierScore": 0.075,
+            "meanProbability": 0.5,
+            "empiricalRate": 0.6,
+            "calibrationInTheLarge": 0.09999999999999998,
+            "numBins": 4,
+            "binningPolicy": "uniform",
+            "bins": [
+                {
+                    "index": 0,
+                    "lower": 0.0,
+                    "upper": 0.25,
+                    "count": 1,
+                    "meanProbability": 0.0,
+                    "empiricalRate": 0.0,
+                    "gap": 0.0
+                },
+                {
+                    "index": 1,
+                    "lower": 0.25,
+                    "upper": 0.5,
+                    "count": 1,
+                    "meanProbability": 0.25,
+                    "empiricalRate": 0.0,
+                    "gap": 0.25
+                },
+                {
+                    "index": 2,
+                    "lower": 0.5,
+                    "upper": 0.75,
+                    "count": 1,
+                    "meanProbability": 0.5,
+                    "empiricalRate": 1.0,
+                    "gap": 0.5
+                },
+                {
+                    "index": 3,
+                    "lower": 0.75,
+                    "upper": 1.0,
+                    "count": 2,
+                    "meanProbability": 0.875,
+                    "empiricalRate": 1.0,
+                    "gap": 0.125
+                }
+            ],
+            "totalItems": 5,
+            "evaluatedItems": 5,
+            "excludedItems": 0,
+            "coverage": 1.0,
+            "unit": "item"
+        }
+    }
+]

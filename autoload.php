@@ -41,3 +41,11 @@ require_once __DIR__ . '/src/Metrics/Pmi.php';
 require_once __DIR__ . '/src/Metrics/G2.php';
 
 require_once __DIR__ . '/src/Metrics/Cooccurrence.php';
+
+require_once __DIR__ . '/src/Validation/Inference.php';
+
+require_once __DIR__ . '/src/Metrics/Readability.php';
+
+require_once __DIR__ . '/src/Metrics/Scaling.php';
+
+require_once __DIR__ . '/src/Metrics/CodeSwitching.php';

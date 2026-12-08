@@ -1,0 +1,458 @@
+{
+    "zipf": [
+        {
+            "name": "empty",
+            "frequencies": [],
+            "expected": {
+                "typeCount": 0,
+                "tokenCount": 0,
+                "unit": "rank-frequency",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "At least two distinct frequency ranks are required",
+                "exponentS": null,
+                "constantC": null,
+                "slope": null,
+                "intercept": null,
+                "rSquared": null,
+                "rmse": null,
+                "residuals": []
+            }
+        },
+        {
+            "name": "single",
+            "frequencies": [
+                10
+            ],
+            "expected": {
+                "typeCount": 1,
+                "tokenCount": 10,
+                "unit": "rank-frequency",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "At least two distinct frequency ranks are required",
+                "exponentS": null,
+                "constantC": null,
+                "slope": null,
+                "intercept": null,
+                "rSquared": null,
+                "rmse": null,
+                "residuals": []
+            }
+        },
+        {
+            "name": "harmonic",
+            "frequencies": [
+                120,
+                60,
+                40,
+                30,
+                24,
+                20
+            ],
+            "expected": {
+                "typeCount": 6,
+                "tokenCount": 294,
+                "unit": "rank-frequency",
+                "kind": "observed",
+                "value": 0.9999999999999998,
+                "reason": null,
+                "exponentS": 0.9999999999999998,
+                "constantC": 119.99999999999987,
+                "slope": -0.9999999999999998,
+                "intercept": 4.787491742782045,
+                "rSquared": 1.0,
+                "rmse": 7.691850745534255e-16,
+                "residuals": [
+                    8.881784197001252e-16,
+                    8.881784197001252e-16,
+                    8.881784197001252e-16,
+                    8.881784197001252e-16,
+                    4.440892098500626e-16,
+                    4.440892098500626e-16
+                ]
+            }
+        },
+        {
+            "name": "unsorted_flat",
+            "frequencies": [
+                5,
+                5,
+                5
+            ],
+            "expected": {
+                "typeCount": 3,
+                "tokenCount": 15,
+                "unit": "rank-frequency",
+                "kind": "observed",
+                "value": -0.0,
+                "reason": null,
+                "exponentS": -0.0,
+                "constantC": 4.999999999999999,
+                "slope": 0.0,
+                "intercept": 1.6094379124341003,
+                "rSquared": null,
+                "rmse": 0.0,
+                "residuals": [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            }
+        }
+    ],
+    "heaps": [
+        {
+            "name": "single_point",
+            "tokenCounts": [
+                100
+            ],
+            "typeCounts": [
+                25
+            ],
+            "expected": {
+                "pointCount": 1,
+                "unit": "vocabulary-growth",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "At least two distinct corpus sizes are required",
+                "beta": null,
+                "constantK": null,
+                "slope": null,
+                "intercept": null,
+                "rSquared": null,
+                "rmse": null,
+                "residuals": []
+            }
+        },
+        {
+            "name": "duplicate_tokens",
+            "tokenCounts": [
+                100,
+                100
+            ],
+            "typeCounts": [
+                25,
+                30
+            ],
+            "expected": {
+                "pointCount": 2,
+                "unit": "vocabulary-growth",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "Token counts must contain at least two distinct values",
+                "beta": null,
+                "constantK": null,
+                "slope": null,
+                "intercept": null,
+                "rSquared": null,
+                "rmse": null,
+                "residuals": []
+            }
+        },
+        {
+            "name": "power_law",
+            "tokenCounts": [
+                100,
+                1000,
+                10000
+            ],
+            "typeCounts": [
+                20,
+                63,
+                200
+            ],
+            "expected": {
+                "pointCount": 3,
+                "unit": "vocabulary-growth",
+                "kind": "observed",
+                "value": 0.49999999999999983,
+                "reason": null,
+                "beta": 0.49999999999999983,
+                "constantK": 1.9974082849258916,
+                "slope": 0.49999999999999983,
+                "intercept": 0.6918504826734524,
+                "rSquared": 0.9999961943764857,
+                "rmse": 0.001833807737379771,
+                "residuals": [
+                    0.0012966978864934475,
+                    -0.002593395772986895,
+                    0.0012966978864943357
+                ]
+            }
+        }
+    ],
+    "vocD": [
+        {
+            "name": "too_short",
+            "tokens": [
+                "a",
+                "b",
+                "c"
+            ],
+            "seed": 1,
+            "trials": 10,
+            "sampleSizes": [
+                5,
+                6
+            ],
+            "expected": {
+                "tokenCount": 3,
+                "typeCount": 3,
+                "sampleSizes": [
+                    5,
+                    6
+                ],
+                "trials": 10,
+                "seed": 1,
+                "protocol": "lecuyer-1988-subsampling",
+                "unit": "D",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "Token count is smaller than the largest sample size",
+                "meanTtrs": [],
+                "sse": null,
+                "rmse": null
+            }
+        },
+        {
+            "name": "single_type",
+            "tokens": [
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a",
+                "a"
+            ],
+            "seed": 1,
+            "trials": 10,
+            "sampleSizes": [
+                5,
+                6
+            ],
+            "expected": {
+                "tokenCount": 20,
+                "typeCount": 1,
+                "sampleSizes": [
+                    5,
+                    6
+                ],
+                "trials": 10,
+                "seed": 1,
+                "protocol": "lecuyer-1988-subsampling",
+                "unit": "D",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "At least two distinct token types are required",
+                "meanTtrs": [],
+                "sse": null,
+                "rmse": null
+            }
+        },
+        {
+            "name": "all_unique",
+            "tokens": [
+                "u0",
+                "u1",
+                "u2",
+                "u3",
+                "u4",
+                "u5",
+                "u6",
+                "u7",
+                "u8",
+                "u9",
+                "u10",
+                "u11",
+                "u12",
+                "u13",
+                "u14",
+                "u15",
+                "u16",
+                "u17",
+                "u18",
+                "u19"
+            ],
+            "seed": 1,
+            "trials": 10,
+            "sampleSizes": [
+                5,
+                6
+            ],
+            "expected": {
+                "tokenCount": 20,
+                "typeCount": 20,
+                "sampleSizes": [
+                    5,
+                    6
+                ],
+                "trials": 10,
+                "seed": 1,
+                "protocol": "lecuyer-1988-subsampling",
+                "unit": "D",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "Sample TTR is identically 1.0; D is unbounded",
+                "meanTtrs": [
+                    1.0,
+                    1.0
+                ],
+                "sse": null,
+                "rmse": null
+            }
+        },
+        {
+            "name": "sample_corpus",
+            "tokens": [
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "the",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "cat",
+                "sat",
+                "sat",
+                "sat",
+                "sat",
+                "sat",
+                "sat",
+                "sat",
+                "sat",
+                "sat",
+                "sat",
+                "on",
+                "on",
+                "on",
+                "on",
+                "on",
+                "on",
+                "on",
+                "on",
+                "on",
+                "mat",
+                "mat",
+                "mat",
+                "mat",
+                "mat",
+                "mat",
+                "mat",
+                "mat",
+                "and",
+                "and",
+                "and",
+                "and",
+                "and",
+                "and",
+                "and",
+                "dog",
+                "dog",
+                "dog",
+                "dog",
+                "dog",
+                "dog",
+                "ran",
+                "ran",
+                "ran",
+                "ran",
+                "ran",
+                "w0",
+                "w1",
+                "w2",
+                "w3",
+                "w4",
+                "w5",
+                "w6",
+                "w7",
+                "w8",
+                "w9",
+                "w10",
+                "w11",
+                "w12",
+                "w13",
+                "w14",
+                "w15",
+                "w16",
+                "w17",
+                "w18",
+                "w19",
+                "w20",
+                "w21",
+                "w22",
+                "w23",
+                "w24"
+            ],
+            "seed": 7,
+            "trials": 40,
+            "sampleSizes": [
+                10,
+                15,
+                20,
+                25
+            ],
+            "expected": {
+                "tokenCount": 100,
+                "typeCount": 33,
+                "sampleSizes": [
+                    10,
+                    15,
+                    20,
+                    25
+                ],
+                "trials": 40,
+                "seed": 7,
+                "protocol": "lecuyer-1988-subsampling",
+                "unit": "D",
+                "kind": "observed",
+                "value": 9.25322733488516,
+                "reason": null,
+                "meanTtrs": [
+                    0.7349999999999998,
+                    0.6766666666666669,
+                    0.5975,
+                    0.545
+                ],
+                "sse": 0.0012701840657842996,
+                "rmse": 0.017819820887036854
+            }
+        }
+    ]
+}

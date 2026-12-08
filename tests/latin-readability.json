@@ -1,0 +1,285 @@
+[
+    {
+        "fn": "flesch_kincaid_grade",
+        "args": [
+            0,
+            5,
+            10
+        ],
+        "expected": {
+            "formula": "FKGL",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 0,
+            "sentences": 5,
+            "syllables": 10,
+            "unit": "grade level",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Words and sentences must be positive",
+            "wordsPerSentence": null,
+            "syllablesPerWord": null
+        }
+    },
+    {
+        "fn": "flesch_kincaid_grade",
+        "args": [
+            120,
+            6,
+            180
+        ],
+        "expected": {
+            "formula": "FKGL",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 120,
+            "sentences": 6,
+            "syllables": 180,
+            "unit": "grade level",
+            "kind": "observed",
+            "value": 9.910000000000004,
+            "reason": null,
+            "wordsPerSentence": 20.0,
+            "syllablesPerWord": 1.5
+        }
+    },
+    {
+        "fn": "flesch_reading_ease",
+        "args": [
+            120,
+            0,
+            180
+        ],
+        "expected": {
+            "formula": "FRE",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 120,
+            "sentences": 0,
+            "syllables": 180,
+            "unit": "ease score",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Words and sentences must be positive",
+            "wordsPerSentence": null,
+            "syllablesPerWord": null
+        }
+    },
+    {
+        "fn": "flesch_reading_ease",
+        "args": [
+            120,
+            6,
+            180
+        ],
+        "expected": {
+            "formula": "FRE",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 120,
+            "sentences": 6,
+            "syllables": 180,
+            "unit": "ease score",
+            "kind": "observed",
+            "value": 59.63500000000003,
+            "reason": null,
+            "wordsPerSentence": 20.0,
+            "syllablesPerWord": 1.5
+        }
+    },
+    {
+        "fn": "gunning_fog_index",
+        "args": [
+            100,
+            5,
+            12
+        ],
+        "expected": {
+            "formula": "GFI",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 100,
+            "sentences": 5,
+            "complexWords": 12,
+            "unit": "years of education",
+            "kind": "observed",
+            "value": 12.8,
+            "reason": null,
+            "wordsPerSentence": 20.0,
+            "complexWordPercentage": 12.0
+        }
+    },
+    {
+        "fn": "gunning_fog_index",
+        "args": [
+            0,
+            5,
+            0
+        ],
+        "expected": {
+            "formula": "GFI",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 0,
+            "sentences": 5,
+            "complexWords": 0,
+            "unit": "years of education",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Words and sentences must be positive",
+            "wordsPerSentence": null,
+            "complexWordPercentage": null
+        }
+    },
+    {
+        "fn": "coleman_liau_index",
+        "args": [
+            100,
+            5,
+            450
+        ],
+        "expected": {
+            "formula": "CLI",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 100,
+            "sentences": 5,
+            "letters": 450,
+            "unit": "grade level",
+            "kind": "observed",
+            "value": 9.18,
+            "reason": null,
+            "lettersPer100Words": 450.0,
+            "sentencesPer100Words": 5.0
+        }
+    },
+    {
+        "fn": "coleman_liau_index",
+        "args": [
+            0,
+            5,
+            0
+        ],
+        "expected": {
+            "formula": "CLI",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 0,
+            "sentences": 5,
+            "letters": 0,
+            "unit": "grade level",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Word count must be positive",
+            "lettersPer100Words": null,
+            "sentencesPer100Words": null
+        }
+    },
+    {
+        "fn": "automated_readability_index",
+        "args": [
+            100,
+            5,
+            480
+        ],
+        "expected": {
+            "formula": "ARI",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 100,
+            "sentences": 5,
+            "characters": 480,
+            "unit": "grade level",
+            "kind": "observed",
+            "value": 11.178000000000004,
+            "reason": null,
+            "charactersPerWord": 4.8,
+            "wordsPerSentence": 20.0
+        }
+    },
+    {
+        "fn": "automated_readability_index",
+        "args": [
+            100,
+            0,
+            480
+        ],
+        "expected": {
+            "formula": "ARI",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "words": 100,
+            "sentences": 0,
+            "characters": 480,
+            "unit": "grade level",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Words and sentences must be positive",
+            "charactersPerWord": null,
+            "wordsPerSentence": null
+        }
+    },
+    {
+        "fn": "smog_index",
+        "args": [
+            30,
+            16,
+            false
+        ],
+        "expected": {
+            "formula": "SMOG",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "sentences": 30,
+            "complexWords": 16,
+            "simplified": false,
+            "unit": "grade level",
+            "kind": "observed",
+            "value": 7.3011,
+            "reason": null,
+            "normalizedPolysyllables": 16.0
+        }
+    },
+    {
+        "fn": "smog_index",
+        "args": [
+            30,
+            16,
+            true
+        ],
+        "expected": {
+            "formula": "SMOG",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "sentences": 30,
+            "complexWords": 16,
+            "simplified": true,
+            "unit": "grade level",
+            "kind": "observed",
+            "value": 7.0,
+            "reason": null,
+            "normalizedPolysyllables": 16.0
+        }
+    },
+    {
+        "fn": "smog_index",
+        "args": [
+            0,
+            16,
+            false
+        ],
+        "expected": {
+            "formula": "SMOG",
+            "formulaVersion": "1.0",
+            "language": "en",
+            "sentences": 0,
+            "complexWords": 16,
+            "simplified": false,
+            "unit": "grade level",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Sentence count must be positive",
+            "normalizedPolysyllables": null
+        }
+    }
+]

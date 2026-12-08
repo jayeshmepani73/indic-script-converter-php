@@ -968,14 +968,14 @@ function krippendorffAlpha(array $ratings, string $metric = 'nominal'): array
         }
     }
 
-    $doVal = (float) ((2.0 * $doSum) / $nPairable);
-    $deVal = (float) ((2.0 * $deSum) / ($nPairable * ($nPairable - 1)));
+    $doVal = 2.0 * $doSum / $nPairable;
+    $deVal = 2.0 * $deSum / ($nPairable * ($nPairable - 1));
     if ($deVal === 0.0) {
         return $base + ['kind' => 'unavailable', 'value' => null, 'reason' => 'Expected disagreement is zero',
             'observedDisagreement' => $doVal, 'expectedDisagreement' => $deVal, 'rawAgreement' => $raw, 'categories' => $cats, 'marginals' => $n];
     }
 
-    return $base + ['kind' => 'observed', 'value' => (float) (1.0 - $doVal / $deVal), 'reason' => null,
+    return $base + ['kind' => 'observed', 'value' => 1.0 - $doVal / $deVal, 'reason' => null,
         'observedDisagreement' => $doVal, 'expectedDisagreement' => $deVal, 'rawAgreement' => $raw, 'categories' => $cats, 'marginals' => $n];
 }
 
@@ -987,4 +987,201 @@ function krippendorffAlpha(array $ratings, string $metric = 'nominal'): array
 function krippendorff_alpha(array $ratings, string $metric = 'nominal'): array
 {
     return krippendorffAlpha($ratings, $metric);
+}
+
+/**
+ * Shrout & Fleiss / McGraw & Wong ICC for a complete n x k matrix.
+ *
+ * @param list<list<float|int>> $ratings
+ *
+ * @return array<string, mixed>
+ */
+function intraclassCorrelation(array $ratings, string $form = 'icc2_1'): array
+{
+    $forms = [
+        'icc1_1' => ['one-way random', 'absolute agreement', 'single rater'],
+        'icc1_k' => ['one-way random', 'absolute agreement', 'mean of k raters'],
+        'icc2_1' => ['two-way random', 'absolute agreement', 'single rater'],
+        'icc2_k' => ['two-way random', 'absolute agreement', 'mean of k raters'],
+        'icc3_1' => ['two-way mixed', 'consistency', 'single rater'],
+        'icc3_k' => ['two-way mixed', 'consistency', 'mean of k raters'],
+    ];
+    if (! array_key_exists($form, $forms)) {
+        throw new InvalidArgumentException('Unknown ICC form');
+    }
+
+    if (! array_is_list($ratings)) {
+        throw new InvalidArgumentException('Ratings must be a list of target rating rows');
+    }
+
+    $n = count($ratings);
+    $k = $n > 0 && is_array($ratings[0]) ? count($ratings[0]) : 0;
+    foreach ($ratings as $row) {
+        if (! is_array($row) || ! array_is_list($row)) {
+            throw new InvalidArgumentException('Each target row must be a list of finite numbers');
+        }
+
+        if (count($row) !== $k) {
+            throw new InvalidArgumentException('Rating matrix must be rectangular');
+        }
+
+        foreach ($row as $item) {
+            if ((! is_int($item) && ! is_float($item)) || ! is_finite((float) $item)) {
+                throw new InvalidArgumentException('Ratings must be finite numbers');
+            }
+        }
+    }
+
+    [$design, $definition, $type] = $forms[$form];
+    $base = [
+        'form' => $form,
+        'design' => $design,
+        'definition' => $definition,
+        'type' => $type,
+        'targetCount' => $n,
+        'raterCount' => $k,
+        'unit' => 'target',
+    ];
+    if ($n < 2 || $k < 2) {
+        return $base + [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => 'At least two targets and two raters are required',
+            'msb' => null,
+            'msw' => null,
+            'msj' => null,
+            'mse' => null,
+        ];
+    }
+
+    $origin = (float) $ratings[0][0];
+    $centered = [];
+    foreach ($ratings as $row) {
+        $cRow = [];
+        foreach ($row as $v) {
+            $d = (float) $v - $origin;
+            if (! is_finite($d)) {
+                return $base + [
+                    'kind' => 'unavailable',
+                    'value' => null,
+                    'reason' => 'Ratings exceed finite arithmetic range',
+                    'msb' => null,
+                    'msw' => null,
+                    'msj' => null,
+                    'mse' => null,
+                ];
+            }
+
+            $cRow[] = $d;
+        }
+
+        $centered[] = $cRow;
+    }
+
+    $rowMeans = [];
+    for ($i = 0; $i < $n; ++$i) {
+        $rowMeans[] = (float) (array_sum($centered[$i]) / $k);
+    }
+
+    $colMeans = [];
+    for ($j = 0; $j < $k; ++$j) {
+        $sum = 0.0;
+        for ($i = 0; $i < $n; ++$i) {
+            $sum += $centered[$i][$j];
+        }
+
+        $colMeans[] = $sum / $n;
+    }
+
+    $grandMean = (float) (array_sum($rowMeans) / $n);
+    $ssb = 0.0;
+    foreach ($rowMeans as $m) {
+        $d = $m - $grandMean;
+        $ssb += $d * $d;
+    }
+
+    $ssb *= $k;
+    $ssw = 0.0;
+    for ($i = 0; $i < $n; ++$i) {
+        for ($j = 0; $j < $k; ++$j) {
+            $d = $centered[$i][$j] - $rowMeans[$i];
+            $ssw += $d * $d;
+        }
+    }
+
+    $ssj = 0.0;
+    foreach ($colMeans as $m) {
+        $d = $m - $grandMean;
+        $ssj += $d * $d;
+    }
+
+    $ssj *= $n;
+    $sse = max(0.0, $ssw - $ssj);
+    $msb = $ssb / ($n - 1);
+    $msw = $ssw / ($n * ($k - 1));
+    $msj = $ssj / ($k - 1);
+    $mse = (float) ($sse / (($n - 1) * ($k - 1)));
+    if (! is_finite($msb) || ! is_finite($msw) || ! is_finite($msj) || ! is_finite($mse)) {
+        return $base + [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => 'Mean squares exceed finite numeric range',
+            'msb' => null,
+            'msw' => null,
+            'msj' => null,
+            'mse' => null,
+        ];
+    }
+
+    if ($form === 'icc1_1') {
+        $num = $msb - $msw;
+        $den = $msb + ($k - 1) * $msw;
+    } elseif ($form === 'icc1_k') {
+        $num = $msb - $msw;
+        $den = $msb;
+    } elseif ($form === 'icc2_1') {
+        $num = $msb - $mse;
+        $den = $msb + ($k - 1) * $mse + ($k / $n) * ($msj - $mse);
+    } elseif ($form === 'icc2_k') {
+        $num = $msb - $mse;
+        $den = $msb + ($msj - $mse) / $n;
+    } elseif ($form === 'icc3_1') {
+        $num = $msb - $mse;
+        $den = $msb + ($k - 1) * $mse;
+    } else {
+        $num = $msb - $mse;
+        $den = $msb;
+    }
+
+    if ($den === 0.0 || ! is_finite($num / $den)) {
+        return $base + [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => 'Zero variance denominator',
+            'msb' => $msb,
+            'msw' => $msw,
+            'msj' => $msj,
+            'mse' => $mse,
+        ];
+    }
+
+    return $base + [
+        'kind' => 'observed',
+        'value' => $num / $den,
+        'reason' => null,
+        'msb' => $msb,
+        'msw' => $msw,
+        'msj' => $msj,
+        'mse' => $mse,
+    ];
+}
+
+/**
+ * @param list<list<float|int>> $ratings
+ *
+ * @return array<string, mixed>
+ */
+function intraclass_correlation(array $ratings, string $form = 'icc2_1'): array
+{
+    return intraclassCorrelation($ratings, $form);
 }

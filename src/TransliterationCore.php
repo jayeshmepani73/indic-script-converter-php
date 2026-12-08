@@ -172,9 +172,7 @@ final readonly class TransliterationResult implements JsonSerializable
 
     public function toJsonText(int $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES): string
     {
-        $json = json_encode($this->toJson(), $flags | JSON_THROW_ON_ERROR);
-
-        return $json;
+        return json_encode($this->toJson(), $flags | JSON_THROW_ON_ERROR);
     }
 
     public static function fromJsonText(string $text): self

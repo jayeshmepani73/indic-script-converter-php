@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use function Lipimala\Metrics\automatedReadabilityIndex;
 use function Lipimala\Metrics\chrf;
+use function Lipimala\Metrics\codeSwitchRate;
+use function Lipimala\Metrics\colemanLiauIndex;
 use function Lipimala\Metrics\conditionalEntropy;
 use function Lipimala\Metrics\cooccurrenceAggregate;
 use function Lipimala\Metrics\cooccurrenceClustering;
@@ -13,25 +16,37 @@ use function Lipimala\Metrics\cooccurrenceLouvain;
 use function Lipimala\Metrics\cooccurrenceModularity;
 use function Lipimala\Metrics\cooccurrencePmi;
 use function Lipimala\Metrics\corpusBleu;
+use function Lipimala\Metrics\fleschKincaidGrade;
+use function Lipimala\Metrics\fleschReadingEase;
+use function Lipimala\Metrics\gunningFogIndex;
+use function Lipimala\Metrics\heapsLawFit;
 use function Lipimala\Metrics\jensenShannonDivergence;
 use function Lipimala\Metrics\likelihoodRatioG2;
+use function Lipimala\Metrics\logRatio;
 use function Lipimala\Metrics\mutualInformation;
 use function Lipimala\Metrics\pointwiseMutualInformation;
 use function Lipimala\Metrics\selfBleu;
+use function Lipimala\Metrics\smogIndex;
 use function Lipimala\Metrics\smoothedDistribution;
 use function Lipimala\Metrics\surprisalPerplexity;
 use function Lipimala\Metrics\transitionEntropy;
 use function Lipimala\Metrics\transitionEntropyFromStates;
+use function Lipimala\Metrics\vocD;
 use function Lipimala\Metrics\weightedMeanVector;
+use function Lipimala\Metrics\zipfLawFit;
 use function Lipimala\Phonology\comparePhoneCandidates;
 use function Lipimala\Phonology\weightedPhoneEditDistance;
 use function Lipimala\projectScalarSpan;
 use function Lipimala\validateScalarSpanPartition;
 use function Lipimala\Validation\cliffsDelta;
+use function Lipimala\Validation\clusterBootstrap;
 use function Lipimala\Validation\exactPairedSignFlip;
+use function Lipimala\Validation\intraclassCorrelation;
 use function Lipimala\Validation\krippendorffAlpha;
 use function Lipimala\Validation\multiclassConfusionMetrics;
+use function Lipimala\Validation\pairedPermutationTest;
 use function Lipimala\Validation\pairedRankBiserial;
+use function Lipimala\Validation\probabilityCalibration;
 use function Lipimala\Validation\referenceMinMax;
 use function Lipimala\Validation\referencePercentileClip;
 use function Lipimala\Validation\referenceZScore;
@@ -2427,6 +2442,155 @@ test('Krippendorff alpha shared cases', static function (): void {
     throws(static fn(): array => krippendorffAlpha([[1, 2]], 'nominal'));
     throws(static fn(): array => krippendorffAlpha([['a', 'b']], 'interval'));
     throws(static fn(): array => krippendorffAlpha([[-1, 2]], 'ratio'));
+});
+
+test('Phase 1 completion shared cases', static function (): void {
+    $approx = static function (mixed $actual, mixed $expected, float $tol = 1e-12): void {
+        if ($expected === null) {
+            same($actual, null);
+        } elseif (abs((float) $actual - (float) $expected) > $tol) {
+            throw new RuntimeException('Numeric mismatch: ' . var_export($actual, true) . ' vs ' . var_export($expected, true));
+        }
+    };
+
+    $iccCases = json_decode(file_get_contents(__DIR__ . '/intraclass-correlation.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($iccCases as $case) {
+        $r = intraclassCorrelation($case['ratings'], $case['form']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        same($r['targetCount'], $e['targetCount']);
+        same($r['raterCount'], $e['raterCount']);
+        foreach (['value', 'msb', 'msw', 'msj', 'mse'] as $k) {
+            $approx($r[$k], $e[$k]);
+        }
+    }
+
+    throws(static fn(): array => intraclassCorrelation([[1, 2], [3, 4]], 'bad'));
+    throws(static fn(): array => intraclassCorrelation([[1, 2], [3]], 'icc2_1'));
+
+    $calCases = json_decode(file_get_contents(__DIR__ . '/probability-calibration.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($calCases as $case) {
+        $r = probabilityCalibration($case['expected'], $case['probabilities'], $case['numBins']);
+        $e = $case['result'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        same($r['evaluatedItems'], $e['evaluatedItems']);
+        foreach (['value', 'ece', 'mce', 'brierScore', 'meanProbability', 'empiricalRate', 'calibrationInTheLarge'] as $k) {
+            $approx($r[$k], $e[$k]);
+        }
+
+        same(count($r['bins']), count($e['bins']));
+        foreach ($r['bins'] as $i => $rb) {
+            same($rb['count'], $e['bins'][$i]['count']);
+            $approx($rb['meanProbability'], $e['bins'][$i]['meanProbability']);
+            $approx($rb['empiricalRate'], $e['bins'][$i]['empiricalRate']);
+            $approx($rb['gap'], $e['bins'][$i]['gap']);
+        }
+    }
+
+    throws(static fn(): array => probabilityCalibration([true], [1.5]));
+    throws(static fn(): array => probabilityCalibration([true], [0.5], 0));
+
+    $infData = json_decode(file_get_contents(__DIR__ . '/inference-resampling.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($infData['pairedPermutation'] as $case) {
+        $r = pairedPermutationTest($case['differences'], $case['iterations'], $case['seed'], $case['alternative']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['extremeCount'], $e['extremeCount']);
+        $approx($r['value'], $e['value']);
+        $approx($r['observedSum'], $e['observedSum']);
+    }
+
+    foreach ($infData['clusterBootstrap'] as $case) {
+        $r = clusterBootstrap($case['clusters'], $case['iterations'], $case['seed'], $case['confidenceLevel']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['clusterCount'], $e['clusterCount']);
+        same($r['observationCount'], $e['observationCount']);
+        foreach (['value', 'lower', 'upper', 'standardError'] as $k) {
+            $approx($r[$k], $e[$k]);
+        }
+    }
+
+    throws(static fn(): array => pairedPermutationTest([], 10, 1, 'bad'));
+    throws(static fn(): array => clusterBootstrap([[]]));
+
+    $readCases = json_decode(file_get_contents(__DIR__ . '/latin-readability.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($readCases as $case) {
+        $a = $case['args'];
+        $r = match ($case['fn']) {
+            'flesch_kincaid_grade' => fleschKincaidGrade($a[0], $a[1], $a[2]),
+            'flesch_reading_ease' => fleschReadingEase($a[0], $a[1], $a[2]),
+            'gunning_fog_index' => gunningFogIndex($a[0], $a[1], $a[2]),
+            'coleman_liau_index' => colemanLiauIndex($a[0], $a[1], $a[2]),
+            'automated_readability_index' => automatedReadabilityIndex($a[0], $a[1], $a[2]),
+            default => smogIndex($a[0], $a[1], $a[2]),
+        };
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        $approx($r['value'], $e['value']);
+    }
+
+    throws(static fn(): array => gunningFogIndex(5, 1, 6));
+    throws(static fn(): array => fleschKincaidGrade(-1, 1, 1));
+
+    $lrCases = json_decode(file_get_contents(__DIR__ . '/log-ratio.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($lrCases as $case) {
+        $r = logRatio($case['countA'], $case['totalA'], $case['countB'], $case['totalB'], $case['smoothing']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        $approx($r['value'], $e['value']);
+    }
+
+    throws(static fn(): array => logRatio(5, 4, 1, 2));
+
+    $scaleData = json_decode(file_get_contents(__DIR__ . '/lexical-scaling.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($scaleData['zipf'] as $case) {
+        $r = zipfLawFit($case['frequencies']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        foreach (['value', 'exponentS', 'constantC', 'rSquared', 'rmse'] as $k) {
+            $approx($r[$k], $e[$k]);
+        }
+    }
+
+    foreach ($scaleData['heaps'] as $case) {
+        $r = heapsLawFit($case['tokenCounts'], $case['typeCounts']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        foreach (['value', 'beta', 'constantK', 'rSquared', 'rmse'] as $k) {
+            $approx($r[$k], $e[$k]);
+        }
+    }
+
+    foreach ($scaleData['vocD'] as $case) {
+        $r = vocD($case['tokens'], $case['seed'], $case['trials'], $case['sampleSizes']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        $approx($r['value'], $e['value'], 1e-9);
+        $approx($r['sse'], $e['sse'], 1e-11);
+    }
+
+    throws(static fn(): array => zipfLawFit([0, 2]));
+    throws(static fn(): array => heapsLawFit([10, 20], [11, 15]));
+    throws(static fn(): array => vocD(['a', 'b'], 0));
+
+    $csCases = json_decode(file_get_contents(__DIR__ . '/code-switching.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($csCases as $case) {
+        $r = codeSwitchRate($case['tokens']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['languageSwitches'], $e['languageSwitches']);
+        same($r['scriptTransitions'], $e['scriptTransitions']);
+        $approx($r['value'], $e['value']);
+        $approx($r['scriptTransitionRate'], $e['scriptTransitionRate']);
+    }
+
+    throws(static fn(): array => codeSwitchRate([['language' => '', 'script' => 'Deva']]));
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;

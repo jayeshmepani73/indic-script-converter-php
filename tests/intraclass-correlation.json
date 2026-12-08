@@ -1,0 +1,494 @@
+[
+    {
+        "name": "empty",
+        "ratings": [],
+        "form": "icc2_1",
+        "expected": {
+            "form": "icc2_1",
+            "design": "two-way random",
+            "definition": "absolute agreement",
+            "type": "single rater",
+            "targetCount": 0,
+            "raterCount": 0,
+            "unit": "target",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "At least two targets and two raters are required",
+            "msb": null,
+            "msw": null,
+            "msj": null,
+            "mse": null
+        }
+    },
+    {
+        "name": "single_target",
+        "ratings": [
+            [
+                1,
+                2,
+                3
+            ]
+        ],
+        "form": "icc2_1",
+        "expected": {
+            "form": "icc2_1",
+            "design": "two-way random",
+            "definition": "absolute agreement",
+            "type": "single rater",
+            "targetCount": 1,
+            "raterCount": 3,
+            "unit": "target",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "At least two targets and two raters are required",
+            "msb": null,
+            "msw": null,
+            "msj": null,
+            "mse": null
+        }
+    },
+    {
+        "name": "single_rater",
+        "ratings": [
+            [
+                1
+            ],
+            [
+                2
+            ]
+        ],
+        "form": "icc2_1",
+        "expected": {
+            "form": "icc2_1",
+            "design": "two-way random",
+            "definition": "absolute agreement",
+            "type": "single rater",
+            "targetCount": 2,
+            "raterCount": 1,
+            "unit": "target",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "At least two targets and two raters are required",
+            "msb": null,
+            "msw": null,
+            "msj": null,
+            "mse": null
+        }
+    },
+    {
+        "name": "constant_matrix",
+        "ratings": [
+            [
+                5,
+                5
+            ],
+            [
+                5,
+                5
+            ],
+            [
+                5,
+                5
+            ]
+        ],
+        "form": "icc2_1",
+        "expected": {
+            "form": "icc2_1",
+            "design": "two-way random",
+            "definition": "absolute agreement",
+            "type": "single rater",
+            "targetCount": 3,
+            "raterCount": 2,
+            "unit": "target",
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Zero variance denominator",
+            "msb": 0.0,
+            "msw": 0.0,
+            "msj": 0.0,
+            "mse": 0.0
+        }
+    },
+    {
+        "name": "shrout_fleiss_icc1_1",
+        "ratings": [
+            [
+                9,
+                2,
+                5,
+                8
+            ],
+            [
+                6,
+                1,
+                3,
+                2
+            ],
+            [
+                8,
+                4,
+                6,
+                8
+            ],
+            [
+                7,
+                1,
+                2,
+                6
+            ],
+            [
+                10,
+                5,
+                6,
+                9
+            ],
+            [
+                6,
+                2,
+                4,
+                7
+            ]
+        ],
+        "form": "icc1_1",
+        "expected": {
+            "form": "icc1_1",
+            "design": "one-way random",
+            "definition": "absolute agreement",
+            "type": "single rater",
+            "targetCount": 6,
+            "raterCount": 4,
+            "unit": "target",
+            "kind": "observed",
+            "value": 0.1657417684054754,
+            "reason": null,
+            "msb": 11.241666666666667,
+            "msw": 6.263888888888889,
+            "msj": 32.48611111111111,
+            "mse": 1.0194444444444457
+        }
+    },
+    {
+        "name": "shrout_fleiss_icc1_k",
+        "ratings": [
+            [
+                9,
+                2,
+                5,
+                8
+            ],
+            [
+                6,
+                1,
+                3,
+                2
+            ],
+            [
+                8,
+                4,
+                6,
+                8
+            ],
+            [
+                7,
+                1,
+                2,
+                6
+            ],
+            [
+                10,
+                5,
+                6,
+                9
+            ],
+            [
+                6,
+                2,
+                4,
+                7
+            ]
+        ],
+        "form": "icc1_k",
+        "expected": {
+            "form": "icc1_k",
+            "design": "one-way random",
+            "definition": "absolute agreement",
+            "type": "mean of k raters",
+            "targetCount": 6,
+            "raterCount": 4,
+            "unit": "target",
+            "kind": "observed",
+            "value": 0.4427971336792686,
+            "reason": null,
+            "msb": 11.241666666666667,
+            "msw": 6.263888888888889,
+            "msj": 32.48611111111111,
+            "mse": 1.0194444444444457
+        }
+    },
+    {
+        "name": "shrout_fleiss_icc2_1",
+        "ratings": [
+            [
+                9,
+                2,
+                5,
+                8
+            ],
+            [
+                6,
+                1,
+                3,
+                2
+            ],
+            [
+                8,
+                4,
+                6,
+                8
+            ],
+            [
+                7,
+                1,
+                2,
+                6
+            ],
+            [
+                10,
+                5,
+                6,
+                9
+            ],
+            [
+                6,
+                2,
+                4,
+                7
+            ]
+        ],
+        "form": "icc2_1",
+        "expected": {
+            "form": "icc2_1",
+            "design": "two-way random",
+            "definition": "absolute agreement",
+            "type": "single rater",
+            "targetCount": 6,
+            "raterCount": 4,
+            "unit": "target",
+            "kind": "observed",
+            "value": 0.28976377952755905,
+            "reason": null,
+            "msb": 11.241666666666667,
+            "msw": 6.263888888888889,
+            "msj": 32.48611111111111,
+            "mse": 1.0194444444444457
+        }
+    },
+    {
+        "name": "shrout_fleiss_icc2_k",
+        "ratings": [
+            [
+                9,
+                2,
+                5,
+                8
+            ],
+            [
+                6,
+                1,
+                3,
+                2
+            ],
+            [
+                8,
+                4,
+                6,
+                8
+            ],
+            [
+                7,
+                1,
+                2,
+                6
+            ],
+            [
+                10,
+                5,
+                6,
+                9
+            ],
+            [
+                6,
+                2,
+                4,
+                7
+            ]
+        ],
+        "form": "icc2_k",
+        "expected": {
+            "form": "icc2_k",
+            "design": "two-way random",
+            "definition": "absolute agreement",
+            "type": "mean of k raters",
+            "targetCount": 6,
+            "raterCount": 4,
+            "unit": "target",
+            "kind": "observed",
+            "value": 0.620050547598989,
+            "reason": null,
+            "msb": 11.241666666666667,
+            "msw": 6.263888888888889,
+            "msj": 32.48611111111111,
+            "mse": 1.0194444444444457
+        }
+    },
+    {
+        "name": "shrout_fleiss_icc3_1",
+        "ratings": [
+            [
+                9,
+                2,
+                5,
+                8
+            ],
+            [
+                6,
+                1,
+                3,
+                2
+            ],
+            [
+                8,
+                4,
+                6,
+                8
+            ],
+            [
+                7,
+                1,
+                2,
+                6
+            ],
+            [
+                10,
+                5,
+                6,
+                9
+            ],
+            [
+                6,
+                2,
+                4,
+                7
+            ]
+        ],
+        "form": "icc3_1",
+        "expected": {
+            "form": "icc3_1",
+            "design": "two-way mixed",
+            "definition": "consistency",
+            "type": "single rater",
+            "targetCount": 6,
+            "raterCount": 4,
+            "unit": "target",
+            "kind": "observed",
+            "value": 0.7148407148407145,
+            "reason": null,
+            "msb": 11.241666666666667,
+            "msw": 6.263888888888889,
+            "msj": 32.48611111111111,
+            "mse": 1.0194444444444457
+        }
+    },
+    {
+        "name": "shrout_fleiss_icc3_k",
+        "ratings": [
+            [
+                9,
+                2,
+                5,
+                8
+            ],
+            [
+                6,
+                1,
+                3,
+                2
+            ],
+            [
+                8,
+                4,
+                6,
+                8
+            ],
+            [
+                7,
+                1,
+                2,
+                6
+            ],
+            [
+                10,
+                5,
+                6,
+                9
+            ],
+            [
+                6,
+                2,
+                4,
+                7
+            ]
+        ],
+        "form": "icc3_k",
+        "expected": {
+            "form": "icc3_k",
+            "design": "two-way mixed",
+            "definition": "consistency",
+            "type": "mean of k raters",
+            "targetCount": 6,
+            "raterCount": 4,
+            "unit": "target",
+            "kind": "observed",
+            "value": 0.9093155423770694,
+            "reason": null,
+            "msb": 11.241666666666667,
+            "msw": 6.263888888888889,
+            "msj": 32.48611111111111,
+            "mse": 1.0194444444444457
+        }
+    },
+    {
+        "name": "large_offset_consistency",
+        "ratings": [
+            [
+                1000000001,
+                1000000002
+            ],
+            [
+                1000000003,
+                1000000004
+            ],
+            [
+                1000000005,
+                1000000006
+            ]
+        ],
+        "form": "icc3_1",
+        "expected": {
+            "form": "icc3_1",
+            "design": "two-way mixed",
+            "definition": "consistency",
+            "type": "single rater",
+            "targetCount": 3,
+            "raterCount": 2,
+            "unit": "target",
+            "kind": "observed",
+            "value": 1.0,
+            "reason": null,
+            "msb": 8.0,
+            "msw": 0.5,
+            "msj": 1.5,
+            "mse": 0.0
+        }
+    }
+]

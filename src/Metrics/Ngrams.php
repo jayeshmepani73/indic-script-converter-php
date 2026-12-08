@@ -296,7 +296,7 @@ function rougeNJackknifeRecall(array $candidate, array $references, int $n): arr
         $total = 0.0;
         foreach ($scores as $i => $score) { $x = $i === $bestIndex ? $second : $first; $leaveOneOut[] = $x; $total += $x; }
 
-        $value = (float) ($total / count($scores));
+        $value = $total / count($scores);
     }
 
     return ['kind' => $reason === null ? 'observed' : 'unavailable', 'value' => $value, 'reason' => $reason, 'n' => $n, 'unit' => 'caller-supplied string', 'policy' => 'jackknife-mean-best-pairwise-recall', 'referenceCount' => $base['referenceCount'], 'evaluatedReferenceCount' => $base['evaluatedReferenceCount'], 'leaveOneOutScores' => $leaveOneOut, 'pairwise' => $scores];

@@ -1,0 +1,128 @@
+[
+    {
+        "countA": 0,
+        "totalA": 0,
+        "countB": 1,
+        "totalB": 10,
+        "smoothing": 0.0,
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Zero corpus total",
+            "countA": 0,
+            "totalA": 0,
+            "countB": 1,
+            "totalB": 10,
+            "relativeFrequencyA": null,
+            "relativeFrequencyB": 0.1,
+            "smoothing": 0.0,
+            "smoothingConvention": "none",
+            "unit": "bits"
+        }
+    },
+    {
+        "countA": 1,
+        "totalA": 10,
+        "countB": 0,
+        "totalB": 0,
+        "smoothing": 0.0,
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Zero corpus total",
+            "countA": 1,
+            "totalA": 10,
+            "countB": 0,
+            "totalB": 0,
+            "relativeFrequencyA": 0.1,
+            "relativeFrequencyB": null,
+            "smoothing": 0.0,
+            "smoothingConvention": "none",
+            "unit": "bits"
+        }
+    },
+    {
+        "countA": 0,
+        "totalA": 10,
+        "countB": 5,
+        "totalB": 10,
+        "smoothing": 0.0,
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Zero relative frequency without smoothing",
+            "countA": 0,
+            "totalA": 10,
+            "countB": 5,
+            "totalB": 10,
+            "relativeFrequencyA": 0.0,
+            "relativeFrequencyB": 0.5,
+            "smoothing": 0.0,
+            "smoothingConvention": "none",
+            "unit": "bits"
+        }
+    },
+    {
+        "countA": 4,
+        "totalA": 100,
+        "countB": 1,
+        "totalB": 100,
+        "smoothing": 0.0,
+        "expected": {
+            "kind": "observed",
+            "value": 2.0,
+            "reason": null,
+            "countA": 4,
+            "totalA": 100,
+            "countB": 1,
+            "totalB": 100,
+            "relativeFrequencyA": 0.04,
+            "relativeFrequencyB": 0.01,
+            "smoothing": 0.0,
+            "smoothingConvention": "none",
+            "unit": "bits"
+        }
+    },
+    {
+        "countA": 2,
+        "totalA": 10,
+        "countB": 2,
+        "totalB": 10,
+        "smoothing": 0.0,
+        "expected": {
+            "kind": "observed",
+            "value": 0.0,
+            "reason": null,
+            "countA": 2,
+            "totalA": 10,
+            "countB": 2,
+            "totalB": 10,
+            "relativeFrequencyA": 0.2,
+            "relativeFrequencyB": 0.2,
+            "smoothing": 0.0,
+            "smoothingConvention": "none",
+            "unit": "bits"
+        }
+    },
+    {
+        "countA": 0,
+        "totalA": 10,
+        "countB": 5,
+        "totalB": 10,
+        "smoothing": 0.5,
+        "expected": {
+            "kind": "observed",
+            "value": -3.4594316186372973,
+            "reason": null,
+            "countA": 0,
+            "totalA": 10,
+            "countB": 5,
+            "totalB": 10,
+            "relativeFrequencyA": 0.045454545454545456,
+            "relativeFrequencyB": 0.5,
+            "smoothing": 0.5,
+            "smoothingConvention": "binary-laplace",
+            "unit": "bits"
+        }
+    }
+]

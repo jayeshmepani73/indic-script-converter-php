@@ -31,7 +31,7 @@
   },
   "require-dev": {
     "laravel/pint": "^1.32",
-    "rector/rector": "^2.7"
+    "rector/rector": "^2.8"
   },
   "autoload": {
     "classmap": [
@@ -48,6 +48,7 @@
       "src/Validation/Normalization.php",
       "src/Validation/Aggregation.php",
       "src/Validation/Reliability.php",
+      "src/Validation/Inference.php",
       "src/Phonology/EditDistance.php",
       "src/Metrics/Jaccard.php",
       "src/Metrics/Ngrams.php",
@@ -55,6 +56,9 @@
       "src/Metrics/Pmi.php",
       "src/Metrics/G2.php",
       "src/Metrics/Cooccurrence.php",
+      "src/Metrics/Readability.php",
+      "src/Metrics/Scaling.php",
+      "src/Metrics/CodeSwitching.php",
       "src/Metrics/Ranking.php",
       "src/Metrics/Dispersion.php",
       "src/Metrics/Herdan.php",

@@ -76,7 +76,7 @@ function likelihoodRatioG2(mixed $a, mixed $b, mixed $c, mixed $d): array
     $expected = $total ? array_map(static fn(int $r): array => array_map(static fn(int $v): float|int => $r * $v / $total, $cols), $rows) : null;
     $result = ['kind' => $total ? 'observed' : 'unavailable', 'value' => null, 'reason' => $total ? null : 'Empty table',
         'observed' => [[$a, $b], [$c, $d]], 'expected' => $expected, 'rowTotals' => $rows, 'columnTotals' => $cols,
-        'totalCount' => $total, 'degenerate' => (bool) ($total && (in_array(0,$rows,true) || in_array(0,$cols,true))), 'maxTotal' => $limit];
+        'totalCount' => $total, 'degenerate' => $total && (in_array(0,$rows,true) || in_array(0,$cols,true)), 'maxTotal' => $limit];
     if (! $total) { return $result; }
 
     $det = g2DeterminantFloat($a, $b, $c, $d); $sum = 0.0;
@@ -106,4 +106,65 @@ function likelihoodRatioG2(mixed $a, mixed $b, mixed $c, mixed $d): array
 function likelihood_ratio_g2(mixed $a, mixed $b, mixed $c, mixed $d): array
 {
     return likelihoodRatioG2($a, $b, $c, $d);
+}
+
+/**
+ * Log2 relative frequency ratio between two corpora with optional binary Laplace smoothing.
+ *
+ * @return array<string, mixed>
+ */
+function logRatio(mixed $countA, mixed $totalA, mixed $countB, mixed $totalB, mixed $smoothing = 0.0): array
+{
+    $limit = min(PHP_INT_MAX, 9007199254740991);
+    foreach ([$countA, $totalA, $countB, $totalB] as $x) {
+        if (! is_int($x) || $x < 0 || $x > $limit) {
+            throw new InvalidArgumentException('Counts and totals must be safe nonnegative integers with count <= total');
+        }
+    }
+
+    if ($countA > $totalA || $countB > $totalB) {
+        throw new InvalidArgumentException('Counts and totals must be safe nonnegative integers with count <= total');
+    }
+
+    if ((! is_int($smoothing) && ! is_float($smoothing)) || ! is_finite((float) $smoothing) || $smoothing < 0) {
+        throw new InvalidArgumentException('Smoothing must be a finite nonnegative number');
+    }
+
+    $alpha = (float) $smoothing;
+    $denA = $totalA + 2.0 * $alpha;
+    $denB = $totalB + 2.0 * $alpha;
+    $relA = $denA > 0.0 ? ($countA + $alpha) / $denA : null;
+    $relB = $denB > 0.0 ? ($countB + $alpha) / $denB : null;
+    $reason = null;
+    $value = null;
+    if ($relA === null || $relB === null) {
+        $reason = 'Zero corpus total';
+    } elseif ($relA === 0.0 || $relB === 0.0) {
+        $reason = 'Zero relative frequency without smoothing';
+    } else {
+        $value = log($relA / $relB, 2);
+    }
+
+    return [
+        'kind' => $value !== null ? 'observed' : 'unavailable',
+        'value' => $value,
+        'reason' => $reason,
+        'countA' => $countA,
+        'totalA' => $totalA,
+        'countB' => $countB,
+        'totalB' => $totalB,
+        'relativeFrequencyA' => $relA,
+        'relativeFrequencyB' => $relB,
+        'smoothing' => $alpha,
+        'smoothingConvention' => $alpha === 0.0 ? 'none' : 'binary-laplace',
+        'unit' => 'bits',
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function log_ratio(mixed $count_a, mixed $total_a, mixed $count_b, mixed $total_b, mixed $smoothing = 0.0): array
+{
+    return logRatio($count_a, $total_a, $count_b, $total_b, $smoothing);
 }

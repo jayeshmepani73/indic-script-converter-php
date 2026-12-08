@@ -1,0 +1,255 @@
+{
+    "pairedPermutation": [
+        {
+            "name": "empty",
+            "differences": [],
+            "iterations": 500,
+            "seed": 1,
+            "alternative": "two-sided",
+            "expected": {
+                "pairCount": 0,
+                "iterations": 500,
+                "seed": 1,
+                "alternative": "two-sided absolute sum",
+                "method": "monte carlo paired sign flips",
+                "pValueFormula": "(extremeCount + 1) / (iterations + 1)",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "No paired differences",
+                "observedSum": null,
+                "extremeCount": 0
+            }
+        },
+        {
+            "name": "two_sided",
+            "differences": [
+                2.0,
+                1.5,
+                -0.5,
+                3.0,
+                1.0,
+                2.5
+            ],
+            "iterations": 1000,
+            "seed": 42,
+            "alternative": "two-sided",
+            "expected": {
+                "pairCount": 6,
+                "iterations": 1000,
+                "seed": 42,
+                "alternative": "two-sided absolute sum",
+                "method": "monte carlo paired sign flips",
+                "pValueFormula": "(extremeCount + 1) / (iterations + 1)",
+                "kind": "observed",
+                "value": 0.058941058941058944,
+                "reason": null,
+                "observedSum": 9.5,
+                "extremeCount": 58
+            }
+        },
+        {
+            "name": "greater",
+            "differences": [
+                2.0,
+                1.5,
+                -0.5,
+                3.0,
+                1.0,
+                2.5
+            ],
+            "iterations": 1000,
+            "seed": 42,
+            "alternative": "greater",
+            "expected": {
+                "pairCount": 6,
+                "iterations": 1000,
+                "seed": 42,
+                "alternative": "greater signed sum",
+                "method": "monte carlo paired sign flips",
+                "pValueFormula": "(extremeCount + 1) / (iterations + 1)",
+                "kind": "observed",
+                "value": 0.027972027972027972,
+                "reason": null,
+                "observedSum": 9.5,
+                "extremeCount": 27
+            }
+        },
+        {
+            "name": "less",
+            "differences": [
+                2.0,
+                1.5,
+                -0.5,
+                3.0,
+                1.0,
+                2.5
+            ],
+            "iterations": 1000,
+            "seed": 42,
+            "alternative": "less",
+            "expected": {
+                "pairCount": 6,
+                "iterations": 1000,
+                "seed": 42,
+                "alternative": "less signed sum",
+                "method": "monte carlo paired sign flips",
+                "pValueFormula": "(extremeCount + 1) / (iterations + 1)",
+                "kind": "observed",
+                "value": 0.989010989010989,
+                "reason": null,
+                "observedSum": 9.5,
+                "extremeCount": 989
+            }
+        },
+        {
+            "name": "all_zero",
+            "differences": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "iterations": 200,
+            "seed": 7,
+            "alternative": "two-sided",
+            "expected": {
+                "pairCount": 3,
+                "iterations": 200,
+                "seed": 7,
+                "alternative": "two-sided absolute sum",
+                "method": "monte carlo paired sign flips",
+                "pValueFormula": "(extremeCount + 1) / (iterations + 1)",
+                "kind": "observed",
+                "value": 1.0,
+                "reason": null,
+                "observedSum": 0.0,
+                "extremeCount": 200
+            }
+        }
+    ],
+    "clusterBootstrap": [
+        {
+            "name": "empty",
+            "clusters": [],
+            "iterations": 500,
+            "seed": 1,
+            "confidenceLevel": 0.95,
+            "expected": {
+                "clusterCount": 0,
+                "observationCount": 0,
+                "iterations": 500,
+                "seed": 1,
+                "confidenceLevel": 0.95,
+                "method": "cluster percentile bootstrap",
+                "unit": "observation",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "At least two clusters are required",
+                "lower": null,
+                "upper": null,
+                "standardError": null
+            }
+        },
+        {
+            "name": "single_cluster",
+            "clusters": [
+                [
+                    1.0,
+                    2.0,
+                    3.0
+                ]
+            ],
+            "iterations": 500,
+            "seed": 1,
+            "confidenceLevel": 0.95,
+            "expected": {
+                "clusterCount": 1,
+                "observationCount": 3,
+                "iterations": 500,
+                "seed": 1,
+                "confidenceLevel": 0.95,
+                "method": "cluster percentile bootstrap",
+                "unit": "observation",
+                "kind": "unavailable",
+                "value": null,
+                "reason": "At least two clusters are required",
+                "lower": null,
+                "upper": null,
+                "standardError": null
+            }
+        },
+        {
+            "name": "balanced_clusters",
+            "clusters": [
+                [
+                    1.0,
+                    2.0
+                ],
+                [
+                    3.0,
+                    4.0
+                ],
+                [
+                    5.0,
+                    6.0
+                ],
+                [
+                    7.0,
+                    8.0
+                ]
+            ],
+            "iterations": 500,
+            "seed": 17,
+            "confidenceLevel": 0.95,
+            "expected": {
+                "clusterCount": 4,
+                "observationCount": 8,
+                "iterations": 500,
+                "seed": 17,
+                "confidenceLevel": 0.95,
+                "method": "cluster percentile bootstrap",
+                "unit": "observation",
+                "kind": "observed",
+                "value": 4.5,
+                "reason": null,
+                "lower": 2.5,
+                "upper": 6.5,
+                "standardError": 1.0648680142513207
+            }
+        },
+        {
+            "name": "unbalanced_shifted",
+            "clusters": [
+                [
+                    1000001.0
+                ],
+                [
+                    1000002.0,
+                    1000004.0
+                ],
+                [
+                    1000005.0,
+                    1000007.0,
+                    1000009.0
+                ]
+            ],
+            "iterations": 400,
+            "seed": 99,
+            "confidenceLevel": 0.9,
+            "expected": {
+                "clusterCount": 3,
+                "observationCount": 6,
+                "iterations": 400,
+                "seed": 99,
+                "confidenceLevel": 0.9,
+                "method": "cluster percentile bootstrap",
+                "unit": "observation",
+                "kind": "observed",
+                "value": 1000004.6666666666,
+                "reason": null,
+                "lower": 1000002.0,
+                "upper": 1000006.1428571428,
+                "standardError": 1.5068304680465001
+            }
+        }
+    ]
+}

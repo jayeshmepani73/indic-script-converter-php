@@ -97,7 +97,7 @@ function vedicSegmentalLatin(int|string $ch): ?string
     }
 
     if ($cp === 0xA8F7) {
-        return 'ṃ\'';
+        return "ṃ'";
     }
 
     return null;
@@ -1846,9 +1846,7 @@ function toPlainEnglishFromBrahmicInternal(
         $result = capitalizeBrahmicReadableSentenceStarts($result);
     }
 
-    $result = restoreSourceLatin($result, $protectedLatin['spans']);
-
-    return $result;
+    return restoreSourceLatin($result, $protectedLatin['spans']);
 }
 
 function applyHunterianVisargaAbsorption(string $text): string
