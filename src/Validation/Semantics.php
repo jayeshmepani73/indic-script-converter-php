@@ -132,3 +132,98 @@ function build_analysis_evidence(
 ): array {
     return buildAnalysisEvidence($kind, $value, $reason, $unit, $numerator, $denominator, $coverage, $profile, $formulaVersion, $provenance);
 }
+
+/**
+ * Adapt a legacy or structured measure result into a validated evidence envelope.
+ *
+ * @param array<string, mixed> $result
+ *
+ * @return array<string, mixed>
+ */
+function toAnalysisEvidence(
+    array $result,
+    ?string $unit = null,
+    ?string $profile = null,
+    ?string $formulaVersion = null,
+    ?string $provenance = null,
+): array {
+    $kind = $result['kind'] ?? $result['status'] ?? null;
+    if (! is_string($kind)) {
+        throw new InvalidArgumentException('result must declare a four-way kind or status');
+    }
+
+    $value = null;
+    if ($kind === 'observed') {
+        foreach (['value', 'count', 'score'] as $key) {
+            if (($result[$key] ?? null) !== null) {
+                $value = $result[$key];
+                break;
+            }
+        }
+
+        if ($value === null) {
+            throw new InvalidArgumentException('Observed result must carry a non-null value, count, or score');
+        }
+    }
+
+    $reason = $kind === 'observed' ? null : ($result['reason'] ?? null);
+    if ($reason !== null && ! is_string($reason)) {
+        throw new InvalidArgumentException('A reason must be a string or null');
+    }
+
+    $resolvedUnit = $unit ?? ($result['unit'] ?? null);
+    $num = $result['numerator'] ?? null;
+    $den = $result['denominator'] ?? null;
+    if ($num === null && $den === null) {
+        if (isset($result['passed'], $result['tested'])) {
+            $num = $result['passed'];
+            $den = $result['tested'];
+        } elseif (isset($result['matchedCount'], $result['evaluatedItems'])) {
+            $num = $result['matchedCount'];
+            $den = $result['evaluatedItems'];
+        } elseif (isset($result['uniqueCount'], $result['tokenCount'])) {
+            $num = $result['uniqueCount'];
+            $den = $result['tokenCount'];
+        } elseif (isset($result['typeCount'], $result['tokenCount'])) {
+            $num = $result['typeCount'];
+            $den = $result['tokenCount'];
+        }
+    }
+
+    $cov = $result['coverage'] ?? null;
+    if ($cov === null && isset($result['evaluatedItems'], $result['totalItems']) && (is_int($result['totalItems']) || is_float($result['totalItems'])) && $result['totalItems'] > 0) {
+        $cov = (float) ($result['evaluatedItems'] / $result['totalItems']);
+    }
+
+    $resolvedProfile = $profile ?? ($result['profile'] ?? ($result['language'] ?? null));
+    $resolvedFormula = $formulaVersion ?? ($result['formulaVersion'] ?? null);
+    $resolvedProvenance = $provenance ?? ($result['provenance'] ?? null);
+
+    return buildAnalysisEvidence(
+        $kind,
+        $value,
+        $reason,
+        $resolvedUnit,
+        $num,
+        $den,
+        $cov,
+        $resolvedProfile,
+        $resolvedFormula,
+        $resolvedProvenance,
+    );
+}
+
+/**
+ * @param array<string, mixed> $result
+ *
+ * @return array<string, mixed>
+ */
+function to_analysis_evidence(
+    array $result,
+    ?string $unit = null,
+    ?string $profile = null,
+    ?string $formulaVersion = null,
+    ?string $provenance = null,
+): array {
+    return toAnalysisEvidence($result, $unit, $profile, $formulaVersion, $provenance);
+}

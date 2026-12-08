@@ -323,14 +323,12 @@ function fleiss_kappa(array $counts): array
 }
 
 /**
- * Pearson correlation of average ranks for complete paired observations.
- *
  * @param list<float|int|null> $x
  * @param list<float|int|null> $y
  *
- * @return array<string, mixed>
+ * @return list<array{0: float, 1: float}>
  */
-function spearmanRho(array $x, array $y): array
+function validatePairedFiniteNumbers(array $x, array $y): array
 {
     if (! array_is_list($x) || ! array_is_list($y) || count($x) !== count($y)) {
         throw new InvalidArgumentException('Expected two observation lists of equal length');
@@ -348,6 +346,30 @@ function spearmanRho(array $x, array $y): array
     foreach ($x as $i => $value) {
         if ($value !== null && $y[$i] !== null) {
             $pairs[] = [(float) $value, (float) $y[$i]];
+        }
+    }
+
+    return $pairs;
+}
+
+/**
+ * Pearson correlation of average ranks for complete paired observations.
+ *
+ * @param list<float|int|null> $x
+ * @param list<float|int|null> $y
+ *
+ * @return array<string, mixed>
+ */
+function spearmanRho(array $x, array $y): array
+{
+    $pairs = validatePairedFiniteNumbers($x, $y);
+    foreach ([$x, $y] as $values) {
+        foreach ($values as $item) {
+            if (is_int($item) && ($item < -9007199254740991 || $item > 9007199254740991)) {
+                throw new InvalidArgumentException(
+                    'Integer observations outside [-9007199254740991, 9007199254740991] require spearmanExactIntegers or spearmanExactDecimals',
+                );
+            }
         }
     }
 
@@ -475,8 +497,8 @@ function kendall_tau_b(array $x, array $y): array
  */
 function blandAltman(array $x, array $y): array
 {
-    $validated = spearmanRho($x, $y);
-    $n = $validated['evaluatedItems'];
+    $pairs = validatePairedFiniteNumbers($x, $y);
+    $n = count($pairs);
     $points = [];
     $reason = null;
     foreach ($x as $i => $a) {

@@ -193,9 +193,11 @@ use function Lipimala\Validation\candidateDecision;
 use function Lipimala\Validation\cohenKappa;
 use function Lipimala\Validation\exactPatternMatch;
 use function Lipimala\Validation\fleissKappa;
+use function Lipimala\Validation\kendallExactIntegers;
 use function Lipimala\Validation\kendallTauB;
 use function Lipimala\Validation\observed;
 use function Lipimala\Validation\spearmanRho;
+use function Lipimala\Validation\toAnalysisEvidence;
 use function Lipimala\Validation\weightedCohenKappa;
 
 use const Lipimala\Verification\DEVANAGARI_SMOKE_SAMPLES;
@@ -2929,6 +2931,46 @@ test('phonology, span composition, protection, accessibility, and catalog shared
     same(inspectScriptTraps($bad)['status'], 'unavailable');
     same(splitSanskritSandhi($bad)['status'], 'unavailable');
     same(inspectMorphologyMarkers($bad)['status'], 'unavailable');
+});
+
+test('evidence adapter, rank precision contract, and explicit schwa policies', static function (): void {
+    $evZero = toAnalysisEvidence(
+        constraintSatisfaction(0, 4),
+        unit: 'constraint-ratio',
+        formulaVersion: '1.0',
+        provenance: 'caller',
+    );
+    same($evZero['kind'], 'observed');
+    same($evZero['value'], 0.0);
+    same($evZero['numerator'], 0);
+    same($evZero['denominator'], 4);
+    same($evZero['unit'], 'constraint-ratio');
+    same($evZero['formulaVersion'], '1.0');
+
+    $evHerdan = toAnalysisEvidence(herdanC(['a', 'b', 'a']), unit: 'herdan-c');
+    same($evHerdan['kind'], 'observed');
+    same($evHerdan['numerator'], 2);
+    same($evHerdan['denominator'], 3);
+
+    $evAks = toAnalysisEvidence(inspectAksaras('कमल'), unit: 'aksara');
+    same($evAks['kind'], 'observed');
+    same($evAks['value'], 3);
+
+    $evUnavail = toAnalysisEvidence(herdanC(['a']));
+    same($evUnavail['kind'], 'unavailable');
+    same($evUnavail['value'], null);
+
+    throws(static fn(): array => spearmanRho([9007199254740992, 9007199254740991], [1, 2]));
+    throws(static fn(): array => kendallTauB([9007199254740992, 9007199254740991], [1, 2]));
+    $spExact = spearmanExactIntegers(['9007199254740992', '9007199254740993'], ['1', '2'])['value'];
+    same(is_float($spExact) && abs($spExact - 1.0) <= 1e-12, true);
+    same(kendallExactIntegers(['9007199254740992', '9007199254740993'], ['1', '2'])['value'], 1.0);
+    same(blandAltman([10000000000000000, 10000000000000002], [0, 0])['kind'], 'observed');
+
+    same(brahmicToIpa('कमल', 'hindi', 'none')['ipa'], '/kə.mə.lə/');
+    same(brahmicToIpa('कमल', 'hindi', 'final')['ipa'], '/kə.məl/');
+    same(inspectSyllables('कमल', 'hindi', 'none')['count'], 3);
+    same(inspectMatras('कमल', 'hindi', true, 'none')['pattern'], 'LLL');
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;

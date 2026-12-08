@@ -890,11 +890,20 @@ function analyzeAksaraPhonology(array $unit): array
 /**
  * @return array{0: array<string, mixed>, 1: list<array<string, mixed>>, 2: list<list<array<string, mixed>>>}
  */
-function computeSyllablesAndMatras(string $text, string $language = 'sanskrit', bool $anusvaraAddsWeight = true): array
-{
+function computeSyllablesAndMatras(
+    string $text,
+    string $language = 'sanskrit',
+    bool $anusvaraAddsWeight = true,
+    string $schwaPolicy = 'language',
+): array {
     $allowed = ['sanskrit', 'hindi', 'gujarati', 'awadhi', 'braj', 'prakrit'];
     if (! in_array($language, $allowed, true)) {
         throw new InvalidArgumentException("Unsupported syllable language profile: $language");
+    }
+
+    $pol = strtolower($schwaPolicy);
+    if (! in_array($pol, ['language', 'final', 'none'], true)) {
+        throw new InvalidArgumentException("Unsupported schwa policy: $schwaPolicy");
     }
 
     $aksRes = inspectAksaras($text);
@@ -919,7 +928,8 @@ function computeSyllablesAndMatras(string $text, string $language = 'sanskrit', 
 
     $syllables = [];
     $wordSyllables = [];
-    $schwaDelete = in_array($language, ['hindi', 'gujarati'], true);
+    $delFinal = $pol === 'final' || ($pol === 'language' && in_array($language, ['hindi', 'gujarati'], true));
+    $delMedial = $pol === 'language' && in_array($language, ['hindi', 'gujarati'], true);
     foreach ($words as $wUnits) {
         $meta = [];
         foreach ($wUnits as $u) {
@@ -928,12 +938,14 @@ function computeSyllablesAndMatras(string $text, string $language = 'sanskrit', 
 
         $m = count($wUnits);
         $deleted = array_fill(0, $m, false);
-        if ($schwaDelete && $m >= 2) {
+        if ($delFinal && $m >= 2) {
             $lastM = $meta[$m - 1];
             if ($lastM['inherentVowel'] && $wUnits[$m - 1]['conjunctBonds'] === 0 && ! $lastM['hasAnusvara'] && ! $lastM['hasVisarga'] && ! $lastM['hasCandrabindu']) {
                 $deleted[$m - 1] = true;
             }
+        }
 
+        if ($delMedial && $m >= 3) {
             for ($idx = 1; $idx < $m - 1; ++$idx) {
                 $curM = $meta[$idx];
                 $prevM = $meta[$idx - 1];
@@ -1015,9 +1027,9 @@ function computeSyllablesAndMatras(string $text, string $language = 'sanskrit', 
  *
  * @return array<string, mixed>
  */
-function inspectSyllables(string $text, string $language = 'sanskrit'): array
+function inspectSyllables(string $text, string $language = 'sanskrit', string $schwaPolicy = 'language'): array
 {
-    [$aksRes, $syllables, $wordSyllables] = computeSyllablesAndMatras($text, $language);
+    [$aksRes, $syllables, $wordSyllables] = computeSyllablesAndMatras($text, $language, true, $schwaPolicy);
     if ($aksRes['status'] !== 'observed') {
         return [
             'original' => $text,
@@ -1071,9 +1083,9 @@ function inspectSyllables(string $text, string $language = 'sanskrit'): array
 /**
  * @return array<string, mixed>
  */
-function inspect_syllables(string $text, string $language = 'sanskrit'): array
+function inspect_syllables(string $text, string $language = 'sanskrit', string $schwaPolicy = 'language'): array
 {
-    return inspectSyllables($text, $language);
+    return inspectSyllables($text, $language, $schwaPolicy);
 }
 
 /**
@@ -1081,9 +1093,9 @@ function inspect_syllables(string $text, string $language = 'sanskrit'): array
  *
  * @return array<string, mixed>
  */
-function inspectMatras(string $text, string $language = 'sanskrit', bool $anusvaraAddsWeight = true): array
+function inspectMatras(string $text, string $language = 'sanskrit', bool $anusvaraAddsWeight = true, string $schwaPolicy = 'language'): array
 {
-    [$aksRes, $syllables] = computeSyllablesAndMatras($text, $language, $anusvaraAddsWeight);
+    [$aksRes, $syllables] = computeSyllablesAndMatras($text, $language, $anusvaraAddsWeight, $schwaPolicy);
     if ($aksRes['status'] !== 'observed') {
         return [
             'original' => $text,
@@ -1141,9 +1153,9 @@ function inspectMatras(string $text, string $language = 'sanskrit', bool $anusva
 /**
  * @return array<string, mixed>
  */
-function inspect_matras(string $text, string $language = 'sanskrit', bool $anusvara_adds_weight = true): array
+function inspect_matras(string $text, string $language = 'sanskrit', bool $anusvara_adds_weight = true, string $schwa_policy = 'language'): array
 {
-    return inspectMatras($text, $language, $anusvara_adds_weight);
+    return inspectMatras($text, $language, $anusvara_adds_weight, $schwa_policy);
 }
 
 /**
