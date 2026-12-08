@@ -46,11 +46,13 @@ use function Lipimala\Metrics\weightedMeanVector;
 use function Lipimala\Metrics\zipfLawFit;
 use function Lipimala\parseProtectedSpans;
 use function Lipimala\Phonology\brahmicToIpa;
+use function Lipimala\Phonology\compare_phone_candidates;
 use function Lipimala\Phonology\comparePhoneCandidates;
 use function Lipimala\Phonology\inspectIpa;
 use function Lipimala\Phonology\inspectMorphologyMarkers;
 use function Lipimala\Phonology\inspectSonority;
 use function Lipimala\Phonology\splitSanskritSandhi;
+use function Lipimala\Phonology\weighted_phone_edit_distance;
 use function Lipimala\Phonology\weightedPhoneEditDistance;
 use function Lipimala\projectScalarSpan;
 use function Lipimala\resolveLatinCollision;
@@ -2971,6 +2973,47 @@ test('evidence adapter, rank precision contract, and explicit schwa policies', s
     same(brahmicToIpa('कमल', 'hindi', 'final')['ipa'], '/kə.məl/');
     same(inspectSyllables('कमल', 'hindi', 'none')['count'], 3);
     same(inspectMatras('कमल', 'hindi', true, 'none')['pattern'], 'LLL');
+
+    same(brahmicToIpa("क्\u{200D}")['ipa'], '/k/');
+    $khoja = brahmicToIpa('કુ૽', 'gujarati');
+    same($khoja['ipa'], '/qu/');
+    same(in_array('khoja-arabic-convention-dependent', $khoja['words'][0]['ambiguousReasons'], true), true);
+    $extG2p = brahmicToIpa('कऺ');
+    same($extG2p['status'], 'uncertain');
+    same(in_array('unmapped-extended-vowel', $extG2p['words'][0]['ambiguousReasons'], true), true);
+
+    same(inspectMatras('')['status'], 'unavailable');
+    same(inspectMatras('')['matraCount'], null);
+    same(inspectMatras('क्')['status'], 'uncertain');
+    same(inspectMatras('क्')['matraCount'], null);
+    same(inspectMatras('ॲ')['status'], 'uncertain');
+    same(inspectMatras('ॲ')['matraCount'], null);
+    same(inspectMatras('ॲ')['uncertainSyllableCount'], 1);
+
+    $hyph = indicReadability('कमलाला-कमलाला', 'hindi');
+    same($hyph['kind'], 'observed');
+    same($hyph['words'], 1);
+    same($hyph['polysyllabicWords'], 1);
+    throws(static fn(): array => indicReadability("\xED\xA0\x80", 'klingon'));
+
+    same(splitSanskritSandhi('કમલ')['status'], 'unavailable');
+    same(splitSanskritSandhi('કમલ')['inputScript'], 'Gujarati');
+    same(splitSanskritSandhi('123')['inputScript'], 'Other');
+
+    $ipaWs = inspectIpa("/p\u{3000}a/");
+    same($ipaWs['status'], 'observed');
+    same($ipaWs['classifiedCount'], 2);
+    same(inspectIpa('/p/')['phonemeEntropyBits'] === 0.0 && ! str_starts_with((string) inspectIpa('/p/')['phonemeEntropyBits'], '-'), true);
+    $permZero = pairedPermutationTest([-0.0], 10, 1)['observedSum'];
+    same($permZero === 0.0 && ! str_starts_with((string) $permZero, '-'), true);
+
+    $nbspCounts = inspectTextCounts("\u{00A0}");
+    same($nbspCounts['wordCount'], 0);
+    same($nbspCounts['nonEmptyLineCount'], 0);
+    throws(static fn(): array => inspectTokenStatistics(['a' => 'x']));
+    throws(static fn(): array => inspectMovingAverageTtr(['a' => 'x'], 1));
+    same(weighted_phone_edit_distance(['a'], ['a'], 1, 1, [], 0)['kind'], 'observed');
+    same(compare_phone_candidates([['a']], [['a']], 1, 1, [], 0)['kind'], 'observed');
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;

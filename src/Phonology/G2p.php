@@ -188,13 +188,24 @@ function parseG2pAksaraIpa(string $unitText, string $language): array
     $anusvaras = ['ं', 'ં'];
     $visargas = ['ः', 'ઃ'];
     $candrabindus = ['ँ', 'ઁ', 'ऀ'];
-    $uncertainVowels = ['ऄ', 'ऎ', 'ऒ', 'ऍ', 'ऑ', 'ॲ', 'ॳ', 'ॴ', 'ॵ', 'ॶ', 'ॷ', 'ꣾ', 'ॅ', 'ॉ', 'ॆ', 'ॊ', 'ॕ', 'ॖ', 'ॗ', 'ઍ', 'ૅ', 'ઑ', 'ૉ'];
+    $formatControls = ["\u{200C}", "\u{200D}", "\u{034F}"];
+    $uncertainVowels = ['ऄ', 'ऎ', 'ऒ', 'ऍ', 'ऑ', 'ॲ', 'ॳ', 'ॴ', 'ॵ', 'ॶ', 'ॷ', 'ꣾ', 'ꣿ', 'ॅ', 'ॉ', 'ॆ', 'ॊ', 'ऺ', 'ऻ', 'ॏ', 'ॕ', 'ॖ', 'ॗ', 'ઍ', 'ૅ', 'ઑ', 'ૉ'];
     $vowelChars = [
-        'अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ऋ', 'ॠ', 'ऌ', 'ए', 'ऐ', 'ओ', 'औ', 'ऍ', 'ऑ', 'ऎ', 'ऒ', 'ॲ', 'ऄ',
+        'अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ऋ', 'ॠ', 'ऌ', 'ए', 'ऐ', 'ओ', 'औ', 'ऍ', 'ऑ', 'ऎ', 'ऒ', 'ॲ', 'ऄ', 'ॳ', 'ॴ', 'ॵ', 'ॶ', 'ॷ', 'ꣾ',
         'અ', 'આ', 'ઇ', 'ઈ', 'ઉ', 'ઊ', 'ઋ', 'ૠ', 'ઌ', 'એ', 'ઐ', 'ઓ', 'ઔ', 'ઍ', 'ઑ',
-        'ा', 'ि', 'ी', 'ु', 'ू', 'ृ', 'ॄ', 'ॢ', 'े', 'ै', 'ो', 'ौ', 'ॅ', 'ॉ', 'ॆ', 'ॊ',
+        'ा', 'ि', 'ी', 'ु', 'ू', 'ृ', 'ॄ', 'ॢ', 'े', 'ै', 'ो', 'ौ', 'ॅ', 'ॉ', 'ॆ', 'ॊ', 'ऺ', 'ऻ', 'ॏ', 'ॕ', 'ॖ', 'ॗ', 'ꣿ',
         'ા', 'િ', 'ી', 'ુ', 'ૂ', 'ૃ', 'ૄ', 'ૢ', 'ે', 'ૈ', 'ો', 'ૌ', 'ૅ', 'ૉ',
     ];
+    $isViramaEnd = static function (int $idx) use ($chars, $formatControls): bool {
+        $len = count($chars);
+        for ($j = $idx + 1; $j < $len; ++$j) {
+            if (! in_array($chars[$j], $formatControls, true)) {
+                return false;
+            }
+        }
+
+        return true;
+    };
 
     $onsetParts = [];
     $vowelChar = null;
@@ -221,10 +232,17 @@ function parseG2pAksaraIpa(string $unitText, string $language): array
     $reasons = [];
     $i = 0;
     $n = count($chars);
+    $lastConsonantChar = null;
+    $lastConsonantIdx = -1;
     while ($i < $n) {
         $ch = $chars[$i];
+        if (in_array($ch, $formatControls, true)) {
+            ++$i;
+            continue;
+        }
+
         if (in_array($ch, $viramas, true) || in_array($ch, $nuktas, true) || in_array($ch, $anusvaras, true) || in_array($ch, $visargas, true) || in_array($ch, $candrabindus, true)) {
-            if (in_array($ch, $viramas, true) && $i === $n - 1) {
+            if (in_array($ch, $viramas, true) && $isViramaEnd($i)) {
                 $hasViramaEnd = true;
             }
 
@@ -237,6 +255,13 @@ function parseG2pAksaraIpa(string $unitText, string $language): array
                 $onsetParts[] = $onsetParts[count($onsetParts) - 1];
             } elseif ($ch === 'ૼ') {
                 $reasons[] = 'khoja-maddah-length-profile-dependent';
+            } elseif (in_array($ch, ['૽', '૾', '૿'], true)) {
+                if ($lastConsonantChar !== null && array_key_exists($lastConsonantChar . $ch, $khojaMap)) {
+                    $onsetParts[$lastConsonantIdx] = $khojaMap[$lastConsonantChar . $ch];
+                    $lastConsonantChar = null;
+                }
+
+                $reasons[] = 'khoja-arabic-convention-dependent';
             }
 
             ++$i;
@@ -245,6 +270,7 @@ function parseG2pAksaraIpa(string $unitText, string $language): array
 
         if (array_key_exists($ch, $consonantsIpa)) {
             $cIpa = $consonantsIpa[$ch];
+            $nextUnmodified = false;
             if ($i + 1 < $n && in_array($chars[$i + 1], $nuktas, true) && array_key_exists($ch . $chars[$i + 1], $nuktaPairs)) {
                 $cIpa = $nuktaPairs[$ch . $chars[$i + 1]];
                 $i += 2;
@@ -253,12 +279,20 @@ function parseG2pAksaraIpa(string $unitText, string $language): array
                 $reasons[] = 'khoja-arabic-convention-dependent';
                 $i += 2;
             } else {
+                $nextUnmodified = true;
                 ++$i;
+            }
+
+            if ($nextUnmodified) {
+                $lastConsonantChar = $ch;
+                $lastConsonantIdx = count($onsetParts);
+            } else {
+                $lastConsonantChar = null;
             }
 
             $onsetParts[] = $cIpa;
             if ($i < $n && in_array($chars[$i], $viramas, true)) {
-                if ($i === $n - 1) {
+                if ($isViramaEnd($i)) {
                     $hasViramaEnd = true;
                 }
 

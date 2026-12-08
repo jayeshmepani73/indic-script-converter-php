@@ -438,12 +438,68 @@ function hindi_readability_from_counts(
 }
 
 /**
+ * @param list<array<string, mixed>> $aksUnits
+ * @param list<array<string, mixed>> $sylList
+ */
+function polysyllabicWhitespaceWords(array $aksUnits, array $sylList): int
+{
+    $wordRanges = [];
+    $curStart = null;
+    $curEnd = 0;
+    $hasAksara = false;
+    foreach ($aksUnits as $u) {
+        if ($u['category'] === 'whitespace') {
+            if ($curStart !== null && $hasAksara) {
+                $wordRanges[] = [$curStart, $curEnd];
+            }
+            $curStart = null;
+            $hasAksara = false;
+        } else {
+            $curStart ??= $u['start'];
+            $curEnd = $u['end'];
+            if ($u['isAksara'] === true) {
+                $hasAksara = true;
+            }
+        }
+    }
+    if ($curStart !== null && $hasAksara) {
+        $wordRanges[] = [$curStart, $curEnd];
+    }
+
+    $classified = array_values(array_filter($sylList, static fn(array $s): bool => $s['classified'] === true));
+    $count = 0;
+    $sIdx = 0;
+    $sylCount = count($classified);
+    foreach ($wordRanges as [$wStart, $wEnd]) {
+        while ($sIdx < $sylCount && $classified[$sIdx]['start'] < $wStart) {
+            ++$sIdx;
+        }
+        $sylInWord = 0;
+        $j = $sIdx;
+        while ($j < $sylCount && $classified[$j]['start'] < $wEnd) {
+            ++$sylInWord;
+            ++$j;
+        }
+        $sIdx = $j;
+        if ($sylInWord > 2) {
+            ++$count;
+        }
+    }
+
+    return $count;
+}
+
+/**
  * Compute structural readability metrics from original Brahmic text.
  *
  * @return array<string, mixed>
  */
 function indicReadability(string $text, string $language = 'hindi'): array
 {
+    if (! in_array($language, ['sanskrit', 'hindi', 'gujarati', 'awadhi', 'braj', 'prakrit'], true)) {
+        throw new InvalidArgumentException("Unsupported syllable language profile: $language");
+    }
+
     $aks = inspectAksaras($text);
     if ($aks['status'] !== 'observed') {
         return [
@@ -462,7 +518,7 @@ function indicReadability(string $text, string $language = 'hindi'): array
     $visualUnits = $aks['count'];
     $words = $conj['wordCount'];
     $sentences = $counts['sentenceCount'];
-    $polysyllabic = $syl['polysyllabicWordCount'];
+    $polysyllabic = polysyllabicWhitespaceWords($aks['units'], $syl['syllables']);
     $conjunctBonds = $conj['conjunctBondCount'];
     if ($language === 'hindi') {
         return [

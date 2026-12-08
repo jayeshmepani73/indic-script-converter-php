@@ -119,3 +119,27 @@ function comparePhoneCandidates(array $candidates, array $templates, mixed $inse
 
     return ['kind' => 'observed', 'reason' => null, 'candidates' => $results, 'decision' => candidateDecision($costs)];
 }
+
+/**
+ * @param list<string> $source
+ * @param list<string> $target
+ * @param list<array{0: string, 1: string, 2: float|int}> $substitutions
+ *
+ * @return array<string, mixed>
+ */
+function weighted_phone_edit_distance(array $source, array $target, mixed $insertionCost, mixed $deletionCost, array $substitutions, mixed $threshold): array
+{
+    return weightedPhoneEditDistance($source, $target, $insertionCost, $deletionCost, $substitutions, $threshold);
+}
+
+/**
+ * @param list<list<string>> $candidates
+ * @param list<list<string>> $templates
+ * @param list<array{0: string, 1: string, 2: float|int}> $substitutions
+ *
+ * @return array<string, mixed>
+ */
+function compare_phone_candidates(array $candidates, array $templates, mixed $insertionCost, mixed $deletionCost, array $substitutions, mixed $threshold): array
+{
+    return comparePhoneCandidates($candidates, $templates, $insertionCost, $deletionCost, $substitutions, $threshold);
+}

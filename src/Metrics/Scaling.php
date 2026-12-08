@@ -316,7 +316,7 @@ function vocdDeriv(float $logD, array $sampleSizes, array $meanTtrs): float
     foreach ($sampleSizes as $i => $n) {
         $r = $n / $d;
         $s = sqrt(1.0 + 2.0 * $r);
-        $dg = $r / (1.0 + $r + $s);
+        $dg = $r / ($s * (1.0 + $r + $s));
         $ttr = ($d / $n) * ($s - 1.0);
         $total += ($ttr - $meanTtrs[$i]) * $dg;
     }

@@ -831,11 +831,17 @@ function analyzeAksaraPhonology(array $unit): array
         0x0ABE, 0x0AC0, 0x0AC2, 0x0AC4, 0x0AC5, 0x0AC7, 0x0AC8, 0x0AC9, 0x0ACB, 0x0ACC, 0x0AE3,
         0xA8FE, 0xA8FF,
     ];
+    $unverifiedVowels = [
+        0x0904, 0x090D, 0x090E, 0x0911, 0x0912, 0x093A, 0x093B, 0x0945, 0x0946, 0x0949, 0x094A, 0x094E,
+        0x094F, 0x0955, 0x0956, 0x0957, 0x0972, 0x0973, 0x0974, 0x0975, 0x0976, 0x0977, 0x0A8D, 0x0A91,
+        0x0AC5, 0x0AC9, 0x0AFC, 0xA8FE, 0xA8FF,
+    ];
     $cps = Unicode::codePoints($unit['text']);
     $hasAnusvara = false;
     $hasVisarga = false;
     $hasCandrabindu = false;
     $hasSukun = false;
+    $unverifiedVowel = false;
     $hasLongDep = false;
     $hasShortDep = false;
     foreach ($cps as $cp) {
@@ -847,6 +853,10 @@ function analyzeAksaraPhonology(array $unit): array
             $hasCandrabindu = true;
         } elseif ($cp === 0x0AFA) {
             $hasSukun = true;
+        }
+
+        if (in_array($cp, $unverifiedVowels, true)) {
+            $unverifiedVowel = true;
         }
 
         if (in_array($cp, $longDependent, true)) {
@@ -882,6 +892,7 @@ function analyzeAksaraPhonology(array $unit): array
         'hasCandrabindu' => $hasCandrabindu,
         'hasSukun' => $hasSukun,
         'hasExplicitVowel' => $hasExplicitVowel,
+        'unverifiedVowel' => $unverifiedVowel,
         'inherentVowel' => $inherentVowel,
         'baseVowelWeight' => ($hasTerm || $hasSukun) ? 0 : $baseWeight,
     ];
@@ -968,10 +979,12 @@ function computeSyllablesAndMatras(
                     $wSyls[$lastIdx]['text'] .= $u['text'];
                     $wSyls[$lastIdx]['end'] = $u['end'];
                     $wSyls[$lastIdx]['closedByCoda'] = true;
-                    $wSyls[$lastIdx]['closureWeight'] = 1;
-                    $mat = min(2, $wSyls[$lastIdx]['vowelWeight'] + 1);
-                    $wSyls[$lastIdx]['matra'] = $mat;
-                    $wSyls[$lastIdx]['weight'] = $mat === 2 ? 'G' : 'L';
+                    if ($wSyls[$lastIdx]['classified']) {
+                        $wSyls[$lastIdx]['closureWeight'] = 1;
+                        $mat = min(2, $wSyls[$lastIdx]['vowelWeight'] + 1);
+                        $wSyls[$lastIdx]['matra'] = $mat;
+                        $wSyls[$lastIdx]['weight'] = $mat === 2 ? 'G' : 'L';
+                    }
                 } else {
                     $wSyls[] = [
                         'text' => $u['text'],
@@ -996,6 +1009,23 @@ function computeSyllablesAndMatras(
                 $cW = 1;
             } elseif ($idx + 1 < $m && $wUnits[$idx + 1]['conjunctBonds'] > 0) {
                 $cW = 1;
+            }
+
+            if ($curM['unverifiedVowel']) {
+                $wSyls[] = [
+                    'text' => $u['text'],
+                    'start' => $u['start'],
+                    'end' => $u['end'],
+                    'script' => $u['script'],
+                    'classified' => false,
+                    'vowelWeight' => null,
+                    'closureWeight' => null,
+                    'matra' => null,
+                    'weight' => null,
+                    'closedByCoda' => $cW > 0,
+                ];
+
+                continue;
             }
 
             $matra = min(2, $vW + $cW);
@@ -1133,16 +1163,27 @@ function inspectMatras(string $text, string $language = 'sanskrit', bool $anusva
         $pattern .= $s['weight'] ?? '?';
     }
 
+    $uncertainCount = count($syllables) - $classifiedCount;
+    $status = 'observed';
+    $reportedTotal = $matraTotal;
+    if ($syllables === []) {
+        $status = 'unavailable';
+        $reportedTotal = null;
+    } elseif ($uncertainCount > 0) {
+        $status = 'uncertain';
+        $reportedTotal = null;
+    }
+
     return [
         'original' => $text,
-        'status' => 'observed',
+        'status' => $status,
         'language' => $language,
         'anusvaraAddsWeight' => $anusvaraAddsWeight,
         'policy' => 'panini-pingala-matra-weight',
         'formulaVersion' => '1.0',
-        'matraCount' => $matraTotal,
+        'matraCount' => $reportedTotal,
         'classifiedSyllableCount' => $classifiedCount,
-        'uncertainSyllableCount' => count($syllables) - $classifiedCount,
+        'uncertainSyllableCount' => $uncertainCount,
         'laghuCount' => $laghu,
         'guruCount' => $guru,
         'pattern' => $pattern,
@@ -1258,7 +1299,7 @@ function classifyOffsetDivergence(string $source, string $target): array
         }
     }
 
-    if (str_contains($source, '  ') || str_contains($target, '  ') || trim($source) !== $source || trim($target) !== $target) {
+    if (str_contains($source, '  ') || str_contains($target, '  ') || preg_match('/^\s|\s$/u', $source) === 1 || preg_match('/^\s|\s$/u', $target) === 1) {
         $causes[] = 'whitespace-or-override-change';
     }
 
@@ -1775,7 +1816,7 @@ function inspectAccessibilityMetadata(string $text, string $language = 'auto'): 
     $langCfg = $langMap[$langKey];
     $lineCount = count($lines);
     foreach ($lines as $lineIdx => $line) {
-        if (trim($line) === '') {
+        if (preg_match('/^\s*$/u', $line) === 1) {
             if ($inParagraph) {
                 ++$paragraphIdx;
                 $inParagraph = false;

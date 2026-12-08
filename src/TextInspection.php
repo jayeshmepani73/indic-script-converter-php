@@ -254,6 +254,10 @@ function deterministicLog2(float $probability): float
  */
 function inspectTokenStatistics(array $tokens): array
 {
+    if (! array_is_list($tokens)) {
+        throw new InvalidArgumentException('Expected a list of strings');
+    }
+
     $frequencies = [];
     foreach ($tokens as $token) {
         if (! is_string($token)) { throw new InvalidArgumentException('Expected an array of strings'); }
@@ -305,6 +309,10 @@ function inspect_token_statistics(array $tokens): array
  */
 function inspectMovingAverageTtr(array $tokens, int $windowSize): array
 {
+    if (! array_is_list($tokens)) {
+        throw new InvalidArgumentException('Expected a list of strings');
+    }
+
     foreach ($tokens as $token) {
         if (! is_string($token)) { throw new InvalidArgumentException('Expected an array of strings'); }
     }
@@ -484,8 +492,8 @@ function inspectTextCounts(string $text): array
 
     $graphemeRes = inspectGraphemes($text);
     $lfRes = inspectLfLines($text);
-    $trimmed = trim($text);
-    $words = $trimmed === '' ? [] : (preg_split('/\s+/u', $trimmed) ?: []);
+    $trimmed = (string) preg_replace('/^\s+|\s+$/u', '', $text);
+    $words = $trimmed === '' ? [] : (preg_split('/\s+/u', $trimmed, -1, PREG_SPLIT_NO_EMPTY) ?: []);
     $terminators = [0x2E, 0x21, 0x3F, 0x0964, 0x0965];
     $ws = [0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000];
     $sentences = 0;
@@ -507,7 +515,7 @@ function inspectTextCounts(string $text): array
 
     $nonEmptyLines = 0;
     foreach (explode("\n", $text) as $line) {
-        if (trim($line) !== '') {
+        if (preg_match('/^\s*$/u', $line) !== 1) {
             ++$nonEmptyLines;
         }
     }

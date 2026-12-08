@@ -44,7 +44,7 @@ function isValidSandhiSplit(string $left, string $right): bool
  */
 function splitSanskritSandhi(string $word): array
 {
-    $provenance = 'Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 8.2.39, 8.4.40, 8.4.60)';
+    $provenance = 'Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 6.1.114, 8.2.39, 8.4.40, 8.4.60)';
     $scalarRes = inspectUnicodeScalars($word);
     $scalars = $scalarRes['scalars'];
     if ($scalars === null) {
@@ -61,7 +61,7 @@ function splitSanskritSandhi(string $word): array
         ];
     }
 
-    $trimmed = trim($word);
+    $trimmed = (string) preg_replace('/^\s+|\s+$/u', '', $word);
     if ($trimmed === '' || preg_match('/\s/u', $trimmed) === 1) {
         return [
             'original' => $word,
@@ -77,10 +77,15 @@ function splitSanskritSandhi(string $word): array
     }
 
     $hasDeva = false;
+    $hasGujr = false;
     $hasLatn = false;
     foreach ($scalars as $cp) {
         if ($cp >= 0x0900 && $cp <= 0x097F) {
             $hasDeva = true;
+        }
+
+        if ($cp >= 0x0A80 && $cp <= 0x0AFF) {
+            $hasGujr = true;
         }
 
         if (($cp >= 0x0041 && $cp <= 0x007A) || ($cp >= 0x0100 && $cp <= 0x024F) || ($cp >= 0x1E00 && $cp <= 0x1EFF)) {
@@ -94,6 +99,20 @@ function splitSanskritSandhi(string $word): array
             'status' => 'unavailable',
             'reason' => 'Mixed Devanagari and Latin characters inside a single token',
             'inputScript' => 'Mixed',
+            'normalizedIast' => null,
+            'requiresLexicalValidation' => true,
+            'candidateCount' => null,
+            'candidates' => null,
+            'provenance' => $provenance,
+        ];
+    }
+
+    if (! $hasDeva && ! $hasLatn) {
+        return [
+            'original' => $word,
+            'status' => 'unavailable',
+            'reason' => 'Expected Devanagari or IAST Latin Sanskrit input',
+            'inputScript' => $hasGujr ? 'Gujarati' : 'Other',
             'normalizedIast' => null,
             'requiresLexicalValidation' => true,
             'candidateCount' => null,

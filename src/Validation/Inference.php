@@ -104,10 +104,14 @@ function pairedPermutationTest(
         ];
     }
 
-    $vals = array_map(static fn(float|int $d): float => (float) $d, $differences);
+    $vals = array_map(static fn(float|int $d): float => $d == 0 ? 0.0 : (float) $d, $differences);
     $observed = 0.0;
     foreach ($vals as $d) {
         $observed += $d;
+    }
+
+    if ($observed === 0.0) {
+        $observed = 0.0;
     }
 
     if (! is_finite($observed)) {

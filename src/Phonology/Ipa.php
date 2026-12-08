@@ -97,7 +97,7 @@ function inspectIpa(string $ipaText): array
         ];
     }
 
-    $trimmed = trim($ipaText);
+    $trimmed = (string) preg_replace('/^\s+|\s+$/u', '', $ipaText);
     $notation = 'unspecified';
     $body = $trimmed;
     $trimmedPoints = Unicode::codePoints($trimmed);
@@ -114,7 +114,6 @@ function inspectIpa(string $ipaText): array
     $chars = array_map(Unicode::chr(...), $points);
     $n = count($chars);
     $modifiers = ['ʰ', 'ʱ', 'ʷ', 'ʲ', 'ˠ', 'ˤ', 'ː', 'ˑ', 'ʼ', 'ⁿ', 'ˡ'];
-    $ws = [0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0xA0];
     $i = 0;
     $segments = [];
     $unclassified = [];
@@ -126,7 +125,7 @@ function inspectIpa(string $ipaText): array
     while ($i < $n) {
         $ch = $chars[$i];
         $cp = $points[$i];
-        if (in_array($cp, $ws, true)) {
+        if (preg_match('/^\s$/u', $ch) === 1) {
             ++$i;
             continue;
         }
@@ -257,6 +256,10 @@ function inspectIpa(string $ipaText): array
         foreach ($freq as $count) {
             $p = $count / $classified;
             $entropy -= $p * log($p, 2.0);
+        }
+
+        if ($entropy === 0.0) {
+            $entropy = 0.0;
         }
     }
 
