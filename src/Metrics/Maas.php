@@ -13,6 +13,10 @@ use InvalidArgumentException;
  */
 function maasASquared(array $tokens): array
 {
+    if (! array_is_list($tokens)) {
+        throw new InvalidArgumentException('Expected a list of strings');
+    }
+
     $types = [];
     foreach ($tokens as $token) {
         if (! is_string($token)) {

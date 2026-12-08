@@ -13,6 +13,10 @@ use InvalidArgumentException;
  */
 function hdD(array $tokens, int $sampleSize): array
 {
+    if (! array_is_list($tokens)) {
+        throw new InvalidArgumentException('Expected a list of strings');
+    }
+
     if ($sampleSize <= 0 || $sampleSize > 9007199254740991) {
         throw new InvalidArgumentException('Sample size must be a positive safe integer');
     }

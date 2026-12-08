@@ -569,6 +569,10 @@ function bland_altman(array $x, array $y): array
  */
 function exactIntegerOrder(array $values): array
 {
+    if (! array_is_list($values)) {
+        throw new InvalidArgumentException('Expected a list of integer strings or null');
+    }
+
     foreach ($values as $value) {
         if ($value !== null && (! is_string($value) || ! preg_match('/\\A(?:0|-?[1-9][0-9]*)\\z/', $value))) {
             throw new InvalidArgumentException('Expected canonical decimal integer strings or null');
@@ -661,6 +665,38 @@ function spearmanExactDecimals(array $x, array $y): array
 function kendallExactDecimals(array $x, array $y): array
 {
     return kendallExactIntegers(decimalIntegerStrings($x), decimalIntegerStrings($y));
+}
+
+/**
+ * @param list<string|null> $x @param list<string|null> $y @return array<string, mixed>
+ */
+function spearman_exact_integers(array $x, array $y): array
+{
+    return spearmanExactIntegers($x, $y);
+}
+
+/**
+ * @param list<string|null> $x @param list<string|null> $y @return array<string, mixed>
+ */
+function kendall_exact_integers(array $x, array $y): array
+{
+    return kendallExactIntegers($x, $y);
+}
+
+/**
+ * @param list<string|null> $x @param list<string|null> $y @return array<string, mixed>
+ */
+function spearman_exact_decimals(array $x, array $y): array
+{
+    return spearmanExactDecimals($x, $y);
+}
+
+/**
+ * @param list<string|null> $x @param list<string|null> $y @return array<string, mixed>
+ */
+function kendall_exact_decimals(array $x, array $y): array
+{
+    return kendallExactDecimals($x, $y);
 }
 
 /**
@@ -795,4 +831,160 @@ function cliffsDelta(array $first, array $second): array
 function cliffs_delta(array $first, array $second): array
 {
     return cliffsDelta($first,$second);
+}
+
+/**
+ * Krippendorff's alpha reliability across nominal, ordinal, interval, or ratio metrics.
+ *
+ * @param list<list<float|int|string|null>> $ratings
+ *
+ * @return array<string, mixed>
+ */
+function krippendorffAlpha(array $ratings, string $metric = 'nominal'): array
+{
+    if (! in_array($metric, ['nominal', 'ordinal', 'interval', 'ratio'], true)) {
+        throw new InvalidArgumentException('Unknown reliability metric');
+    }
+
+    if (! array_is_list($ratings)) {
+        throw new InvalidArgumentException('Ratings must be a list of unit rating lists');
+    }
+
+    $evaluable = [];
+    foreach ($ratings as $row) {
+        if (! is_array($row) || ! array_is_list($row)) {
+            throw new InvalidArgumentException('Each unit must be a list of ratings');
+        }
+
+        $unit = [];
+        foreach ($row as $item) {
+            if ($item === null) { continue; }
+
+            if ($metric === 'nominal') {
+                if (! is_string($item)) { throw new InvalidArgumentException('Nominal ratings must be strings or null'); }
+
+                $unit[] = $item;
+            } else {
+                if ((! is_int($item) && ! is_float($item)) || ! is_finite((float) $item)) {
+                    throw new InvalidArgumentException('Numeric ratings must be finite numbers or null');
+                }
+
+                $val = (float) $item;
+                if ($metric === 'ratio' && $val < 0.0) {
+                    throw new InvalidArgumentException('Ratio ratings must be nonnegative');
+                }
+
+                $unit[] = $val;
+            }
+        }
+
+        if (count($unit) >= 2) { $evaluable[] = $unit; }
+    }
+
+    $nPairable = 0;
+    foreach ($evaluable as $u) { $nPairable += count($u); }
+
+    $base = ['metric' => $metric, 'unitCount' => count($ratings), 'evaluableUnitCount' => count($evaluable),
+        'excludedUnitCount' => count($ratings) - count($evaluable), 'pairableRatingCount' => $nPairable];
+    if ($nPairable < 2) {
+        return $base + ['kind' => 'unavailable', 'value' => null, 'reason' => 'Fewer than two pairable ratings',
+            'observedDisagreement' => null, 'expectedDisagreement' => null, 'rawAgreement' => null, 'categories' => [], 'marginals' => []];
+    }
+
+    $catsMap = [];
+    foreach ($evaluable as $u) {
+        foreach ($u as $x) {
+            $key = $metric === 'nominal' ? 's:'.base64_encode((string) $x) : 'n:'.sprintf('%.17g', (float) $x);
+            $catsMap[$key] = $x;
+        }
+    }
+
+    $cats = array_values($catsMap);
+    if ($metric === 'nominal') {
+        usort($cats, strcmp(...));
+    } else {
+        usort($cats, static fn(float $a, float $b): int => $a <=> $b);
+    }
+
+    $idx = [];
+    foreach ($cats as $i => $c) {
+        $key = $metric === 'nominal' ? 's:'.base64_encode((string) $c) : 'n:'.sprintf('%.17g', (float) $c);
+        $idx[$key] = $i;
+    }
+
+    $kLen = count($cats);
+    $o = array_fill(0, $kLen, array_fill(0, $kLen, 0.0));
+    $n = array_fill(0, $kLen, 0);
+    foreach ($evaluable as $u) {
+        $w = 1.0 / (count($u) - 1);
+        $counts = [];
+        foreach ($u as $x) {
+            $key = $metric === 'nominal' ? 's:'.base64_encode((string) $x) : 'n:'.sprintf('%.17g', (float) $x);
+            $ci = $idx[$key];
+            $counts[$ci] = ($counts[$ci] ?? 0) + 1;
+        }
+
+        foreach ($counts as $c => $cn) {
+            $n[$c] += $cn;
+            if ($cn >= 2) { $o[$c][$c] += $w * $cn * ($cn - 1); }
+
+            foreach ($counts as $k => $kn) { if ($k !== $c) { $o[$c][$k] += $w * $cn * $kn; } }
+        }
+    }
+
+    $diag = 0.0;
+    for ($c = 0; $c < $kLen; ++$c) { $diag += $o[$c][$c]; }
+
+    $raw = (float) ($diag / $nPairable);
+    $cum = [];
+    $running = 0;
+    for ($c = 0; $c < $kLen; ++$c) { $running += $n[$c]; $cum[] = $running; }
+
+    $delta2 = static function (int $c, int $k) use ($metric, $cats, $n, $cum): float {
+        if ($metric === 'nominal') { return 1.0; }
+
+        if ($metric === 'ordinal') {
+            $s = $cum[$k] - ($c > 0 ? $cum[$c - 1] : 0);
+            $d = $s - ($n[$c] + $n[$k]) / 2.0;
+
+            return $d * $d;
+        }
+
+        if ($metric === 'interval') { $d = $cats[$c] - $cats[$k];
+
+            return $d * $d; }
+
+        $d = ($cats[$c] - $cats[$k]) / ($cats[$c] + $cats[$k]);
+
+        return $d * $d;
+    };
+    $doSum = 0.0;
+    $deSum = 0.0;
+    for ($c = 0; $c < $kLen; ++$c) {
+        for ($k = $c + 1; $k < $kLen; ++$k) {
+            $d2 = $delta2($c, $k);
+            $doSum += $o[$c][$k] * $d2;
+            $deSum += $n[$c] * $n[$k] * $d2;
+        }
+    }
+
+    $doVal = (float) ((2.0 * $doSum) / $nPairable);
+    $deVal = (float) ((2.0 * $deSum) / ($nPairable * ($nPairable - 1)));
+    if ($deVal === 0.0) {
+        return $base + ['kind' => 'unavailable', 'value' => null, 'reason' => 'Expected disagreement is zero',
+            'observedDisagreement' => $doVal, 'expectedDisagreement' => $deVal, 'rawAgreement' => $raw, 'categories' => $cats, 'marginals' => $n];
+    }
+
+    return $base + ['kind' => 'observed', 'value' => (float) (1.0 - $doVal / $deVal), 'reason' => null,
+        'observedDisagreement' => $doVal, 'expectedDisagreement' => $deVal, 'rawAgreement' => $raw, 'categories' => $cats, 'marginals' => $n];
+}
+
+/**
+ * @param list<list<float|int|string|null>> $ratings
+ *
+ * @return array<string, mixed>
+ */
+function krippendorff_alpha(array $ratings, string $metric = 'nominal'): array
+{
+    return krippendorffAlpha($ratings, $metric);
 }

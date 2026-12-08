@@ -15,6 +15,10 @@ use InvalidArgumentException;
  */
 function precisionAtK(array $judgments, int $k): array
 {
+    if (! array_is_list($judgments)) {
+        throw new InvalidArgumentException('Expected a list of booleans or null judgments');
+    }
+
     foreach ($judgments as $judgment) {
         if ($judgment !== null && ! is_bool($judgment)) {
             throw new InvalidArgumentException('Expected an array of booleans or null judgments');

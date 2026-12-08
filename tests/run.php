@@ -29,6 +29,7 @@ use function Lipimala\projectScalarSpan;
 use function Lipimala\validateScalarSpanPartition;
 use function Lipimala\Validation\cliffsDelta;
 use function Lipimala\Validation\exactPairedSignFlip;
+use function Lipimala\Validation\krippendorffAlpha;
 use function Lipimala\Validation\multiclassConfusionMetrics;
 use function Lipimala\Validation\pairedRankBiserial;
 use function Lipimala\Validation\referenceMinMax;
@@ -2400,6 +2401,32 @@ test('scalar span projection uses shared cases', static function (): void {
 
     throws(static fn(): array => projectScalarSpan('a','x',[[0, 1, 0, 1]],0,1,'bad'));
     $r = projectScalarSpan("\xff",'x',[],0,1); same($r['kind'],'unavailable'); same($r['issue']['code'],'invalid-scalar-input');
+});
+
+test('Krippendorff alpha shared cases', static function (): void {
+    $cases = json_decode(file_get_contents(__DIR__ . '/krippendorff-alpha.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($cases as $case) {
+        $r = krippendorffAlpha($case['ratings'], $case['metric']);
+        $e = $case['expected'];
+        same($r['kind'], $e['kind']);
+        same($r['reason'], $e['reason']);
+        foreach (['unitCount', 'evaluableUnitCount', 'excludedUnitCount', 'pairableRatingCount'] as $k) {
+            same($r[$k], $e[$k]);
+        }
+
+        foreach (['value', 'observedDisagreement', 'expectedDisagreement', 'rawAgreement'] as $k) {
+            if ($e[$k] === null) {
+                same($r[$k], null);
+            } elseif (abs($r[$k] - $e[$k]) > 1e-12) {
+                throw new RuntimeException('Krippendorff alpha mismatch: ' . $case['name']);
+            }
+        }
+    }
+
+    throws(static fn(): array => krippendorffAlpha([['a', 'b']], 'unknown'));
+    throws(static fn(): array => krippendorffAlpha([[1, 2]], 'nominal'));
+    throws(static fn(): array => krippendorffAlpha([['a', 'b']], 'interval'));
+    throws(static fn(): array => krippendorffAlpha([[-1, 2]], 'ratio'));
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;

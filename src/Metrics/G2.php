@@ -102,3 +102,8 @@ function likelihoodRatioG2(mixed $a, mixed $b, mixed $c, mixed $d): array
 
     return $result;
 }
+
+function likelihood_ratio_g2(mixed $a, mixed $b, mixed $c, mixed $d): array
+{
+    return likelihoodRatioG2($a, $b, $c, $d);
+}

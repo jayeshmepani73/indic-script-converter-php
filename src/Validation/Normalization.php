@@ -27,8 +27,8 @@ function referenceZScore(mixed $value, mixed $mean, mixed $standardDeviation): a
 
     $result = [
         'kind' => 'unavailable', 'value' => null, 'reason' => null,
-        'input' => $value, 'referenceMean' => $mean,
-        'referenceStandardDeviation' => $standardDeviation,
+        'input' => (float) $value, 'referenceMean' => (float) $mean,
+        'referenceStandardDeviation' => (float) $standardDeviation,
     ];
     if ($standardDeviation == 0.0) {
         $result['reason'] = 'Reference standard deviation is zero';
@@ -137,4 +137,12 @@ function referencePercentileClip(mixed $value, array $reference, mixed $lowerQua
     return [...referenceMinMax($value, $quantile((float) $lowerQuantile), $quantile((float) $upperQuantile)),
         'referenceCount' => count($ordered), 'lowerQuantile' => (float) $lowerQuantile,
         'upperQuantile' => (float) $upperQuantile, 'quantileMethod' => 'type-7-linear'];
+}
+
+/**
+ * @param list<float|int> $reference
+ */
+function reference_percentile_clip(mixed $value, array $reference, mixed $lower_quantile, mixed $upper_quantile): array
+{
+    return referencePercentileClip($value, $reference, $lower_quantile, $upper_quantile);
 }

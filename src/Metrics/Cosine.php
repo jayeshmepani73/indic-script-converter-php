@@ -273,3 +273,25 @@ function burrowsDelta(array $left, array $right): array
     return ['kind' => $value === null ? 'unavailable' : 'observed', 'value' => $value, 'reason' => $value === null ? 'Delta exceeds the finite numeric range' : null,
         'dimension' => $n, 'scale' => $scale, 'scaledMean' => $mean, 'scaledByHalf' => $half, 'unit' => 'standardized feature'];
 }
+
+/**
+ * @param list<list<float|int>> $vectors
+ * @param list<float|int> $weights
+ *
+ * @return array<string, mixed>
+ */
+function weighted_mean_vector(array $vectors, array $weights): array
+{
+    return weightedMeanVector($vectors, $weights);
+}
+
+/**
+ * @param list<float|int> $left
+ * @param list<float|int> $right
+ *
+ * @return array<string, mixed>
+ */
+function burrows_delta(array $left, array $right): array
+{
+    return burrowsDelta($left, $right);
+}

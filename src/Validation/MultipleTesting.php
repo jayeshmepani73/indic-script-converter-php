@@ -13,6 +13,10 @@ use InvalidArgumentException;
  */
 function adjustPValues(array $values, string $method): array
 {
+    if (! array_is_list($values)) {
+        throw new InvalidArgumentException('Expected a list of p-values');
+    }
+
     if (! in_array($method, ['bonferroni', 'benjamini-hochberg'], true)) {
         throw new InvalidArgumentException('Unknown adjustment method');
     }

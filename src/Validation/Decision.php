@@ -15,6 +15,10 @@ use InvalidArgumentException;
  */
 function candidateDecision(array $costs): array
 {
+    if (! array_is_list($costs)) {
+        throw new InvalidArgumentException('Expected a list of costs');
+    }
+
     $matches = 0;
     foreach ($costs as $cost) {
         if ((! is_int($cost) && ! is_float($cost)) || ! is_finite($cost) || $cost < 0) {

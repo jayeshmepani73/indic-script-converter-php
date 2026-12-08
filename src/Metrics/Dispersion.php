@@ -15,6 +15,10 @@ use function Lipimala\inspectTokenStatistics;
  */
 function lengthDispersion(array $lengths): array
 {
+    if (! array_is_list($lengths)) {
+        throw new InvalidArgumentException('Lengths must be a list');
+    }
+
     foreach ($lengths as $x) {
         if (! is_int($x) || $x < 0 || $x > 9007199254740991) { throw new InvalidArgumentException('Lengths must be nonnegative safe integers'); }
     }

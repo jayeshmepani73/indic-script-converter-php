@@ -22,6 +22,10 @@ function binaryMetricRatio(int $numerator, int $denominator, string $reason): ar
  */
 function binaryClassificationMetrics(array $expected, array $predicted): array
 {
+    if (! array_is_list($expected) || ! array_is_list($predicted)) {
+        throw new InvalidArgumentException('Expected two lists of booleans or null labels');
+    }
+
     foreach ([$expected, $predicted] as $labels) {
         foreach ($labels as $label) {
             if ($label !== null && ! is_bool($label)) {
@@ -79,6 +83,10 @@ function binary_classification_metrics(array $expected, array $predicted): array
  */
 function boundaryMetrics(array $reference, array $predicted): array
 {
+    if (! array_is_list($reference) || ! array_is_list($predicted)) {
+        throw new InvalidArgumentException('Expected two lists of boundary offsets');
+    }
+
     foreach ([$reference, $predicted] as $offsets) {
         foreach ($offsets as $offset) {
             if (! is_int($offset) || $offset < 0 || $offset > 9007199254740991) {
@@ -126,6 +134,10 @@ function boundary_metrics(array $reference, array $predicted): array
  */
 function brierScore(array $expected, array $probabilities): array
 {
+    if (! array_is_list($expected) || ! array_is_list($probabilities)) {
+        throw new InvalidArgumentException('Expected two lists');
+    }
+
     foreach ($expected as $item) {
         if ($item !== null && ! is_bool($item)) {
             throw new InvalidArgumentException('Labels must be booleans or null');
@@ -179,6 +191,10 @@ function brier_score(array $expected, array $probabilities): array
  */
 function exactPatternMatch(array $reference, array $predicted): array
 {
+    if (! array_is_list($reference) || ! array_is_list($predicted)) {
+        throw new InvalidArgumentException('Expected two lists of patterns');
+    }
+
     foreach ([$reference, $predicted] as $patterns) {
         foreach ($patterns as $pattern) {
             if ($pattern !== null && ! is_string($pattern)) {
@@ -251,4 +267,14 @@ function multiclassConfusionMetrics(array $matrix): array
     return ['unit' => 'item', 'matrix' => $matrix, 'classCount' => $n, 'totalCount' => $total, 'correctCount' => $correct, 'classes' => $classes,
         'microF1' => ['kind' => $total ? 'observed' : 'unavailable', 'value' => $total ? (float) ($correct / $total) : null, 'reason' => $total ? null : 'No evaluated items'],
         'macroF1' => ['kind' => $complete ? 'observed' : 'unavailable', 'value' => $macro, 'reason' => $complete ? null : ($n === 0 ? 'No declared classes' : 'At least one declared class has undefined F1')]];
+}
+
+/**
+ * @param list<list<int>> $matrix
+ *
+ * @return array<string, mixed>
+ */
+function multiclass_confusion_metrics(array $matrix): array
+{
+    return multiclassConfusionMetrics($matrix);
 }

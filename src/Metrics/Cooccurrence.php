@@ -278,3 +278,43 @@ function cooccurrenceLouvain(array $units, mixed $window, mixed $maxPasses, mixe
     return ['kind' => $m ? 'observed' : 'unavailable', 'reason' => $m ? null : 'Graph has no edge weight', 'graph' => $graph, 'partition' => $partition, 'levels' => $levels, 'converged' => $converged,
         'maxPasses' => $maxPasses, 'maxLevels' => $maxLevels, 'initialModularity' => $initial, 'finalModularity' => $final, 'maxTotalEdgeWeight' => $limit, 'phase' => 'multilevel'];
 }
+
+function cooccurrence_graph(array $units, mixed $window): array
+{
+    return cooccurrenceGraph($units, $window);
+}
+
+function cooccurrence_degrees(array $units, mixed $window): array
+{
+    return cooccurrenceDegrees($units, $window);
+}
+
+function cooccurrence_clustering(array $units, mixed $window): array
+{
+    return cooccurrenceClustering($units, $window);
+}
+
+function cooccurrence_pmi(array $units, mixed $window): array
+{
+    return cooccurrencePmi($units, $window);
+}
+
+function cooccurrence_modularity(array $units, mixed $window, array $labels): array
+{
+    return cooccurrenceModularity($units, $window, $labels);
+}
+
+function cooccurrence_local_move(array $units, mixed $window, mixed $max_passes): array
+{
+    return cooccurrenceLocalMove($units, $window, $max_passes);
+}
+
+function cooccurrence_aggregate(array $units, mixed $window, array $labels): array
+{
+    return cooccurrenceAggregate($units, $window, $labels);
+}
+
+function cooccurrence_louvain(array $units, mixed $window, mixed $max_passes, mixed $max_levels): array
+{
+    return cooccurrenceLouvain($units, $window, $max_passes, $max_levels);
+}

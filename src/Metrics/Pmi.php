@@ -75,7 +75,10 @@ function mutualInformation(array $counts): array
     $entropy = null;
     if ($total) { $entropy = 0.0; foreach ($columns as $n) { if ($n) { $entropy -= ($n / $total) * log($n / $total, 2); } } }
 
-    return ['kind' => $report['kind'], 'value' => $total ? $entropy - $report['value'] : null, 'reason' => $report['reason'], 'totalCount' => $total, 'rowTotals' => $report['rowTotals'], 'columnTotals' => $columns, 'entropyY' => $entropy, 'conditionalEntropyYGivenX' => $report['value'], 'unit' => 'bits', 'smoothing' => 'none'];
+    $rawValue = $total ? $entropy - $report['value'] : null;
+    $value = $rawValue === null ? null : ($rawValue <= 0.0 ? 0.0 : $rawValue);
+
+    return ['kind' => $report['kind'], 'value' => $value, 'reason' => $report['reason'], 'totalCount' => $total, 'rowTotals' => $report['rowTotals'], 'columnTotals' => $columns, 'entropyY' => $entropy, 'conditionalEntropyYGivenX' => $report['value'], 'unit' => 'bits', 'smoothing' => 'none'];
 }
 
 /**
@@ -98,7 +101,9 @@ function jensenShannonDivergence(array $pCounts, array $qCounts): array
         $hp = $entropy($p); $hq = $entropy($q);
         $mixture = []; foreach ($p as $i => $x) { $mixture[] = ($x + $q[$i]) / 2; }
 
-        $hm = $entropy($mixture); $value = $hm - ($hp + $hq) / 2;
+        $hm = $entropy($mixture);
+        $rawValue = $hm - ($hp + $hq) / 2;
+        $value = $rawValue <= 0.0 ? 0.0 : $rawValue;
     }
 
     return ['kind' => $value === null ? 'unavailable' : 'observed', 'reason' => $value === null ? 'Both samples require positive evidence' : null, 'value' => $value, 'pCounts' => $pCounts, 'qCounts' => $qCounts, 'pTotal' => $pTotal, 'qTotal' => $qTotal, 'entropyP' => $hp, 'entropyQ' => $hq, 'entropyMixture' => $hm, 'unit' => 'bits', 'smoothing' => 'none'];
@@ -139,9 +144,9 @@ function transitionEntropy(array $counts): array
 
     $total = $report['totalCount']; $rows = $report['rowTotals']; $starts = []; $probabilities = [];
     foreach ($rows as $i => $rowTotal) {
-        $starts[] = $total ? $rowTotal / $total : null;
+        $starts[] = $total ? (float) ($rowTotal / $total) : null;
         $values = [];
-        foreach ($counts[$i] as $n) { $values[] = $rowTotal ? $n / $rowTotal : null; }
+        foreach ($counts[$i] as $n) { $values[] = $rowTotal ? (float) ($n / $rowTotal) : null; }
 
         $probabilities[] = $values;
     }
@@ -205,7 +210,7 @@ function smoothedDistribution(array $weights, mixed $alpha): array
 
     foreach ([...$weights, $alpha] as $x) { if ((!is_int($x) && !is_float($x)) || !is_finite((float) $x) || $x < 0) { throw new InvalidArgumentException('Weights and alpha must be finite nonnegative numbers'); } }
 
-    $evidenceScale = 0.0;foreach ($weights as $x){$evidenceScale = max($evidenceScale,$x);}
+    $evidenceScale = 0.0;foreach ($weights as $x){$evidenceScale = max($evidenceScale, (float) $x);}
 
     $evidenceSum = 0.0;if ($evidenceScale){foreach ($weights as $x){$evidenceSum += $x / $evidenceScale;}}
 
@@ -217,4 +222,66 @@ function smoothedDistribution(array $weights, mixed $alpha): array
         if ($underflow !== []){$reason = 'Positive probabilities underflow binary64';}}
 
     return ['kind' => $reason === null ? 'observed' : 'unavailable', 'reason' => $reason, 'probabilities' => $probabilities, 'underflowIndices' => $underflow, 'weights' => $weights, 'alpha' => $alpha, 'classCount' => count($weights), 'evidenceScale' => $evidenceScale, 'scaledEvidenceTotal' => $evidenceSum, 'normalizationScale' => $scale, 'scaledDenominator' => $denominator, 'unit' => 'probability'];
+}
+
+function pointwise_mutual_information(int $jointCount, int $xCount, int $yCount, int $totalCount): array
+{
+    return pointwiseMutualInformation($jointCount, $xCount, $yCount, $totalCount);
+}
+
+/**
+ * @param list<list<int>> $counts
+ */
+function conditional_entropy(array $counts): array
+{
+    return conditionalEntropy($counts);
+}
+
+/**
+ * @param list<list<int>> $counts
+ */
+function mutual_information(array $counts): array
+{
+    return mutualInformation($counts);
+}
+
+/**
+ * @param list<int> $p_counts
+ * @param list<int> $q_counts
+ */
+function jensen_shannon_divergence(array $p_counts, array $q_counts): array
+{
+    return jensenShannonDivergence($p_counts, $q_counts);
+}
+
+/**
+ * @param list<float|int> $probabilities
+ */
+function surprisal_perplexity(array $probabilities): array
+{
+    return surprisalPerplexity($probabilities);
+}
+
+/**
+ * @param list<list<int>> $counts
+ */
+function transition_entropy(array $counts): array
+{
+    return transitionEntropy($counts);
+}
+
+/**
+ * @param list<string> $units
+ */
+function transition_entropy_from_states(array $units): array
+{
+    return transitionEntropyFromStates($units);
+}
+
+/**
+ * @param list<float|int> $weights
+ */
+function smoothed_distribution(array $weights, mixed $alpha): array
+{
+    return smoothedDistribution($weights, $alpha);
 }

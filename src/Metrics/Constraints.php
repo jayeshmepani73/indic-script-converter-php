@@ -48,3 +48,11 @@ function constraintInformation(mixed $valid, mixed $total): array
     return ['kind' => $value === null ? 'unavailable' : 'observed', 'value' => $value, 'reason' => $valid ? null : ($total ? 'No valid arrangements' : 'No arrangements supplied'),
         'feasibility' => !$total ? 'unavailable' : (!$valid ? 'infeasible' : 'feasible'), 'validCount' => $valid, 'totalCount' => $total, 'unit' => 'bits'];
 }
+
+/**
+ * @return array<string, mixed>
+ */
+function constraint_information(mixed $valid, mixed $total): array
+{
+    return constraintInformation($valid, $total);
+}

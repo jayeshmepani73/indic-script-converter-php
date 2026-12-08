@@ -1,0 +1,496 @@
+[
+    {
+        "name": "empty",
+        "metric": "nominal",
+        "ratings": [],
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Fewer than two pairable ratings",
+            "unitCount": 0,
+            "evaluableUnitCount": 0,
+            "excludedUnitCount": 0,
+            "pairableRatingCount": 0,
+            "observedDisagreement": null,
+            "expectedDisagreement": null,
+            "rawAgreement": null
+        }
+    },
+    {
+        "name": "only_single_ratings",
+        "metric": "nominal",
+        "ratings": [
+            [
+                "a",
+                null
+            ],
+            [
+                null,
+                "b"
+            ]
+        ],
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Fewer than two pairable ratings",
+            "unitCount": 2,
+            "evaluableUnitCount": 0,
+            "excludedUnitCount": 2,
+            "pairableRatingCount": 0,
+            "observedDisagreement": null,
+            "expectedDisagreement": null,
+            "rawAgreement": null
+        }
+    },
+    {
+        "name": "degenerate_constant",
+        "metric": "nominal",
+        "ratings": [
+            [
+                "a",
+                "a"
+            ],
+            [
+                "a",
+                "a",
+                "a"
+            ]
+        ],
+        "expected": {
+            "kind": "unavailable",
+            "value": null,
+            "reason": "Expected disagreement is zero",
+            "unitCount": 2,
+            "evaluableUnitCount": 2,
+            "excludedUnitCount": 0,
+            "pairableRatingCount": 5,
+            "observedDisagreement": 0.0,
+            "expectedDisagreement": 0.0,
+            "rawAgreement": 1.0
+        }
+    },
+    {
+        "name": "perfect_nominal",
+        "metric": "nominal",
+        "ratings": [
+            [
+                "a",
+                "a"
+            ],
+            [
+                "b",
+                "b"
+            ],
+            [
+                "c",
+                "c"
+            ]
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": 1.0,
+            "reason": null,
+            "unitCount": 3,
+            "evaluableUnitCount": 3,
+            "excludedUnitCount": 0,
+            "pairableRatingCount": 6,
+            "observedDisagreement": 0.0,
+            "expectedDisagreement": 0.8,
+            "rawAgreement": 1.0
+        }
+    },
+    {
+        "name": "krippendorff_2011_nominal",
+        "metric": "nominal",
+        "ratings": [
+            [
+                "1",
+                "1",
+                null,
+                "1"
+            ],
+            [
+                "2",
+                "2",
+                "3",
+                "2"
+            ],
+            [
+                "3",
+                "3",
+                "3",
+                "3"
+            ],
+            [
+                "3",
+                "3",
+                "3",
+                "3"
+            ],
+            [
+                "2",
+                "2",
+                "2",
+                "2"
+            ],
+            [
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            [
+                "4",
+                "4",
+                "4",
+                "4"
+            ],
+            [
+                "1",
+                "1",
+                "2",
+                "1"
+            ],
+            [
+                "2",
+                "2",
+                "2",
+                "2"
+            ],
+            [
+                null,
+                "5",
+                "5",
+                "5"
+            ],
+            [
+                null,
+                null,
+                "1",
+                "1"
+            ],
+            [
+                null,
+                null,
+                "3",
+                null
+            ]
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": 0.743421052631579,
+            "reason": null,
+            "unitCount": 12,
+            "evaluableUnitCount": 11,
+            "excludedUnitCount": 1,
+            "pairableRatingCount": 40,
+            "observedDisagreement": 0.2,
+            "expectedDisagreement": 0.7794871794871795,
+            "rawAgreement": 0.8
+        }
+    },
+    {
+        "name": "krippendorff_2011_ordinal",
+        "metric": "ordinal",
+        "ratings": [
+            [
+                1,
+                1,
+                null,
+                1
+            ],
+            [
+                2,
+                2,
+                3,
+                2
+            ],
+            [
+                3,
+                3,
+                3,
+                3
+            ],
+            [
+                3,
+                3,
+                3,
+                3
+            ],
+            [
+                2,
+                2,
+                2,
+                2
+            ],
+            [
+                1,
+                2,
+                3,
+                4
+            ],
+            [
+                4,
+                4,
+                4,
+                4
+            ],
+            [
+                1,
+                1,
+                2,
+                1
+            ],
+            [
+                2,
+                2,
+                2,
+                2
+            ],
+            [
+                null,
+                5,
+                5,
+                5
+            ],
+            [
+                null,
+                null,
+                1,
+                1
+            ],
+            [
+                null,
+                null,
+                3,
+                null
+            ]
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": 0.8153875037548813,
+            "reason": null,
+            "unitCount": 12,
+            "evaluableUnitCount": 11,
+            "excludedUnitCount": 1,
+            "pairableRatingCount": 40,
+            "observedDisagreement": 47.275,
+            "expectedDisagreement": 256.0769230769231,
+            "rawAgreement": 0.8
+        }
+    },
+    {
+        "name": "krippendorff_2011_interval",
+        "metric": "interval",
+        "ratings": [
+            [
+                1,
+                1,
+                null,
+                1
+            ],
+            [
+                2,
+                2,
+                3,
+                2
+            ],
+            [
+                3,
+                3,
+                3,
+                3
+            ],
+            [
+                3,
+                3,
+                3,
+                3
+            ],
+            [
+                2,
+                2,
+                2,
+                2
+            ],
+            [
+                1,
+                2,
+                3,
+                4
+            ],
+            [
+                4,
+                4,
+                4,
+                4
+            ],
+            [
+                1,
+                1,
+                2,
+                1
+            ],
+            [
+                2,
+                2,
+                2,
+                2
+            ],
+            [
+                null,
+                5,
+                5,
+                5
+            ],
+            [
+                null,
+                null,
+                1,
+                1
+            ],
+            [
+                null,
+                null,
+                3,
+                null
+            ]
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": 0.8491071428571428,
+            "reason": null,
+            "unitCount": 12,
+            "evaluableUnitCount": 11,
+            "excludedUnitCount": 1,
+            "pairableRatingCount": 40,
+            "observedDisagreement": 0.43333333333333335,
+            "expectedDisagreement": 2.871794871794872,
+            "rawAgreement": 0.8
+        }
+    },
+    {
+        "name": "krippendorff_2011_ratio",
+        "metric": "ratio",
+        "ratings": [
+            [
+                1,
+                1,
+                null,
+                1
+            ],
+            [
+                2,
+                2,
+                3,
+                2
+            ],
+            [
+                3,
+                3,
+                3,
+                3
+            ],
+            [
+                3,
+                3,
+                3,
+                3
+            ],
+            [
+                2,
+                2,
+                2,
+                2
+            ],
+            [
+                1,
+                2,
+                3,
+                4
+            ],
+            [
+                4,
+                4,
+                4,
+                4
+            ],
+            [
+                1,
+                1,
+                2,
+                1
+            ],
+            [
+                2,
+                2,
+                2,
+                2
+            ],
+            [
+                null,
+                5,
+                5,
+                5
+            ],
+            [
+                null,
+                null,
+                1,
+                1
+            ],
+            [
+                null,
+                null,
+                3,
+                null
+            ]
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": 0.797402774711612,
+            "reason": null,
+            "unitCount": 12,
+            "evaluableUnitCount": 11,
+            "excludedUnitCount": 1,
+            "pairableRatingCount": 40,
+            "observedDisagreement": 0.02243272864701436,
+            "expectedDisagreement": 0.11072574471383995,
+            "rawAgreement": 0.8
+        }
+    },
+    {
+        "name": "negative_nominal",
+        "metric": "nominal",
+        "ratings": [
+            [
+                "a",
+                "b"
+            ],
+            [
+                "b",
+                "a"
+            ],
+            [
+                "a",
+                "b"
+            ],
+            [
+                "b",
+                "a"
+            ]
+        ],
+        "expected": {
+            "kind": "observed",
+            "value": -0.75,
+            "reason": null,
+            "unitCount": 4,
+            "evaluableUnitCount": 4,
+            "excludedUnitCount": 0,
+            "pairableRatingCount": 8,
+            "observedDisagreement": 1.0,
+            "expectedDisagreement": 0.5714285714285714,
+            "rawAgreement": 0.0
+        }
+    }
+]

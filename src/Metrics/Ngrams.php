@@ -15,6 +15,10 @@ use InvalidArgumentException;
  */
 function ngramStatistics(array $units, int $n): array
 {
+    if (! array_is_list($units)) {
+        throw new InvalidArgumentException('Expected a list of strings');
+    }
+
     foreach ($units as $unit) {
         if (! is_string($unit)) {
             throw new InvalidArgumentException('Expected an array of strings');
@@ -57,6 +61,10 @@ function ngram_statistics(array $units, int $n): array
  */
 function ngramNovelty(array $generated, array $reference, int $n): array
 {
+    if (! array_is_list($generated) || ! array_is_list($reference)) {
+        throw new InvalidArgumentException('Expected two lists of strings');
+    }
+
     foreach ([$generated, $reference] as $units) {
         foreach ($units as $unit) {
             if (! is_string($unit)) {
@@ -113,6 +121,10 @@ function ngram_novelty(array $generated, array $reference, int $n): array
  */
 function rougeN(array $candidate, array $reference, int $n): array
 {
+    if (! array_is_list($candidate) || ! array_is_list($reference)) {
+        throw new InvalidArgumentException('Expected two lists of strings');
+    }
+
     foreach ([$candidate, $reference] as $units) {
         foreach ($units as $unit) {
             if (! is_string($unit)) { throw new InvalidArgumentException('Expected two arrays of strings'); }
@@ -194,6 +206,10 @@ function rouge_n_scores(array $candidate, array $reference, int $n): array
  */
 function rougeNBestReference(array $candidate, array $references, int $n): array
 {
+    if (! array_is_list($references)) {
+        throw new InvalidArgumentException('Expected a list of reference lists');
+    }
+
     rougeN($candidate, [], $n);
     $scores = [];
     foreach ($references as $ref) {
@@ -393,7 +409,7 @@ function corpusBleu(array $candidates, array $references, int $maxOrder = 4): ar
             $denominator += max(0, count($candidate) - $n + 1);
         }
 
-        $precision = $numerator / $denominator;
+        $precision = (float) ($numerator / $denominator);
         if ($numerator === 0) {
             $zero = true;
         } else {
@@ -453,8 +469,8 @@ function chrf(array $candidate, array $reference, int $maxOrder = 6, mixed $beta
         $overlap = $score['numerator'];
         $ct = $score['candidateNgramCount'];
         $rt = $score['denominator'];
-        $precision = $overlap / $ct;
-        $recall = $overlap / $rt;
+        $precision = (float) ($overlap / $ct);
+        $recall = (float) ($overlap / $rt);
         $p += $precision;
         $r += $recall;
         $orders[] = ['n' => $n, 'overlap' => $overlap, 'candidateCount' => $ct, 'referenceCount' => $rt, 'precision' => $precision, 'recall' => $recall];

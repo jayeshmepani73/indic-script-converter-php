@@ -16,6 +16,10 @@ use InvalidArgumentException;
  */
 function jaccardSimilarity(array $left, array $right): array
 {
+    if (! array_is_list($left) || ! array_is_list($right)) {
+        throw new InvalidArgumentException('Expected two lists of strings');
+    }
+
     $a = [];
     $b = [];
     foreach ($left as $unit) {
