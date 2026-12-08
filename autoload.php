@@ -50,3 +50,15 @@ require_once __DIR__ . '/src/Metrics/Readability.php';
 require_once __DIR__ . '/src/Metrics/Scaling.php';
 
 require_once __DIR__ . '/src/Metrics/CodeSwitching.php';
+
+require_once __DIR__ . '/src/ProtectedSpans.php';
+
+require_once __DIR__ . '/src/IndicCatalog.php';
+
+require_once __DIR__ . '/src/Phonology/Ipa.php';
+
+require_once __DIR__ . '/src/Phonology/Sonority.php';
+
+require_once __DIR__ . '/src/Phonology/G2p.php';
+
+require_once __DIR__ . '/src/Phonology/Morphology.php';

@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+use function Lipimala\composeScalarSpans;
+use function Lipimala\convertWithProtectedSpans;
+use function Lipimala\getProfile;
+use function Lipimala\inspectAccessibilityMetadata;
+use function Lipimala\inspectAtomicGroups;
+use function Lipimala\inspectNormalizationLayers;
+use function Lipimala\inspectScriptTraps;
+use function Lipimala\listProfiles;
 use function Lipimala\Metrics\automatedReadabilityIndex;
 use function Lipimala\Metrics\chrf;
 use function Lipimala\Metrics\codeSwitchRate;
@@ -36,10 +44,18 @@ use function Lipimala\Metrics\transitionEntropyFromStates;
 use function Lipimala\Metrics\vocD;
 use function Lipimala\Metrics\weightedMeanVector;
 use function Lipimala\Metrics\zipfLawFit;
+use function Lipimala\parseProtectedSpans;
+use function Lipimala\Phonology\brahmicToIpa;
 use function Lipimala\Phonology\comparePhoneCandidates;
+use function Lipimala\Phonology\inspectIpa;
+use function Lipimala\Phonology\inspectMorphologyMarkers;
+use function Lipimala\Phonology\inspectSonority;
+use function Lipimala\Phonology\splitSanskritSandhi;
 use function Lipimala\Phonology\weightedPhoneEditDistance;
 use function Lipimala\projectScalarSpan;
+use function Lipimala\resolveLatinCollision;
 use function Lipimala\validateScalarSpanPartition;
+use function Lipimala\Validation\buildAnalysisEvidence;
 use function Lipimala\Validation\cliffsDelta;
 use function Lipimala\Validation\clusterBootstrap;
 use function Lipimala\Validation\exactPairedSignFlip;
@@ -2785,6 +2801,134 @@ test('indic inspection shared cases', static function (): void {
     foreach ($pData['conversionLoss'] as $c) {
         same(inspectConversionLoss($c['source'], $c['rendered'], $c['profile'], $c['direction']), $c);
     }
+});
+
+test('phonology, span composition, protection, accessibility, and catalog shared cases', static function (): void {
+    $approx = static function (?float $actual, ?float $expected, float $tol = 1e-12): void {
+        if ($expected === null) {
+            same($actual, null);
+
+            return;
+        }
+
+        same($actual !== null && abs($actual - $expected) <= $tol, true);
+    };
+
+    $data = json_decode(file_get_contents(__DIR__ . '/phonology-and-catalog.json'), true, 512, JSON_THROW_ON_ERROR);
+    same(
+        buildAnalysisEvidence(
+            kind: 'observed',
+            value: 0.875,
+            unit: 'matra-ratio',
+            numerator: 7,
+            denominator: 8,
+            coverage: 1.0,
+            profile: 'sanskrit',
+            formulaVersion: '1.0',
+            provenance: 'Pingala / Paninian',
+        ),
+        $data['evidence'][0],
+    );
+    same(
+        buildAnalysisEvidence(
+            kind: 'unavailable',
+            reason: 'No dictionary evidence',
+            unit: 'item',
+            coverage: 0.0,
+        ),
+        $data['evidence'][1],
+    );
+
+    same(
+        composeScalarSpans(
+            'abc',
+            'axby',
+            [[0, 1, 0, 2], [1, 2, 2, 3], [2, 3, 3, 4]],
+            'AXBYZ',
+            [[0, 2, 0, 2], [2, 3, 2, 3], [3, 4, 3, 5]],
+        ),
+        $data['composeSpans'][0],
+    );
+    same(
+        composeScalarSpans(
+            'abc',
+            'ac',
+            [[0, 1, 0, 1], [1, 2, 1, 1], [2, 3, 1, 2]],
+            'aZc',
+            [[0, 1, 0, 1], [1, 1, 1, 2], [1, 2, 2, 3]],
+        ),
+        $data['composeSpans'][1],
+    );
+
+    foreach ($data['normalizationLayers'] as $c) {
+        same(inspectNormalizationLayers($c['original'], $c['form']), $c);
+    }
+
+    foreach ($data['atomicGroups'] as $c) {
+        same(inspectAtomicGroups($c['original']), $c);
+    }
+
+    $ps = $data['protectedSpans'];
+    same(parseProtectedSpans($ps[0]['original']), $ps[0]);
+    same(parseProtectedSpans($ps[1]['original']), $ps[1]);
+    same(convertWithProtectedSpans($ps[2]['original'], 'deva_to_latn_iast'), $ps[2]);
+    same(convertWithProtectedSpans($ps[3]['original'], 'deva_to_latn_iast', [[7, 11]]), $ps[3]);
+
+    foreach ($data['accessibility'] as $c) {
+        same(inspectAccessibilityMetadata($c['original'], $c['declaredLanguage']), $c);
+    }
+
+    foreach ($data['ipa'] as $c) {
+        $r = inspectIpa($c['original']);
+        same($r['status'], $c['status']);
+        same($r['notation'], $c['notation']);
+        same($r['segments'], $c['segments']);
+        same($r['vowelToConsonantRatio'], $c['vowelToConsonantRatio']);
+        $approx($r['phonemeEntropyBits'], $c['phonemeEntropyBits']);
+    }
+
+    same(inspectSonority([['p', 'ɾ', 'eː', 'm'], ['k', 'ə'], ['m', 'ə', 'l']]), $data['sonority'][0]);
+    same(inspectSonority([['s', 't', 'a'], ['k', '?']]), $data['sonority'][1]);
+
+    foreach ($data['g2p'] as $c) {
+        same(brahmicToIpa($c['original'], $c['language'], $c['schwaPolicy']), $c);
+    }
+
+    $lp = listProfiles();
+    same($lp['profileCount'], $data['profiles']['summary']['profileCount']);
+    same($lp['curatedCount'], $data['profiles']['summary']['curatedCount']);
+    same($lp['uncuratedCount'], $data['profiles']['summary']['uncuratedCount']);
+    foreach ($data['profiles']['lookup'] as $c) {
+        same(getProfile($c['id']), $c);
+    }
+
+    foreach ($data['scriptTraps'] as $c) {
+        same(inspectScriptTraps($c['original']), $c);
+    }
+
+    foreach ($data['latinCollisions'] as $c) {
+        same(resolveLatinCollision($c['token'], $c['scheme']), $c);
+    }
+
+    foreach ($data['sandhi'] as $c) {
+        same(splitSanskritSandhi($c['original']), $c);
+    }
+
+    foreach ($data['morphology'] as $c) {
+        same(inspectMorphologyMarkers($c['original'], $c['language']), $c);
+    }
+
+    $bad = "\xED\xA0\x80";
+    same(inspectNormalizationLayers($bad)['status'], 'unavailable');
+    same(inspectAtomicGroups($bad)['status'], 'unavailable');
+    same(parseProtectedSpans($bad)['status'], 'unavailable');
+    same(convertWithProtectedSpans($bad, 'deva_to_latn_iast')['status'], 'unavailable');
+    same(inspectAccessibilityMetadata($bad)['status'], 'unavailable');
+    same(inspectIpa($bad)['status'], 'unavailable');
+    same(brahmicToIpa($bad)['status'], 'unavailable');
+    same(inspectScriptTraps($bad)['status'], 'unavailable');
+    same(splitSanskritSandhi($bad)['status'], 'unavailable');
+    same(inspectMorphologyMarkers($bad)['status'], 'unavailable');
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;

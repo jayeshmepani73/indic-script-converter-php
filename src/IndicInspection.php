@@ -1376,3 +1376,464 @@ function inspect_conversion_loss(string $source, string $rendered, string $profi
 {
     return inspectConversionLoss($source, $rendered, $profile, $direction);
 }
+
+/**
+ * Group Indic aksaras with Vedic/Khoja modifiers into atomic scalar intervals.
+ *
+ * @return array<string, mixed>
+ */
+function inspectAtomicGroups(string $text): array
+{
+    $aksRes = inspectAksaras($text);
+    if ($aksRes['status'] !== 'observed') {
+        return [
+            'original' => $text,
+            'status' => 'unavailable',
+            'reason' => 'Invalid Unicode scalar input',
+            'groupCount' => null,
+            'atomicGroupCount' => null,
+            'vedicGroupCount' => null,
+            'khojaGroupCount' => null,
+            'groups' => null,
+            'identityPartition' => null,
+        ];
+    }
+
+    $vedicSet = [
+        0x0951, 0x0952, 0x0953, 0x0954, 0x1CDA, 0x1CD0, 0x1CD1, 0x1CD2, 0x1CD4, 0x1CD5, 0x1CD6,
+        0x1CD7, 0x1CD8, 0x1CD9, 0x1CDB, 0x1CDC, 0x1CDD, 0x1CDE, 0x1CDF, 0x1CE0, 0x1CE1, 0x1CE2,
+        0x1CE3, 0x1CE4, 0x1CE5, 0x1CE6, 0x1CE7, 0x1CE8,
+    ];
+    $khojaSet = [0x0AFA, 0x0AFB, 0x0AFC, 0x0AFD, 0x0AFE, 0x0AFF];
+    $groups = [];
+    $identityPartition = [];
+    $atomicCount = 0;
+    $vedicCount = 0;
+    $khojaCount = 0;
+    foreach ($aksRes['units'] as $unit) {
+        $scalars = Unicode::codePoints($unit['text']);
+        $hasVedic = false;
+        $hasKhoja = false;
+        foreach ($scalars as $cp) {
+            if (in_array($cp, $vedicSet, true)) {
+                $hasVedic = true;
+            }
+
+            if (in_array($cp, $khojaSet, true)) {
+                $hasKhoja = true;
+            }
+        }
+
+        $requiresAtomic = ($unit['end'] - $unit['start'] > 1) || $hasVedic || $hasKhoja;
+        if ($requiresAtomic) {
+            ++$atomicCount;
+        }
+
+        if ($hasVedic) {
+            ++$vedicCount;
+        }
+
+        if ($hasKhoja) {
+            ++$khojaCount;
+        }
+
+        $reason = null;
+        if ($hasVedic && $hasKhoja) {
+            $reason = 'vedic-and-khoja-reordering';
+        } elseif ($hasVedic) {
+            $reason = 'vedic-accent-reattachment';
+        } elseif ($hasKhoja) {
+            $reason = 'post-vowel-khoja-ordering';
+        } elseif ($unit['end'] - $unit['start'] > 1) {
+            $reason = 'multi-scalar-aksara-or-grapheme';
+        }
+
+        $groups[] = [
+            'text' => $unit['text'],
+            'start' => $unit['start'],
+            'end' => $unit['end'],
+            'script' => $unit['script'],
+            'hasVedicMark' => $hasVedic,
+            'hasKhojaMark' => $hasKhoja,
+            'requiresAtomicGrouping' => $requiresAtomic,
+            'reason' => $reason,
+        ];
+        $identityPartition[] = [$unit['start'], $unit['end'], $unit['start'], $unit['end']];
+    }
+
+    return [
+        'original' => $text,
+        'status' => 'observed',
+        'reason' => null,
+        'groupCount' => count($groups),
+        'atomicGroupCount' => $atomicCount,
+        'vedicGroupCount' => $vedicCount,
+        'khojaGroupCount' => $khojaCount,
+        'groups' => $groups,
+        'identityPartition' => $identityPartition,
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function inspect_atomic_groups(string $text): array
+{
+    return inspectAtomicGroups($text);
+}
+
+/**
+ * Parse opt-in delimiter-marked protected spans with escaping and scalar alignment.
+ *
+ * @return array<string, mixed>
+ */
+function parseProtectedSpans(
+    string $text,
+    string $openDelimiter = '[[',
+    string $closeDelimiter = ']]',
+    string $escape = '\\',
+): array {
+    if ($openDelimiter === '' || $closeDelimiter === '' || $openDelimiter === $closeDelimiter) {
+        throw new InvalidArgumentException('Open and close delimiters must be distinct non-empty strings');
+    }
+
+    if ($escape !== '' && ($escape === $openDelimiter || $escape === $closeDelimiter)) {
+        throw new InvalidArgumentException('Escape token must differ from delimiters');
+    }
+
+    $srcRes = inspectUnicodeScalars($text);
+    $openRes = inspectUnicodeScalars($openDelimiter);
+    $closeRes = inspectUnicodeScalars($closeDelimiter);
+    $escRes = inspectUnicodeScalars($escape);
+    $openS = $openRes['scalars'];
+    $closeS = $closeRes['scalars'];
+    $escS = $escRes['scalars'];
+    if ($openS === null || $closeS === null || $escS === null) {
+        throw new InvalidArgumentException('Delimiters and escape must be valid Unicode scalar strings');
+    }
+
+    $scalars = $srcRes['scalars'];
+    if ($scalars === null) {
+        return [
+            'original' => $text,
+            'strippedText' => null,
+            'status' => 'unavailable',
+            'reason' => 'Invalid Unicode scalar input',
+            'issueOffset' => null,
+            'openDelimiter' => $openDelimiter,
+            'closeDelimiter' => $closeDelimiter,
+            'escape' => $escape,
+            'spans' => null,
+            'scalarPartition' => null,
+        ];
+    }
+
+    $n = count($scalars);
+    $oLen = count($openS);
+    $cLen = count($closeS);
+    $eLen = count($escS);
+    $matches = static function (int $pos, array $seq) use ($scalars, $n): bool {
+        $m = count($seq);
+        if ($pos + $m > $n) {
+            return false;
+        }
+
+        for ($k = 0; $k < $m; ++$k) {
+            if ($scalars[$pos + $k] !== $seq[$k]) {
+                return false;
+            }
+        }
+
+        return true;
+    };
+
+    $spans = [];
+    $partition = [];
+    $strippedScalars = [];
+    $inProtected = false;
+    $segOrigStart = 0;
+    $segOutStart = 0;
+    $segScalars = [];
+    $pos = 0;
+    while ($pos < $n) {
+        if ($eLen > 0 && $matches($pos, $escS)) {
+            $after = $pos + $eLen;
+            $tok = null;
+            foreach ([$escS, $openS, $closeS] as $cand) {
+                if ($matches($after, $cand)) {
+                    $tok = $cand;
+                    break;
+                }
+            }
+
+            if ($tok !== null) {
+                $outPos = count($strippedScalars);
+                array_push($strippedScalars, ...$tok);
+                array_push($segScalars, ...$tok);
+                $tokLen = count($tok);
+                $partition[] = [$pos, $after + $tokLen, $outPos, $outPos + $tokLen];
+                $pos = $after + $tokLen;
+                continue;
+            }
+        }
+
+        if ($matches($pos, $openS)) {
+            if ($inProtected) {
+                return [
+                    'original' => $text,
+                    'strippedText' => null,
+                    'status' => 'unavailable',
+                    'reason' => 'Nested protected delimiter',
+                    'issueOffset' => $pos,
+                    'openDelimiter' => $openDelimiter,
+                    'closeDelimiter' => $closeDelimiter,
+                    'escape' => $escape,
+                    'spans' => null,
+                    'scalarPartition' => null,
+                ];
+            }
+
+            if ($segScalars !== [] || $pos > $segOrigStart) {
+                $spans[] = [
+                    'kind' => 'convertible',
+                    'text' => Unicode::fromCodePoints($segScalars),
+                    'originalStart' => $segOrigStart,
+                    'originalEnd' => $pos,
+                    'strippedStart' => $segOutStart,
+                    'strippedEnd' => count($strippedScalars),
+                ];
+            }
+
+            $outPos = count($strippedScalars);
+            $partition[] = [$pos, $pos + $oLen, $outPos, $outPos];
+            $inProtected = true;
+            $segOrigStart = $pos;
+            $segOutStart = $outPos;
+            $segScalars = [];
+            $pos += $oLen;
+            continue;
+        }
+
+        if ($matches($pos, $closeS)) {
+            if (! $inProtected) {
+                return [
+                    'original' => $text,
+                    'strippedText' => null,
+                    'status' => 'unavailable',
+                    'reason' => 'Unexpected closing protected delimiter',
+                    'issueOffset' => $pos,
+                    'openDelimiter' => $openDelimiter,
+                    'closeDelimiter' => $closeDelimiter,
+                    'escape' => $escape,
+                    'spans' => null,
+                    'scalarPartition' => null,
+                ];
+            }
+
+            $outPos = count($strippedScalars);
+            $spans[] = [
+                'kind' => 'protected',
+                'text' => Unicode::fromCodePoints($segScalars),
+                'originalStart' => $segOrigStart,
+                'originalEnd' => $pos + $cLen,
+                'strippedStart' => $segOutStart,
+                'strippedEnd' => $outPos,
+            ];
+            $partition[] = [$pos, $pos + $cLen, $outPos, $outPos];
+            $inProtected = false;
+            $segOrigStart = $pos + $cLen;
+            $segOutStart = $outPos;
+            $segScalars = [];
+            $pos += $cLen;
+            continue;
+        }
+
+        $cp = $scalars[$pos];
+        $outPos = count($strippedScalars);
+        $strippedScalars[] = $cp;
+        $segScalars[] = $cp;
+        $partition[] = [$pos, $pos + 1, $outPos, $outPos + 1];
+        ++$pos;
+    }
+
+    if ($inProtected) {
+        return [
+            'original' => $text,
+            'strippedText' => null,
+            'status' => 'unavailable',
+            'reason' => 'Unclosed protected delimiter',
+            'issueOffset' => $segOrigStart,
+            'openDelimiter' => $openDelimiter,
+            'closeDelimiter' => $closeDelimiter,
+            'escape' => $escape,
+            'spans' => null,
+            'scalarPartition' => null,
+        ];
+    }
+
+    if ($segScalars !== [] || $pos > $segOrigStart) {
+        $spans[] = [
+            'kind' => 'convertible',
+            'text' => Unicode::fromCodePoints($segScalars),
+            'originalStart' => $segOrigStart,
+            'originalEnd' => $pos,
+            'strippedStart' => $segOutStart,
+            'strippedEnd' => count($strippedScalars),
+        ];
+    }
+
+    return [
+        'original' => $text,
+        'strippedText' => Unicode::fromCodePoints($strippedScalars),
+        'status' => 'observed',
+        'reason' => null,
+        'issueOffset' => null,
+        'openDelimiter' => $openDelimiter,
+        'closeDelimiter' => $closeDelimiter,
+        'escape' => $escape,
+        'spans' => $spans,
+        'scalarPartition' => $partition,
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function parse_protected_spans(
+    string $text,
+    string $openDelimiter = '[[',
+    string $closeDelimiter = ']]',
+    string $escape = '\\',
+): array {
+    return parseProtectedSpans($text, $openDelimiter, $closeDelimiter, $escape);
+}
+
+/**
+ * Build logical reading-order runs with script/BCP-47 metadata without bidi reordering.
+ *
+ * @return array<string, mixed>
+ */
+function inspectAccessibilityMetadata(string $text, string $language = 'auto'): array
+{
+    $langMap = [
+        'auto' => null,
+        'sanskrit' => ['sa', 'Devanagari'],
+        'hindi' => ['hi', 'Devanagari'],
+        'awadhi' => ['awa', 'Devanagari'],
+        'braj' => ['bra', 'Devanagari'],
+        'prakrit' => ['pra', 'Devanagari'],
+        'gujarati' => ['gu', 'Gujarati'],
+        'english' => ['en', 'Latin'],
+    ];
+    $langKey = strtolower($language);
+    if (! array_key_exists($langKey, $langMap)) {
+        throw new InvalidArgumentException("Unsupported accessibility language declaration: {$language}");
+    }
+
+    $scalarRes = inspectUnicodeScalars($text);
+    if ($scalarRes['scalars'] === null) {
+        return [
+            'original' => $text,
+            'status' => 'unavailable',
+            'reason' => 'Invalid Unicode scalar input',
+            'declaredLanguage' => $langKey,
+            'bidiReorderingApplied' => false,
+            'hasMixedDirectionality' => null,
+            'paragraphCount' => null,
+            'lineCount' => null,
+            'runs' => null,
+        ];
+    }
+
+    $isRtl = static fn(int $cp): bool => ($cp >= 0x0590 && $cp <= 0x05FF)
+        || ($cp >= 0x0600 && $cp <= 0x06FF)
+        || ($cp >= 0x0750 && $cp <= 0x077F)
+        || ($cp >= 0x08A0 && $cp <= 0x08FF)
+        || ($cp >= 0xFB50 && $cp <= 0xFDFF)
+        || ($cp >= 0xFE70 && $cp <= 0xFEFF);
+
+    $lines = explode("\n", $text);
+    $runs = [];
+    $paragraphIdx = 0;
+    $inParagraph = false;
+    $scalarCursor = 0;
+    $readingIdx = 0;
+    $hasLtr = false;
+    $hasRtl = false;
+    $langCfg = $langMap[$langKey];
+    $lineCount = count($lines);
+    foreach ($lines as $lineIdx => $line) {
+        if (trim($line) === '') {
+            if ($inParagraph) {
+                ++$paragraphIdx;
+                $inParagraph = false;
+            }
+        } else {
+            $inParagraph = true;
+            $spanRes = inspectScriptSpans($line);
+            foreach ($spanRes['spans'] as $span) {
+                $runScalars = Unicode::codePoints($span['text']);
+                $hasRtlRun = false;
+                foreach ($runScalars as $cp) {
+                    if ($isRtl($cp)) {
+                        $hasRtlRun = true;
+                        break;
+                    }
+                }
+
+                $script = $span['script'];
+                $hasLtrRun = in_array($script, ['Devanagari', 'Gujarati', 'Latin'], true);
+                $directionality = 'neutral';
+                if ($hasRtlRun && ! $hasLtrRun) {
+                    $directionality = 'rtl';
+                    $hasRtl = true;
+                } elseif ($hasLtrRun && ! $hasRtlRun) {
+                    $directionality = 'ltr';
+                    $hasLtr = true;
+                } elseif ($hasLtrRun && $hasRtlRun) {
+                    $directionality = 'mixed';
+                    $hasLtr = true;
+                    $hasRtl = true;
+                }
+
+                $bcp47 = $langCfg !== null && $script === $langCfg[1] ? $langCfg[0] : 'und';
+                $runs[] = [
+                    'readingOrderIndex' => $readingIdx,
+                    'paragraphIndex' => $paragraphIdx,
+                    'lineIndex' => $lineIdx,
+                    'text' => $span['text'],
+                    'start' => $scalarCursor + $span['start'],
+                    'end' => $scalarCursor + $span['end'],
+                    'script' => $script,
+                    'bcp47LanguageTag' => $bcp47,
+                    'directionality' => $directionality,
+                ];
+                ++$readingIdx;
+            }
+        }
+
+        $scalarCursor += count(Unicode::codePoints($line)) + ($lineIdx + 1 < $lineCount ? 1 : 0);
+    }
+
+    $paraCount = $paragraphIdx + ($inParagraph ? 1 : 0);
+
+    return [
+        'original' => $text,
+        'status' => 'observed',
+        'reason' => null,
+        'declaredLanguage' => $langKey,
+        'bidiReorderingApplied' => false,
+        'hasMixedDirectionality' => $hasLtr && $hasRtl,
+        'paragraphCount' => $paraCount,
+        'lineCount' => $lineCount,
+        'runs' => $runs,
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function inspect_accessibility_metadata(string $text, string $language = 'auto'): array
+{
+    return inspectAccessibilityMetadata($text, $language);
+}

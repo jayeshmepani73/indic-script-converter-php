@@ -1,0 +1,1926 @@
+{
+  "evidence": [
+    {
+      "kind": "observed",
+      "value": 0.875,
+      "reason": null,
+      "unit": "matra-ratio",
+      "numerator": 7,
+      "denominator": 8,
+      "coverage": 1.0,
+      "profile": "sanskrit",
+      "formulaVersion": "1.0",
+      "provenance": "Pingala / Paninian"
+    },
+    {
+      "kind": "unavailable",
+      "value": null,
+      "reason": "No dictionary evidence",
+      "unit": "item",
+      "numerator": null,
+      "denominator": null,
+      "coverage": 0.0,
+      "profile": null,
+      "formulaVersion": null,
+      "provenance": null
+    }
+  ],
+  "composeSpans": [
+    {
+      "source": "abc",
+      "intermediate": "axby",
+      "target": "AXBYZ",
+      "sourceScalarCount": 3,
+      "targetScalarCount": 5,
+      "coordinateUnit": "Unicode scalar",
+      "interval": "half-open",
+      "kind": "observed",
+      "reason": null,
+      "issue": null,
+      "spanCount": 3,
+      "spans": [
+        [
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          1,
+          2,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "source": "abc",
+      "intermediate": "ac",
+      "target": "aZc",
+      "sourceScalarCount": 3,
+      "targetScalarCount": 3,
+      "coordinateUnit": "Unicode scalar",
+      "interval": "half-open",
+      "kind": "observed",
+      "reason": null,
+      "issue": null,
+      "spanCount": 4,
+      "spans": [
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          3,
+          2,
+          3
+        ]
+      ]
+    }
+  ],
+  "normalizationLayers": [
+    {
+      "original": "é",
+      "normalized": "é",
+      "form": "NFC",
+      "status": "observed",
+      "reason": null,
+      "unicodeVersion": "18.0.0",
+      "changed": true,
+      "isCompatibilityForm": false,
+      "hasDevanagariNuqtaExclusion": false,
+      "sourceScalarCount": 2,
+      "normalizedScalarCount": 1,
+      "spans": [
+        [
+          0,
+          2,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "original": "ạ́",
+      "normalized": "ạ́",
+      "form": "NFC",
+      "status": "observed",
+      "reason": null,
+      "unicodeVersion": "18.0.0",
+      "changed": true,
+      "isCompatibilityForm": false,
+      "hasDevanagariNuqtaExclusion": false,
+      "sourceScalarCount": 3,
+      "normalizedScalarCount": 2,
+      "spans": [
+        [
+          0,
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          3,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "original": "क़",
+      "normalized": "क़",
+      "form": "NFC",
+      "status": "observed",
+      "reason": null,
+      "unicodeVersion": "18.0.0",
+      "changed": true,
+      "isCompatibilityForm": false,
+      "hasDevanagariNuqtaExclusion": true,
+      "sourceScalarCount": 1,
+      "normalizedScalarCount": 2,
+      "spans": [
+        [
+          0,
+          1,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "original": "क़्ष",
+      "normalized": "क़्ष",
+      "form": "NFD",
+      "status": "observed",
+      "reason": null,
+      "unicodeVersion": "18.0.0",
+      "changed": false,
+      "isCompatibilityForm": false,
+      "hasDevanagariNuqtaExclusion": false,
+      "sourceScalarCount": 4,
+      "normalizedScalarCount": 4,
+      "spans": [
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          4,
+          3,
+          4
+        ]
+      ]
+    }
+  ],
+  "atomicGroups": [
+    {
+      "original": "अग्निमीळे॑",
+      "status": "observed",
+      "reason": null,
+      "groupCount": 4,
+      "atomicGroupCount": 3,
+      "vedicGroupCount": 1,
+      "khojaGroupCount": 0,
+      "groups": [
+        {
+          "text": "अ",
+          "start": 0,
+          "end": 1,
+          "script": "Devanagari",
+          "hasVedicMark": false,
+          "hasKhojaMark": false,
+          "requiresAtomicGrouping": false,
+          "reason": null
+        },
+        {
+          "text": "ग्नि",
+          "start": 1,
+          "end": 5,
+          "script": "Devanagari",
+          "hasVedicMark": false,
+          "hasKhojaMark": false,
+          "requiresAtomicGrouping": true,
+          "reason": "multi-scalar-aksara-or-grapheme"
+        },
+        {
+          "text": "मी",
+          "start": 5,
+          "end": 7,
+          "script": "Devanagari",
+          "hasVedicMark": false,
+          "hasKhojaMark": false,
+          "requiresAtomicGrouping": true,
+          "reason": "multi-scalar-aksara-or-grapheme"
+        },
+        {
+          "text": "ळे॑",
+          "start": 7,
+          "end": 10,
+          "script": "Devanagari",
+          "hasVedicMark": true,
+          "hasKhojaMark": false,
+          "requiresAtomicGrouping": true,
+          "reason": "vedic-accent-reattachment"
+        }
+      ],
+      "identityPartition": [
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          5,
+          1,
+          5
+        ],
+        [
+          5,
+          7,
+          5,
+          7
+        ],
+        [
+          7,
+          10,
+          7,
+          10
+        ]
+      ]
+    },
+    {
+      "original": "કુ૽",
+      "status": "observed",
+      "reason": null,
+      "groupCount": 1,
+      "atomicGroupCount": 1,
+      "vedicGroupCount": 0,
+      "khojaGroupCount": 1,
+      "groups": [
+        {
+          "text": "કુ૽",
+          "start": 0,
+          "end": 3,
+          "script": "Gujarati",
+          "hasVedicMark": false,
+          "hasKhojaMark": true,
+          "requiresAtomicGrouping": true,
+          "reason": "post-vowel-khoja-ordering"
+        }
+      ],
+      "identityPartition": [
+        [
+          0,
+          3,
+          0,
+          3
+        ]
+      ]
+    }
+  ],
+  "protectedSpans": [
+    {
+      "original": "नमस्ते [[URL:https://x.dev]] विश्व \\[[ok\\]]",
+      "strippedText": "नमस्ते URL:https://x.dev विश्व [[ok]]",
+      "status": "observed",
+      "reason": null,
+      "issueOffset": null,
+      "openDelimiter": "[[",
+      "closeDelimiter": "]]",
+      "escape": "\\",
+      "spans": [
+        {
+          "kind": "convertible",
+          "text": "नमस्ते ",
+          "originalStart": 0,
+          "originalEnd": 7,
+          "strippedStart": 0,
+          "strippedEnd": 7
+        },
+        {
+          "kind": "protected",
+          "text": "URL:https://x.dev",
+          "originalStart": 7,
+          "originalEnd": 28,
+          "strippedStart": 7,
+          "strippedEnd": 24
+        },
+        {
+          "kind": "convertible",
+          "text": " विश्व [[ok]]",
+          "originalStart": 28,
+          "originalEnd": 43,
+          "strippedStart": 24,
+          "strippedEnd": 37
+        }
+      ],
+      "scalarPartition": [
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          2
+        ],
+        [
+          2,
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          5,
+          4,
+          5
+        ],
+        [
+          5,
+          6,
+          5,
+          6
+        ],
+        [
+          6,
+          7,
+          6,
+          7
+        ],
+        [
+          7,
+          9,
+          7,
+          7
+        ],
+        [
+          9,
+          10,
+          7,
+          8
+        ],
+        [
+          10,
+          11,
+          8,
+          9
+        ],
+        [
+          11,
+          12,
+          9,
+          10
+        ],
+        [
+          12,
+          13,
+          10,
+          11
+        ],
+        [
+          13,
+          14,
+          11,
+          12
+        ],
+        [
+          14,
+          15,
+          12,
+          13
+        ],
+        [
+          15,
+          16,
+          13,
+          14
+        ],
+        [
+          16,
+          17,
+          14,
+          15
+        ],
+        [
+          17,
+          18,
+          15,
+          16
+        ],
+        [
+          18,
+          19,
+          16,
+          17
+        ],
+        [
+          19,
+          20,
+          17,
+          18
+        ],
+        [
+          20,
+          21,
+          18,
+          19
+        ],
+        [
+          21,
+          22,
+          19,
+          20
+        ],
+        [
+          22,
+          23,
+          20,
+          21
+        ],
+        [
+          23,
+          24,
+          21,
+          22
+        ],
+        [
+          24,
+          25,
+          22,
+          23
+        ],
+        [
+          25,
+          26,
+          23,
+          24
+        ],
+        [
+          26,
+          28,
+          24,
+          24
+        ],
+        [
+          28,
+          29,
+          24,
+          25
+        ],
+        [
+          29,
+          30,
+          25,
+          26
+        ],
+        [
+          30,
+          31,
+          26,
+          27
+        ],
+        [
+          31,
+          32,
+          27,
+          28
+        ],
+        [
+          32,
+          33,
+          28,
+          29
+        ],
+        [
+          33,
+          34,
+          29,
+          30
+        ],
+        [
+          34,
+          35,
+          30,
+          31
+        ],
+        [
+          35,
+          38,
+          31,
+          33
+        ],
+        [
+          38,
+          39,
+          33,
+          34
+        ],
+        [
+          39,
+          40,
+          34,
+          35
+        ],
+        [
+          40,
+          43,
+          35,
+          37
+        ]
+      ]
+    },
+    {
+      "original": "अ [[unclosed",
+      "strippedText": null,
+      "status": "unavailable",
+      "reason": "Unclosed protected delimiter",
+      "issueOffset": 2,
+      "openDelimiter": "[[",
+      "closeDelimiter": "]]",
+      "escape": "\\",
+      "spans": null,
+      "scalarPartition": null
+    },
+    {
+      "original": "नमस्ते [[JSON_KEY]] राम",
+      "rendered": "namaste JSON_KEY rāma",
+      "target": "deva_to_latn_iast",
+      "status": "observed",
+      "reason": null,
+      "issueOffset": null,
+      "sourceScalarCount": 23,
+      "renderedScalarCount": 21,
+      "spans": [
+        {
+          "kind": "convertible",
+          "sourceText": "नमस्ते ",
+          "renderedText": "namaste ",
+          "originalStart": 0,
+          "originalEnd": 7,
+          "renderedStart": 0,
+          "renderedEnd": 8
+        },
+        {
+          "kind": "protected",
+          "sourceText": "JSON_KEY",
+          "renderedText": "JSON_KEY",
+          "originalStart": 7,
+          "originalEnd": 19,
+          "renderedStart": 8,
+          "renderedEnd": 16
+        },
+        {
+          "kind": "convertible",
+          "sourceText": " राम",
+          "renderedText": " rāma",
+          "originalStart": 19,
+          "originalEnd": 23,
+          "renderedStart": 16,
+          "renderedEnd": 21
+        }
+      ],
+      "scalarPartition": [
+        [
+          0,
+          7,
+          0,
+          8
+        ],
+        [
+          7,
+          19,
+          8,
+          16
+        ],
+        [
+          19,
+          23,
+          16,
+          21
+        ]
+      ]
+    },
+    {
+      "original": "नमस्ते JSON राम",
+      "rendered": "namaste JSON rāma",
+      "target": "deva_to_latn_iast",
+      "status": "observed",
+      "reason": null,
+      "issueOffset": null,
+      "sourceScalarCount": 15,
+      "renderedScalarCount": 17,
+      "spans": [
+        {
+          "kind": "convertible",
+          "sourceText": "नमस्ते ",
+          "renderedText": "namaste ",
+          "originalStart": 0,
+          "originalEnd": 7,
+          "renderedStart": 0,
+          "renderedEnd": 8
+        },
+        {
+          "kind": "protected",
+          "sourceText": "JSON",
+          "renderedText": "JSON",
+          "originalStart": 7,
+          "originalEnd": 11,
+          "renderedStart": 8,
+          "renderedEnd": 12
+        },
+        {
+          "kind": "convertible",
+          "sourceText": " राम",
+          "renderedText": " rāma",
+          "originalStart": 11,
+          "originalEnd": 15,
+          "renderedStart": 12,
+          "renderedEnd": 17
+        }
+      ],
+      "scalarPartition": [
+        [
+          0,
+          7,
+          0,
+          8
+        ],
+        [
+          7,
+          11,
+          8,
+          12
+        ],
+        [
+          11,
+          15,
+          12,
+          17
+        ]
+      ]
+    }
+  ],
+  "accessibility": [
+    {
+      "original": "नमस्ते world\n\nسلام राम",
+      "status": "observed",
+      "reason": null,
+      "declaredLanguage": "hindi",
+      "bidiReorderingApplied": false,
+      "hasMixedDirectionality": true,
+      "paragraphCount": 2,
+      "lineCount": 3,
+      "runs": [
+        {
+          "readingOrderIndex": 0,
+          "paragraphIndex": 0,
+          "lineIndex": 0,
+          "text": "नमस्ते",
+          "start": 0,
+          "end": 6,
+          "script": "Devanagari",
+          "bcp47LanguageTag": "hi",
+          "directionality": "ltr"
+        },
+        {
+          "readingOrderIndex": 1,
+          "paragraphIndex": 0,
+          "lineIndex": 0,
+          "text": " ",
+          "start": 6,
+          "end": 7,
+          "script": "Common",
+          "bcp47LanguageTag": "und",
+          "directionality": "neutral"
+        },
+        {
+          "readingOrderIndex": 2,
+          "paragraphIndex": 0,
+          "lineIndex": 0,
+          "text": "world",
+          "start": 7,
+          "end": 12,
+          "script": "Latin",
+          "bcp47LanguageTag": "und",
+          "directionality": "ltr"
+        },
+        {
+          "readingOrderIndex": 3,
+          "paragraphIndex": 1,
+          "lineIndex": 2,
+          "text": "سلام",
+          "start": 14,
+          "end": 18,
+          "script": "Other",
+          "bcp47LanguageTag": "und",
+          "directionality": "rtl"
+        },
+        {
+          "readingOrderIndex": 4,
+          "paragraphIndex": 1,
+          "lineIndex": 2,
+          "text": " ",
+          "start": 18,
+          "end": 19,
+          "script": "Common",
+          "bcp47LanguageTag": "und",
+          "directionality": "neutral"
+        },
+        {
+          "readingOrderIndex": 5,
+          "paragraphIndex": 1,
+          "lineIndex": 2,
+          "text": "राम",
+          "start": 19,
+          "end": 22,
+          "script": "Devanagari",
+          "bcp47LanguageTag": "hi",
+          "directionality": "ltr"
+        }
+      ]
+    },
+    {
+      "original": "કેમ છો",
+      "status": "observed",
+      "reason": null,
+      "declaredLanguage": "auto",
+      "bidiReorderingApplied": false,
+      "hasMixedDirectionality": false,
+      "paragraphCount": 1,
+      "lineCount": 1,
+      "runs": [
+        {
+          "readingOrderIndex": 0,
+          "paragraphIndex": 0,
+          "lineIndex": 0,
+          "text": "કેમ",
+          "start": 0,
+          "end": 3,
+          "script": "Gujarati",
+          "bcp47LanguageTag": "und",
+          "directionality": "ltr"
+        },
+        {
+          "readingOrderIndex": 1,
+          "paragraphIndex": 0,
+          "lineIndex": 0,
+          "text": " ",
+          "start": 3,
+          "end": 4,
+          "script": "Common",
+          "bcp47LanguageTag": "und",
+          "directionality": "neutral"
+        },
+        {
+          "readingOrderIndex": 2,
+          "paragraphIndex": 0,
+          "lineIndex": 0,
+          "text": "છો",
+          "start": 4,
+          "end": 6,
+          "script": "Gujarati",
+          "bcp47LanguageTag": "und",
+          "directionality": "ltr"
+        }
+      ]
+    }
+  ],
+  "ipa": [
+    {
+      "original": "/ˈkə.məl/",
+      "status": "observed",
+      "reason": null,
+      "notation": "phonemic",
+      "body": "ˈkə.məl",
+      "segments": [
+        {
+          "segment": "k",
+          "naturalClass": "plosive",
+          "isVowel": false,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": false
+        },
+        {
+          "segment": "ə",
+          "naturalClass": "vowel",
+          "isVowel": true,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": false
+        },
+        {
+          "segment": "m",
+          "naturalClass": "nasal",
+          "isVowel": false,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": false
+        },
+        {
+          "segment": "ə",
+          "naturalClass": "vowel",
+          "isVowel": true,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": false
+        },
+        {
+          "segment": "l",
+          "naturalClass": "liquid",
+          "isVowel": false,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": false
+        }
+      ],
+      "unclassifiedTokens": [],
+      "segmentCount": 5,
+      "classifiedCount": 5,
+      "vowelCount": 2,
+      "consonantCount": 3,
+      "syllabicConsonantCount": 0,
+      "vowelToConsonantRatio": 0.6666666666666666,
+      "naturalClassCounts": {
+        "vowel": 2,
+        "plosive": 1,
+        "affricate": 0,
+        "sibilant": 0,
+        "fricative": 0,
+        "nasal": 1,
+        "liquid": 1,
+        "glide": 0
+      },
+      "naturalClassDensities": {
+        "vowel": 0.4,
+        "plosive": 0.2,
+        "affricate": 0.0,
+        "sibilant": 0.0,
+        "fricative": 0.0,
+        "nasal": 0.2,
+        "liquid": 0.2,
+        "glide": 0.0
+      },
+      "phonemeEntropyBits": 1.9219280948873623,
+      "primaryStressCount": 1,
+      "secondaryStressCount": 0,
+      "syllableBoundaryCount": 1,
+      "lengthMarkCount": 0,
+      "provenance": "International Phonetic Association (IPA) Chart"
+    },
+    {
+      "original": "[t͡ʃʰaːt̪.r̩]",
+      "status": "observed",
+      "reason": null,
+      "notation": "phonetic",
+      "body": "t͡ʃʰaːt̪.r̩",
+      "segments": [
+        {
+          "segment": "t͡ʃʰ",
+          "naturalClass": "affricate",
+          "isVowel": false,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": false
+        },
+        {
+          "segment": "aː",
+          "naturalClass": "vowel",
+          "isVowel": true,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": true
+        },
+        {
+          "segment": "t̪",
+          "naturalClass": "plosive",
+          "isVowel": false,
+          "isSyllabicConsonant": false,
+          "hasLengthMark": false
+        },
+        {
+          "segment": "r̩",
+          "naturalClass": "liquid",
+          "isVowel": false,
+          "isSyllabicConsonant": true,
+          "hasLengthMark": false
+        }
+      ],
+      "unclassifiedTokens": [],
+      "segmentCount": 4,
+      "classifiedCount": 4,
+      "vowelCount": 1,
+      "consonantCount": 3,
+      "syllabicConsonantCount": 1,
+      "vowelToConsonantRatio": 0.3333333333333333,
+      "naturalClassCounts": {
+        "vowel": 1,
+        "plosive": 1,
+        "affricate": 1,
+        "sibilant": 0,
+        "fricative": 0,
+        "nasal": 0,
+        "liquid": 1,
+        "glide": 0
+      },
+      "naturalClassDensities": {
+        "vowel": 0.25,
+        "plosive": 0.25,
+        "affricate": 0.25,
+        "sibilant": 0.0,
+        "fricative": 0.0,
+        "nasal": 0.0,
+        "liquid": 0.25,
+        "glide": 0.0
+      },
+      "phonemeEntropyBits": 2.0,
+      "primaryStressCount": 0,
+      "secondaryStressCount": 0,
+      "syllableBoundaryCount": 1,
+      "lengthMarkCount": 1,
+      "provenance": "International Phonetic Association (IPA) Chart"
+    },
+    {
+      "original": "",
+      "status": "unavailable",
+      "reason": "No IPA segments present",
+      "notation": "unspecified",
+      "body": "",
+      "segments": [],
+      "unclassifiedTokens": [],
+      "segmentCount": 0,
+      "classifiedCount": 0,
+      "vowelCount": 0,
+      "consonantCount": 0,
+      "syllabicConsonantCount": 0,
+      "vowelToConsonantRatio": null,
+      "naturalClassCounts": null,
+      "naturalClassDensities": null,
+      "phonemeEntropyBits": null,
+      "primaryStressCount": 0,
+      "secondaryStressCount": 0,
+      "syllableBoundaryCount": 0,
+      "lengthMarkCount": 0,
+      "provenance": "International Phonetic Association (IPA) Chart"
+    }
+  ],
+  "sonority": [
+    {
+      "status": "observed",
+      "reason": null,
+      "syllableCount": 3,
+      "totalRises": 4,
+      "totalFalls": 2,
+      "totalViolations": 0,
+      "sspCompliantSyllableCount": 3,
+      "syllables": [
+        {
+          "segments": [
+            "p",
+            "ɾ",
+            "eː",
+            "m"
+          ],
+          "ranks": [
+            0,
+            3,
+            6,
+            2
+          ],
+          "status": "observed",
+          "reason": null,
+          "unclassifiedSegments": [],
+          "peakIndex": 2,
+          "rises": 2,
+          "falls": 1,
+          "onsetViolations": 0,
+          "codaViolations": 0,
+          "isSspCompliant": true
+        },
+        {
+          "segments": [
+            "k",
+            "ə"
+          ],
+          "ranks": [
+            0,
+            6
+          ],
+          "status": "observed",
+          "reason": null,
+          "unclassifiedSegments": [],
+          "peakIndex": 1,
+          "rises": 1,
+          "falls": 0,
+          "onsetViolations": 0,
+          "codaViolations": 0,
+          "isSspCompliant": true
+        },
+        {
+          "segments": [
+            "m",
+            "ə",
+            "l"
+          ],
+          "ranks": [
+            2,
+            6,
+            3
+          ],
+          "status": "observed",
+          "reason": null,
+          "unclassifiedSegments": [],
+          "peakIndex": 1,
+          "rises": 1,
+          "falls": 1,
+          "onsetViolations": 0,
+          "codaViolations": 0,
+          "isSspCompliant": true
+        }
+      ],
+      "provenance": "Clements (1990) / Parker (2002) Ordinal Sonority Hierarchy"
+    },
+    {
+      "status": "uncertain",
+      "reason": "At least one syllable contains an unclassified IPA segment",
+      "syllableCount": 2,
+      "totalRises": null,
+      "totalFalls": null,
+      "totalViolations": null,
+      "sspCompliantSyllableCount": null,
+      "syllables": [
+        {
+          "segments": [
+            "s",
+            "t",
+            "a"
+          ],
+          "ranks": [
+            1,
+            0,
+            7
+          ],
+          "status": "observed",
+          "reason": null,
+          "unclassifiedSegments": [],
+          "peakIndex": 2,
+          "rises": 1,
+          "falls": 0,
+          "onsetViolations": 1,
+          "codaViolations": 0,
+          "isSspCompliant": false
+        },
+        {
+          "segments": [
+            "k",
+            "?"
+          ],
+          "ranks": [
+            0,
+            null
+          ],
+          "status": "uncertain",
+          "reason": "Contains unclassified IPA segment",
+          "unclassifiedSegments": [
+            "?"
+          ],
+          "peakIndex": null,
+          "rises": null,
+          "falls": null,
+          "onsetViolations": null,
+          "codaViolations": null,
+          "isSspCompliant": null
+        }
+      ],
+      "provenance": "Clements (1990) / Parker (2002) Ordinal Sonority Hierarchy"
+    }
+  ],
+  "g2p": [
+    {
+      "original": "कमल",
+      "status": "observed",
+      "reason": null,
+      "language": "hindi",
+      "schwaPolicy": "language",
+      "notation": "phonemic",
+      "ipa": "/kə.məl/",
+      "words": [
+        {
+          "word": "कमल",
+          "ipa": "/kə.məl/",
+          "syllables": [
+            "kə",
+            "məl"
+          ],
+          "alternatives": [],
+          "ambiguousReasons": []
+        }
+      ],
+      "ambiguityCount": 0,
+      "provenance": "Panini Astadhyayi / Ohala (1977) / Cardona Gujarati Grammar"
+    },
+    {
+      "original": "कमल",
+      "status": "observed",
+      "reason": null,
+      "language": "sanskrit",
+      "schwaPolicy": "language",
+      "notation": "phonemic",
+      "ipa": "/ka.ma.la/",
+      "words": [
+        {
+          "word": "कमल",
+          "ipa": "/ka.ma.la/",
+          "syllables": [
+            "ka",
+            "ma",
+            "la"
+          ],
+          "alternatives": [],
+          "ambiguousReasons": []
+        }
+      ],
+      "ambiguityCount": 0,
+      "provenance": "Panini Astadhyayi / Ohala (1977) / Cardona Gujarati Grammar"
+    },
+    {
+      "original": "ज्ञान",
+      "status": "uncertain",
+      "reason": "One or more segments carry profile or lexical ambiguity",
+      "language": "gujarati",
+      "schwaPolicy": "language",
+      "notation": "phonemic",
+      "ipa": "/ɡnaːn̪/",
+      "words": [
+        {
+          "word": "ज्ञान",
+          "ipa": "/ɡnaːn̪/",
+          "syllables": [
+            "ɡnaːn̪"
+          ],
+          "alternatives": [
+            "ɟɲ",
+            "ɡj"
+          ],
+          "ambiguousReasons": [
+            "jnya-cluster-regional-variation"
+          ]
+        }
+      ],
+      "ambiguityCount": 1,
+      "provenance": "Panini Astadhyayi / Ohala (1977) / Cardona Gujarati Grammar"
+    },
+    {
+      "original": "hello",
+      "status": "unavailable",
+      "reason": "No Devanagari or Gujarati words present",
+      "language": "sanskrit",
+      "schwaPolicy": "language",
+      "notation": "phonemic",
+      "ipa": null,
+      "words": [],
+      "ambiguityCount": 0,
+      "provenance": "Panini Astadhyayi / Ohala (1977) / Cardona Gujarati Grammar"
+    }
+  ],
+  "profiles": {
+    "summary": {
+      "profileCount": 30,
+      "curatedCount": 13,
+      "uncuratedCount": 17
+    },
+    "lookup": [
+      {
+        "id": "sanskrit",
+        "kind": "language",
+        "status": "observed",
+        "curatedRules": true,
+        "script": "Devanagari",
+        "period": "classical",
+        "schwaPolicy": "none",
+        "anusvaraAddsWeight": true,
+        "vowelLengthContrast": true,
+        "primaryCitations": [
+          "Panini Astadhyayi",
+          "Unicode 18.0.0 Ch. 12"
+        ]
+      },
+      {
+        "id": "marathi",
+        "kind": "language-variety",
+        "status": "uncertain",
+        "curatedRules": false,
+        "reason": "Curated dialect/period phonology and schwa rules pending sourced validation",
+        "script": "Devanagari",
+        "period": "modern",
+        "schwaPolicy": null,
+        "anusvaraAddsWeight": null,
+        "vowelLengthContrast": null,
+        "primaryCitations": [
+          "Unicode 18.0.0 Ch. 12"
+        ]
+      },
+      {
+        "id": "unknown-variety",
+        "kind": null,
+        "status": "unavailable",
+        "curatedRules": false,
+        "reason": "Unknown profile: unknown-variety",
+        "primaryCitations": []
+      }
+    ]
+  },
+  "scriptTraps": [
+    {
+      "original": "ॹ ૹ ॽ ॸ ꣠ ॐ क़ क़ ૺ",
+      "status": "observed",
+      "reason": null,
+      "trapCount": 9,
+      "traps": [
+        {
+          "trapId": "avestan-zha-zhe",
+          "scalarOffset": 0,
+          "scalar": "ॹ",
+          "hex": "U+0979",
+          "script": "Devanagari",
+          "severity": "info",
+          "summary": "Avestan ZHA/ZHE (/ʒ/) paired across Devanagari and Gujarati; outside classical IAST.",
+          "pragmaticFallback": "Maps to zh in extended Latin and pairs U+0979 <-> U+0AF9."
+        },
+        {
+          "trapId": "avestan-zha-zhe",
+          "scalarOffset": 2,
+          "scalar": "ૹ",
+          "hex": "U+0AF9",
+          "script": "Gujarati",
+          "severity": "info",
+          "summary": "Avestan ZHA/ZHE (/ʒ/) paired across Devanagari and Gujarati; outside classical IAST.",
+          "pragmaticFallback": "Maps to zh in extended Latin and pairs U+0979 <-> U+0AF9."
+        },
+        {
+          "trapId": "glottal-stop-vs-avagraha",
+          "scalarOffset": 4,
+          "scalar": "ॽ",
+          "hex": "U+097D",
+          "script": "Devanagari",
+          "severity": "warning",
+          "summary": "U+097D is Limbu glottal stop /ʔ/, whereas U+093D/U+0ABD are Sanskrit avagraha elision signs.",
+          "pragmaticFallback": "Gujarati has no dedicated glottal stop and falls back pragmatically to ઽ."
+        },
+        {
+          "trapId": "marwari-dda",
+          "scalarOffset": 6,
+          "scalar": "ॸ",
+          "hex": "U+0978",
+          "script": "Devanagari",
+          "severity": "warning",
+          "summary": "Marwari DDA (U+0978, /ɖ/) contrasts with flapped ड (/ɽ/) in Marwari orthography.",
+          "pragmaticFallback": "Pragmatic Gujarati fallback is ડ, which collapses the Marwari contrast."
+        },
+        {
+          "trapId": "samaveda-combining-digits",
+          "scalarOffset": 8,
+          "scalar": "꣠",
+          "hex": "U+A8E0",
+          "script": "Devanagari",
+          "severity": "warning",
+          "summary": "U+A8E0..U+A8E9 are combining Samaveda cantillation marks, never cardinal numerals.",
+          "pragmaticFallback": "Preserved as Vedic annotations; never converted as digits."
+        },
+        {
+          "trapId": "om-sign-vs-syllable",
+          "scalarOffset": 10,
+          "scalar": "ॐ",
+          "hex": "U+0950",
+          "script": "Devanagari",
+          "severity": "info",
+          "summary": "Dedicated Om signs (ॐ/ૐ/ꣽ) are distinct from ordinary oṃ sequences unless edition policy equates them.",
+          "pragmaticFallback": "Jain Om (ꣽ) falls back to ૐ/oṃ."
+        },
+        {
+          "trapId": "decomposed-nuqta",
+          "scalarOffset": 12,
+          "scalar": "क़",
+          "hex": "U+0915+U+093C",
+          "script": "Devanagari",
+          "severity": "info",
+          "summary": "Decomposed base + nukta sequence; preserve sequence when bibliographic identity matters.",
+          "pragmaticFallback": "Canonical UAX #15 form equals decomposed sequence for U+0958..U+095F."
+        },
+        {
+          "trapId": "decomposed-nuqta",
+          "scalarOffset": 15,
+          "scalar": "क़",
+          "hex": "U+0915+U+093C",
+          "script": "Devanagari",
+          "severity": "info",
+          "summary": "Decomposed base + nukta sequence; preserve sequence when bibliographic identity matters.",
+          "pragmaticFallback": "Canonical UAX #15 form equals decomposed sequence for U+0958..U+095F."
+        },
+        {
+          "trapId": "gujarati-khoja-signs",
+          "scalarOffset": 18,
+          "scalar": "ૺ",
+          "hex": "U+0AFA",
+          "script": "Gujarati",
+          "severity": "warning",
+          "summary": "Khoja Arabic-transliteration signs (U+0AFA..U+0AFF) depend on declared Arabic convention; shadda (ૻ) does not delete inherent vowel.",
+          "pragmaticFallback": "Functional analogues only outside Gujarati Khoja texts."
+        }
+      ],
+      "provenance": "Unicode 18.0.0 / ISO 15919 / ALA-LC / L2-15-103"
+    }
+  ],
+  "latinCollisions": [
+    {
+      "token": "ṛ",
+      "scheme": null,
+      "kind": "uncertain",
+      "reason": "Token maps to different Indic characters across declared schemes",
+      "resolved": null,
+      "candidates": {
+        "strictIast": {
+          "devanagari": "ऋ",
+          "gujarati": "ઋ",
+          "role": "vocalic-r"
+        },
+        "iso15919Core": {
+          "devanagari": "ड़",
+          "gujarati": "ડ઼",
+          "role": "retroflex-flap"
+        },
+        "alaLcSanskrit": {
+          "devanagari": "ऋ",
+          "gujarati": "ઋ",
+          "role": "vocalic-r"
+        }
+      }
+    },
+    {
+      "token": "ṛ",
+      "scheme": "strictIast",
+      "kind": "observed",
+      "reason": null,
+      "resolved": {
+        "devanagari": "ऋ",
+        "gujarati": "ઋ",
+        "role": "vocalic-r"
+      },
+      "candidates": {
+        "strictIast": {
+          "devanagari": "ऋ",
+          "gujarati": "ઋ",
+          "role": "vocalic-r"
+        },
+        "iso15919Core": {
+          "devanagari": "ड़",
+          "gujarati": "ડ઼",
+          "role": "retroflex-flap"
+        },
+        "alaLcSanskrit": {
+          "devanagari": "ऋ",
+          "gujarati": "ઋ",
+          "role": "vocalic-r"
+        }
+      }
+    },
+    {
+      "token": "ṛ",
+      "scheme": "iso15919Core",
+      "kind": "observed",
+      "reason": null,
+      "resolved": {
+        "devanagari": "ड़",
+        "gujarati": "ડ઼",
+        "role": "retroflex-flap"
+      },
+      "candidates": {
+        "strictIast": {
+          "devanagari": "ऋ",
+          "gujarati": "ઋ",
+          "role": "vocalic-r"
+        },
+        "iso15919Core": {
+          "devanagari": "ड़",
+          "gujarati": "ડ઼",
+          "role": "retroflex-flap"
+        },
+        "alaLcSanskrit": {
+          "devanagari": "ऋ",
+          "gujarati": "ઋ",
+          "role": "vocalic-r"
+        }
+      }
+    },
+    {
+      "token": "k͟h",
+      "scheme": "strictIast",
+      "kind": "N/A",
+      "reason": "Token k͟h is not native to strictIast",
+      "resolved": null,
+      "candidates": {
+        "strictIast": null,
+        "iso15919Core": {
+          "devanagari": "ख़",
+          "gujarati": "ખ઼",
+          "role": "velar-fricative"
+        },
+        "alaLcSanskrit": null
+      }
+    },
+    {
+      "token": "ṃ",
+      "scheme": null,
+      "kind": "observed",
+      "reason": null,
+      "resolved": {
+        "devanagari": "ं",
+        "gujarati": "ં",
+        "role": "anusvara"
+      },
+      "candidates": {
+        "strictIast": {
+          "devanagari": "ं",
+          "gujarati": "ં",
+          "role": "anusvara"
+        },
+        "iso15919Core": {
+          "devanagari": "ं",
+          "gujarati": "ં",
+          "role": "anusvara"
+        },
+        "alaLcSanskrit": {
+          "devanagari": "ं",
+          "gujarati": "ં",
+          "role": "anusvara"
+        }
+      }
+    }
+  ],
+  "sandhi": [
+    {
+      "original": "विद्यालयः",
+      "status": "uncertain",
+      "reason": "Sandhi split candidates are unverified structural hypotheses without lexical lookup",
+      "inputScript": "Devanagari",
+      "normalizedIast": "vidyālayaḥ",
+      "requiresLexicalValidation": true,
+      "candidateCount": 8,
+      "candidates": [
+        {
+          "left": "वित्",
+          "right": "यालयः",
+          "leftIast": "vit",
+          "rightIast": "yālayaḥ",
+          "ruleId": "jashtva",
+          "sutra": "Panini 8.2.39",
+          "category": "consonant-sandhi"
+        },
+        {
+          "left": "विदि",
+          "right": "आलयः",
+          "leftIast": "vidi",
+          "rightIast": "ālayaḥ",
+          "ruleId": "yan",
+          "sutra": "Panini 6.1.77",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "विदी",
+          "right": "आलयः",
+          "leftIast": "vidī",
+          "rightIast": "ālayaḥ",
+          "ruleId": "yan",
+          "sutra": "Panini 6.1.77",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "विद्य",
+          "right": "अलयः",
+          "leftIast": "vidya",
+          "rightIast": "alayaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "विद्य",
+          "right": "आलयः",
+          "leftIast": "vidya",
+          "rightIast": "ālayaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "विद्या",
+          "right": "अलयः",
+          "leftIast": "vidyā",
+          "rightIast": "alayaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "विद्या",
+          "right": "आलयः",
+          "leftIast": "vidyā",
+          "rightIast": "ālayaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "विद्याले",
+          "right": "अः",
+          "leftIast": "vidyāle",
+          "rightIast": "aḥ",
+          "ruleId": "ayavayava",
+          "sutra": "Panini 6.1.78",
+          "category": "vowel-sandhi"
+        }
+      ],
+      "provenance": "Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 8.2.39, 8.4.40, 8.4.60)"
+    },
+    {
+      "original": "नरेन्द्रः",
+      "status": "uncertain",
+      "reason": "Sandhi split candidates are unverified structural hypotheses without lexical lookup",
+      "inputScript": "Devanagari",
+      "normalizedIast": "narendraḥ",
+      "requiresLexicalValidation": true,
+      "candidateCount": 5,
+      "candidates": [
+        {
+          "left": "नर",
+          "right": "इन्द्रः",
+          "leftIast": "nara",
+          "rightIast": "indraḥ",
+          "ruleId": "guna",
+          "sutra": "Panini 6.1.87",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "नर",
+          "right": "ईन्द्रः",
+          "leftIast": "nara",
+          "rightIast": "īndraḥ",
+          "ruleId": "guna",
+          "sutra": "Panini 6.1.87",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "नरा",
+          "right": "इन्द्रः",
+          "leftIast": "narā",
+          "rightIast": "indraḥ",
+          "ruleId": "guna",
+          "sutra": "Panini 6.1.87",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "नरा",
+          "right": "ईन्द्रः",
+          "leftIast": "narā",
+          "rightIast": "īndraḥ",
+          "ruleId": "guna",
+          "sutra": "Panini 6.1.87",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "नरेन्त्",
+          "right": "रः",
+          "leftIast": "narent",
+          "rightIast": "raḥ",
+          "ruleId": "jashtva",
+          "sutra": "Panini 8.2.39",
+          "category": "consonant-sandhi"
+        }
+      ],
+      "provenance": "Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 8.2.39, 8.4.40, 8.4.60)"
+    },
+    {
+      "original": "इत्यादि",
+      "status": "uncertain",
+      "reason": "Sandhi split candidates are unverified structural hypotheses without lexical lookup",
+      "inputScript": "Devanagari",
+      "normalizedIast": "ityādi",
+      "requiresLexicalValidation": true,
+      "candidateCount": 6,
+      "candidates": [
+        {
+          "left": "इति",
+          "right": "आदि",
+          "leftIast": "iti",
+          "rightIast": "ādi",
+          "ruleId": "yan",
+          "sutra": "Panini 6.1.77",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "इती",
+          "right": "आदि",
+          "leftIast": "itī",
+          "rightIast": "ādi",
+          "ruleId": "yan",
+          "sutra": "Panini 6.1.77",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "इत्य",
+          "right": "अदि",
+          "leftIast": "itya",
+          "rightIast": "adi",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "इत्य",
+          "right": "आदि",
+          "leftIast": "itya",
+          "rightIast": "ādi",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "इत्या",
+          "right": "अदि",
+          "leftIast": "ityā",
+          "rightIast": "adi",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "इत्या",
+          "right": "आदि",
+          "leftIast": "ityā",
+          "rightIast": "ādi",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        }
+      ],
+      "provenance": "Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 8.2.39, 8.4.40, 8.4.60)"
+    },
+    {
+      "original": "वागीशः",
+      "status": "uncertain",
+      "reason": "Sandhi split candidates are unverified structural hypotheses without lexical lookup",
+      "inputScript": "Devanagari",
+      "normalizedIast": "vāgīśaḥ",
+      "requiresLexicalValidation": true,
+      "candidateCount": 9,
+      "candidates": [
+        {
+          "left": "व",
+          "right": "अगीशः",
+          "leftIast": "va",
+          "rightIast": "agīśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "व",
+          "right": "आगीशः",
+          "leftIast": "va",
+          "rightIast": "āgīśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "वा",
+          "right": "अगीशः",
+          "leftIast": "vā",
+          "rightIast": "agīśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "वा",
+          "right": "आगीशः",
+          "leftIast": "vā",
+          "rightIast": "āgīśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "वाक्",
+          "right": "ईशः",
+          "leftIast": "vāk",
+          "rightIast": "īśaḥ",
+          "ruleId": "jashtva",
+          "sutra": "Panini 8.2.39",
+          "category": "consonant-sandhi"
+        },
+        {
+          "left": "वागि",
+          "right": "इशः",
+          "leftIast": "vāgi",
+          "rightIast": "iśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "वागि",
+          "right": "ईशः",
+          "leftIast": "vāgi",
+          "rightIast": "īśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "वागी",
+          "right": "इशः",
+          "leftIast": "vāgī",
+          "rightIast": "iśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        },
+        {
+          "left": "वागी",
+          "right": "ईशः",
+          "leftIast": "vāgī",
+          "rightIast": "īśaḥ",
+          "ruleId": "savarnadirgha",
+          "sutra": "Panini 6.1.101",
+          "category": "vowel-sandhi"
+        }
+      ],
+      "provenance": "Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 8.2.39, 8.4.40, 8.4.60)"
+    },
+    {
+      "original": "सच्चित्",
+      "status": "uncertain",
+      "reason": "Sandhi split candidates are unverified structural hypotheses without lexical lookup",
+      "inputScript": "Devanagari",
+      "normalizedIast": "saccit",
+      "requiresLexicalValidation": true,
+      "candidateCount": 1,
+      "candidates": [
+        {
+          "left": "सत्",
+          "right": "चित्",
+          "leftIast": "sat",
+          "rightIast": "cit",
+          "ruleId": "scutva-or-torli",
+          "sutra": "Panini 8.4.40/8.4.60",
+          "category": "consonant-sandhi"
+        }
+      ],
+      "provenance": "Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 8.2.39, 8.4.40, 8.4.60)"
+    },
+    {
+      "original": "दो शब्द",
+      "status": "unavailable",
+      "reason": "Expected a single non-empty Sanskrit word without whitespace",
+      "inputScript": null,
+      "normalizedIast": null,
+      "requiresLexicalValidation": true,
+      "candidateCount": null,
+      "candidates": null,
+      "provenance": "Panini Astadhyayi (rules 6.1.77, 6.1.78, 6.1.87, 6.1.88, 6.1.101, 6.1.109, 6.1.113, 8.2.39, 8.4.40, 8.4.60)"
+    }
+  ],
+  "morphology": [
+    {
+      "original": "राम ने धीरे-धीरे किताब पढ़ी।",
+      "status": "observed",
+      "reason": null,
+      "language": "hindi",
+      "analysisScope": "surface-orthographic-cues-only",
+      "requiresLexicalValidation": true,
+      "tokenCount": 5,
+      "markers": [
+        {
+          "tokenIndex": 1,
+          "token": "ने",
+          "cue": "karaka-postposition"
+        },
+        {
+          "tokenIndex": 2,
+          "token": "धीरे-धीरे",
+          "cue": "full-reduplication"
+        },
+        {
+          "tokenIndex": 4,
+          "token": "पढ़ी",
+          "cue": "nuqta-loan-orthography"
+        }
+      ]
+    },
+    {
+      "original": "આપણે ચા-બા અને રોટલી-બોટલી લાવ્યા.",
+      "status": "observed",
+      "reason": null,
+      "language": "gujarati",
+      "analysisScope": "surface-orthographic-cues-only",
+      "requiresLexicalValidation": true,
+      "tokenCount": 5,
+      "markers": [
+        {
+          "tokenIndex": 0,
+          "token": "આપણે",
+          "cue": "gujarati-pronoun-inclusive-we"
+        },
+        {
+          "tokenIndex": 0,
+          "token": "આપણે",
+          "cue": "candidate-ergative-or-locative-e"
+        },
+        {
+          "tokenIndex": 1,
+          "token": "ચા-બા",
+          "cue": "gujarati-echo-reduplication"
+        },
+        {
+          "tokenIndex": 2,
+          "token": "અને",
+          "cue": "candidate-ergative-or-locative-e"
+        },
+        {
+          "tokenIndex": 3,
+          "token": "રોટલી-બોટલી",
+          "cue": "gujarati-echo-reduplication"
+        }
+      ]
+    },
+    {
+      "original": "शिवोऽहम् तत्",
+      "status": "observed",
+      "reason": null,
+      "language": "sanskrit",
+      "analysisScope": "surface-orthographic-cues-only",
+      "requiresLexicalValidation": true,
+      "tokenCount": 2,
+      "markers": [
+        {
+          "tokenIndex": 0,
+          "token": "शिवोऽहम्",
+          "cue": "avagraha-sandhi-elision"
+        },
+        {
+          "tokenIndex": 0,
+          "token": "शिवोऽहम्",
+          "cue": "terminal-halant"
+        },
+        {
+          "tokenIndex": 1,
+          "token": "तत्",
+          "cue": "terminal-halant"
+        }
+      ]
+    }
+  ]
+}

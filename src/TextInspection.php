@@ -533,3 +533,238 @@ function inspect_text_counts(string $text): array
 {
     return inspectTextCounts($text);
 }
+
+/**
+ * Associatively compose two valid monotonic scalar-span partitions (A->B and B->C).
+ *
+ * @param list<list<int>> $firstSpans
+ * @param list<list<int>> $secondSpans
+ *
+ * @return array<string, mixed>
+ */
+function composeScalarSpans(
+    string $firstSource,
+    string $firstTarget,
+    array $firstSpans,
+    string $secondTarget,
+    array $secondSpans,
+): array {
+    $first = validateScalarSpanPartition($firstSource, $firstTarget, $firstSpans);
+    $second = validateScalarSpanPartition($firstTarget, $secondTarget, $secondSpans);
+    $base = [
+        'source' => $firstSource,
+        'intermediate' => $firstTarget,
+        'target' => $secondTarget,
+        'sourceScalarCount' => $first['sourceScalarCount'],
+        'targetScalarCount' => $second['targetScalarCount'],
+        'coordinateUnit' => 'Unicode scalar',
+        'interval' => 'half-open',
+    ];
+    if ($first['kind'] !== 'observed' || ! $first['valid']) {
+        return $base + [
+            'kind' => 'unavailable',
+            'reason' => 'First partition is unavailable or invalid',
+            'issue' => $first['issue'],
+            'spanCount' => null,
+            'spans' => null,
+        ];
+    }
+
+    if ($second['kind'] !== 'observed' || ! $second['valid']) {
+        return $base + [
+            'kind' => 'unavailable',
+            'reason' => 'Second partition is unavailable or invalid',
+            'issue' => $second['issue'],
+            'spanCount' => null,
+            'spans' => null,
+        ];
+    }
+
+    $composed = [];
+    $i = 0;
+    $j = 0;
+    $n1 = count($firstSpans);
+    $n2 = count($secondSpans);
+    $aPos = 0;
+    $cPos = 0;
+    while ($i < $n1 || $j < $n2) {
+        if ($i < $n1 && $firstSpans[$i][2] === $firstSpans[$i][3]) {
+            $a0 = $firstSpans[$i][0];
+            $a1 = $firstSpans[$i][1];
+            $composed[] = [$a0, $a1, $cPos, $cPos];
+            $aPos = $a1;
+            ++$i;
+            continue;
+        }
+
+        if ($j < $n2 && $secondSpans[$j][0] === $secondSpans[$j][1]) {
+            $c0 = $secondSpans[$j][2];
+            $c1 = $secondSpans[$j][3];
+            $composed[] = [$aPos, $aPos, $c0, $c1];
+            $cPos = $c1;
+            ++$j;
+            continue;
+        }
+
+        $a0 = $firstSpans[$i][0];
+        $a1 = $firstSpans[$i][1];
+        $b1End = $firstSpans[$i][3];
+        $b2End = $secondSpans[$j][1];
+        $c0 = $secondSpans[$j][2];
+        $c1 = $secondSpans[$j][3];
+        ++$i;
+        ++$j;
+        while ($b1End !== $b2End) {
+            if ($b1End < $b2End) {
+                $a1 = $firstSpans[$i][1];
+                $b1End = $firstSpans[$i][3];
+                ++$i;
+            } else {
+                $b2End = $secondSpans[$j][1];
+                $c1 = $secondSpans[$j][3];
+                ++$j;
+            }
+        }
+
+        $composed[] = [$a0, $a1, $c0, $c1];
+        $aPos = $a1;
+        $cPos = $c1;
+    }
+
+    return $base + [
+        'kind' => 'observed',
+        'reason' => null,
+        'issue' => null,
+        'spanCount' => count($composed),
+        'spans' => $composed,
+    ];
+}
+
+/**
+ * @param list<list<int>> $firstSpans
+ * @param list<list<int>> $secondSpans
+ *
+ * @return array<string, mixed>
+ */
+function compose_scalar_spans(
+    string $firstSource,
+    string $firstTarget,
+    array $firstSpans,
+    string $secondTarget,
+    array $secondSpans,
+): array {
+    return composeScalarSpans($firstSource, $firstTarget, $firstSpans, $secondTarget, $secondSpans);
+}
+
+/**
+ * Retain original diplomatic text alongside canonical UAX #15 form and scalar spans.
+ *
+ * @return array<string, mixed>
+ */
+function inspectNormalizationLayers(string $text, string $form = 'NFC'): array
+{
+    $normForm = strtoupper($form);
+    if ($normForm !== 'NFC' && $normForm !== 'NFD') {
+        throw new InvalidArgumentException("Normalization form must be 'NFC' or 'NFD'");
+    }
+
+    $scalarRes = inspectUnicodeScalars($text);
+    $origScalars = $scalarRes['scalars'];
+    if ($origScalars === null) {
+        return [
+            'original' => $text,
+            'normalized' => null,
+            'form' => $normForm,
+            'status' => 'unavailable',
+            'reason' => 'Invalid Unicode scalar input',
+            'unicodeVersion' => '18.0.0',
+            'changed' => null,
+            'isCompatibilityForm' => false,
+            'hasDevanagariNuqtaExclusion' => null,
+            'sourceScalarCount' => null,
+            'normalizedScalarCount' => null,
+            'spans' => null,
+        ];
+    }
+
+    $normalized = $normForm === 'NFC' ? Unicode::nfc($text) : Unicode::nfd($text);
+    $normScalars = Unicode::codePoints($normalized);
+    $nfdOf = static fn(array $slice): string => Unicode::nfd(Unicode::fromCodePoints($slice));
+    $spans = [];
+    $i = 0;
+    $j = 0;
+    $nOrig = count($origScalars);
+    $nNorm = count($normScalars);
+    while ($i < $nOrig && $j < $nNorm) {
+        if ($origScalars[$i] === $normScalars[$j]) {
+            $spans[] = [$i, $i + 1, $j, $j + 1];
+            ++$i;
+            ++$j;
+            continue;
+        }
+
+        $ie = $i + 1;
+        $je = $j + 1;
+        $no = $nfdOf(array_slice($origScalars, $i, $ie - $i));
+        $nn = $nfdOf(array_slice($normScalars, $j, $je - $j));
+        while ($no !== $nn) {
+            $lo = count(Unicode::codePoints($no));
+            $ln = count(Unicode::codePoints($nn));
+            if ($lo <= $ln && $ie < $nOrig) {
+                ++$ie;
+                $no = $nfdOf(array_slice($origScalars, $i, $ie - $i));
+            } elseif ($ln <= $lo && $je < $nNorm) {
+                ++$je;
+                $nn = $nfdOf(array_slice($normScalars, $j, $je - $j));
+            } elseif ($ie < $nOrig) {
+                ++$ie;
+                $no = $nfdOf(array_slice($origScalars, $i, $ie - $i));
+            } elseif ($je < $nNorm) {
+                ++$je;
+                $nn = $nfdOf(array_slice($normScalars, $j, $je - $j));
+            } else {
+                break;
+            }
+        }
+
+        $spans[] = [$i, $ie, $j, $je];
+        $i = $ie;
+        $j = $je;
+    }
+
+    if ($i < $nOrig || $j < $nNorm) {
+        $spans[] = [$i, $nOrig, $j, $nNorm];
+    }
+
+    $exclusions = [0x0929, 0x0931, 0x0934, 0x0958, 0x0959, 0x095A, 0x095B, 0x095C, 0x095D, 0x095E, 0x095F];
+    $hasExcl = false;
+    foreach ($origScalars as $cp) {
+        if (in_array($cp, $exclusions, true)) {
+            $hasExcl = true;
+            break;
+        }
+    }
+
+    return [
+        'original' => $text,
+        'normalized' => $normalized,
+        'form' => $normForm,
+        'status' => 'observed',
+        'reason' => null,
+        'unicodeVersion' => '18.0.0',
+        'changed' => $text !== $normalized,
+        'isCompatibilityForm' => false,
+        'hasDevanagariNuqtaExclusion' => $hasExcl,
+        'sourceScalarCount' => $nOrig,
+        'normalizedScalarCount' => $nNorm,
+        'spans' => $spans,
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function inspect_normalization_layers(string $text, string $form = 'NFC'): array
+{
+    return inspectNormalizationLayers($text, $form);
+}
