@@ -9,8 +9,10 @@ use InvalidArgumentException;
 use function Lipimala\inspectAksaras;
 use function Lipimala\inspectConjuncts;
 use function Lipimala\inspectMatras;
+use function Lipimala\inspectNormalizationLayers;
 use function Lipimala\inspectSyllables;
 use function Lipimala\inspectTextCounts;
+use function Lipimala\inspectUnicodeScalars;
 
 /**
  * @internal
@@ -571,4 +573,320 @@ function indicReadability(string $text, string $language = 'hindi'): array
 function indic_readability(string $text, string $language = 'hindi'): array
 {
     return indicReadability($text, $language);
+}
+
+/**
+ * @internal
+ */
+function isHrsWs(int $cp): bool
+{
+    static $ws = [0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000];
+
+    return in_array($cp, $ws, true) || ($cp >= 0x2000 && $cp <= 0x200A);
+}
+
+/**
+ * @internal
+ */
+function isHrsIndVowel(int $cp): bool
+{
+    return $cp >= 0x0904 && $cp <= 0x0914;
+}
+
+/**
+ * @internal
+ */
+function isHrsConsonant(int $cp): bool
+{
+    return ($cp >= 0x0915 && $cp <= 0x0939) || ($cp >= 0x0958 && $cp <= 0x095F);
+}
+
+/**
+ * @internal
+ */
+function isHrsMatra(int $cp): bool
+{
+    return ($cp >= 0x093E && $cp <= 0x094C) || $cp === 0x094E || $cp === 0x094F || ($cp >= 0x0955 && $cp <= 0x0957);
+}
+
+/**
+ * @internal
+ */
+function hrsRoundHalfUp(float $value, float $factor): float
+{
+    $rounded = floor($value * $factor + 0.5) / $factor;
+
+    return $rounded === 0.0 ? 0.0 : $rounded;
+}
+
+/**
+ * Compute reconciled Hindi Readability Score (HRS), HGL, and HCI from Devanagari counts.
+ *
+ * @return array<string, mixed>
+ */
+function hindiHrsFromCounts(
+    int $words,
+    int $sentences,
+    int $orthographicSyllables,
+    int $conjunctBonds,
+    int $totalMatras,
+    int $longMatras,
+): array {
+    validateReadabilityCounts(
+        $words,
+        $sentences,
+        $orthographicSyllables,
+        $conjunctBonds,
+        $totalMatras,
+        $longMatras,
+    );
+    if ($longMatras > $totalMatras) {
+        throw new InvalidArgumentException('Long matra count cannot exceed total matra count');
+    }
+
+    $sources = 'Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and '
+        .'hindi-readability v0.3.0 executable formulas.py/script.py';
+    $warning = 'Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); '
+        .'not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, '
+        .'distinct from heavy-syllable MCI';
+
+    $base = [
+        'formula' => 'Hindi-Readability-Score-HRS',
+        'formulaVersion' => 'hindi-readability-v0.3.0',
+        'language' => 'hi',
+        'reconciledSources' => $sources,
+        'calibrationWarning' => $warning,
+        'words' => $words,
+        'sentences' => $sentences,
+        'orthographicSyllables' => $orthographicSyllables,
+        'conjunctBonds' => $conjunctBonds,
+        'totalMatras' => $totalMatras,
+        'longMatras' => $longMatras,
+        'matraComplexityZeroFallback' => $totalMatras === 0,
+    ];
+
+    $unavailableReason = null;
+    if ($words === 0) {
+        $unavailableReason = 'No words supplied';
+    } elseif ($sentences === 0) {
+        $unavailableReason = 'No sentences supplied';
+    } elseif ($orthographicSyllables === 0) {
+        $unavailableReason = 'No Devanagari syllable nuclei supplied';
+    }
+
+    if ($unavailableReason !== null) {
+        $naSub = ['kind' => 'unavailable', 'value' => null, 'reason' => $unavailableReason];
+
+        return $base + [
+            'kind' => 'unavailable',
+            'reason' => $unavailableReason,
+            'avgSyllablesPerWord' => null,
+            'avgWordsPerSentence' => null,
+            'conjunctsPerWord' => null,
+            'conjunctsPer100Words' => null,
+            'matraComplexity' => null,
+            'rawHrs' => null,
+            'clippedToBounds' => null,
+            'hrs' => $naSub,
+            'hgl' => $naSub,
+            'hci' => $naSub,
+        ];
+    }
+
+    $asw = (float) ($orthographicSyllables / $words);
+    $aws = (float) ($words / $sentences);
+    $cpw = (float) ($conjunctBonds / $words);
+    $cp100 = $conjunctBonds * 100.0 / $words;
+    $mc = $totalMatras > 0 ? (float) ($longMatras / $totalMatras) : 0.0;
+    $rawHrs = 206.0 - 60.0 * $asw - 1.8 * $aws - 70.0 * $cpw - 8.0 * $mc;
+    $clipped = max(0.0, min(100.0, $rawHrs));
+    $hrsVal = hrsRoundHalfUp($clipped, 100.0);
+    $rawHgl = 10.083 - 0.1088 * $hrsVal;
+    $grade = max(1, min(13, (int) ($rawHgl >= 0.0 ? floor($rawHgl + 0.5) : 1)));
+    $rawHci = 0.4 * (min($asw, 5.0) / 5.0)
+        + 0.2 * (min($aws, 30.0) / 30.0)
+        + 0.25 * min($cpw, 1.0)
+        + 0.15 * $mc;
+    $hciVal = hrsRoundHalfUp($rawHci, 10000.0);
+
+    return $base + [
+        'kind' => 'observed',
+        'reason' => null,
+        'avgSyllablesPerWord' => $asw,
+        'avgWordsPerSentence' => $aws,
+        'conjunctsPerWord' => $cpw,
+        'conjunctsPer100Words' => $cp100,
+        'matraComplexity' => $mc,
+        'rawHrs' => $rawHrs,
+        'clippedToBounds' => $rawHrs < 0.0 || $rawHrs > 100.0,
+        'hrs' => [
+            'kind' => 'observed',
+            'value' => $hrsVal,
+            'rawValue' => $rawHrs,
+            'unit' => 'ease score (0-100)',
+            'reason' => null,
+        ],
+        'hgl' => [
+            'kind' => 'observed',
+            'value' => $grade,
+            'rawValue' => $rawHgl,
+            'unit' => 'CBSE grade (1-13)',
+            'reason' => null,
+        ],
+        'hci' => [
+            'kind' => 'observed',
+            'value' => $hciVal,
+            'rawValue' => $rawHci,
+            'unit' => 'complexity index (0-1)',
+            'reason' => null,
+        ],
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function hindi_hrs_from_counts(
+    int $words,
+    int $sentences,
+    int $orthographic_syllables,
+    int $conjunct_bonds,
+    int $total_matras,
+    int $long_matras,
+): array {
+    return hindiHrsFromCounts(
+        $words,
+        $sentences,
+        $orthographic_syllables,
+        $conjunct_bonds,
+        $total_matras,
+        $long_matras,
+    );
+}
+
+/**
+ * Compute opt-in reconciled Hindi-only HRS, HGL, and HCI from Devanagari text.
+ *
+ * @return array<string, mixed>
+ */
+function hindiHrs(string $text, string $language = 'hindi'): array
+{
+    if (! in_array($language, ['sanskrit', 'hindi', 'gujarati', 'awadhi', 'braj', 'prakrit'], true)) {
+        throw new InvalidArgumentException("Unsupported syllable language profile: $language");
+    }
+
+    $sources = 'Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and '
+        .'hindi-readability v0.3.0 executable formulas.py/script.py';
+    $warning = 'Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); '
+        .'not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, '
+        .'distinct from heavy-syllable MCI';
+
+    if ($language !== 'hindi') {
+        $naReason = "HRS is calibrated for Hindi Devanagari only and does not apply to $language";
+        $naSub = ['kind' => 'N/A', 'value' => null, 'reason' => $naReason];
+
+        return [
+            'original' => $text,
+            'profile' => $language,
+            'normalization' => 'NFC',
+            'kind' => 'N/A',
+            'reason' => $naReason,
+            'formula' => 'Hindi-Readability-Score-HRS',
+            'formulaVersion' => 'hindi-readability-v0.3.0',
+            'language' => 'hi',
+            'reconciledSources' => $sources,
+            'calibrationWarning' => $warning,
+            'hrs' => $naSub,
+            'hgl' => $naSub,
+            'hci' => $naSub,
+        ];
+    }
+
+    $layer = inspectNormalizationLayers($text, 'NFC');
+    if ($layer['status'] !== 'observed') {
+        $unavailReason = 'Invalid Unicode scalar input';
+        $naSub = ['kind' => 'unavailable', 'value' => null, 'reason' => $unavailReason];
+
+        return [
+            'original' => $text,
+            'profile' => $language,
+            'normalization' => 'NFC',
+            'kind' => 'unavailable',
+            'reason' => $unavailReason,
+            'formula' => 'Hindi-Readability-Score-HRS',
+            'formulaVersion' => 'hindi-readability-v0.3.0',
+            'language' => 'hi',
+            'reconciledSources' => $sources,
+            'calibrationWarning' => $warning,
+            'hrs' => $naSub,
+            'hgl' => $naSub,
+            'hci' => $naSub,
+        ];
+    }
+
+    $cps = inspectUnicodeScalars((string) $layer['normalized'])['scalars'] ?? [];
+    $n = count($cps);
+    $longMatraSet = [0x093E, 0x0940, 0x0942, 0x0947, 0x0948, 0x094B, 0x094C];
+    $terminators = [0x0964, 0x0965, 0x2E, 0x21, 0x3F];
+    $words = 0;
+    $inWord = false;
+    $sentences = 0;
+    $inSentence = false;
+    $orthSyl = 0;
+    $conjuncts = 0;
+    $totalMatras = 0;
+    $longMatras = 0;
+
+    for ($i = 0; $i < $n; ++$i) {
+        $cp = $cps[$i];
+        $ws = isHrsWs($cp);
+        if ($ws) {
+            $inWord = false;
+        } elseif (! $inWord) {
+            ++$words;
+            $inWord = true;
+        }
+
+        if (in_array($cp, $terminators, true)) {
+            if ($inSentence) {
+                ++$sentences;
+                $inSentence = false;
+            }
+        } elseif (! $ws) {
+            $inSentence = true;
+        }
+
+        if (isHrsIndVowel($cp)) {
+            ++$orthSyl;
+        } elseif (isHrsConsonant($cp)) {
+            if ($i + 1 >= $n || $cps[$i + 1] !== 0x094D) {
+                ++$orthSyl;
+            }
+        } elseif (isHrsMatra($cp)) {
+            ++$totalMatras;
+            if (in_array($cp, $longMatraSet, true)) {
+                ++$longMatras;
+            }
+        } elseif ($cp === 0x094D && $i + 1 < $n && isHrsConsonant($cps[$i + 1])) {
+            ++$conjuncts;
+        }
+    }
+
+    if ($inSentence) {
+        ++$sentences;
+    }
+
+    return [
+        'original' => $text,
+        'profile' => $language,
+        'normalization' => 'NFC',
+    ] + hindiHrsFromCounts($words, $sentences, $orthSyl, $conjuncts, $totalMatras, $longMatras);
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function hindi_hrs(string $text, string $language = 'hindi'): array
+{
+    return hindiHrs($text, $language);
 }

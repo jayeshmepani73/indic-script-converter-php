@@ -1,0 +1,193 @@
+{
+  "cases": [
+    {
+      "name": "exact_target",
+      "input": 500,
+      "target": 500,
+      "tolerance": 100,
+      "provenance": "independent-corpus-calibration-v1",
+      "expected": {
+        "kind": "observed",
+        "value": 1.0,
+        "reason": null,
+        "input": 500.0,
+        "target": 500.0,
+        "tolerance": 100.0,
+        "distance": 0.0,
+        "distanceScale": 1,
+        "clampedToZero": false,
+        "requiresIndependentCalibration": true,
+        "provenance": "independent-corpus-calibration-v1",
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "within_tolerance",
+      "input": 525,
+      "target": 500,
+      "tolerance": 100,
+      "provenance": "independent-corpus-calibration-v1",
+      "expected": {
+        "kind": "observed",
+        "value": 0.75,
+        "reason": null,
+        "input": 525.0,
+        "target": 500.0,
+        "tolerance": 100.0,
+        "distance": 25.0,
+        "distanceScale": 1,
+        "clampedToZero": false,
+        "requiresIndependentCalibration": true,
+        "provenance": "independent-corpus-calibration-v1",
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "negative_offset",
+      "input": 440,
+      "target": 500,
+      "tolerance": 100,
+      "provenance": "independent-corpus-calibration-v1",
+      "expected": {
+        "kind": "observed",
+        "value": 0.4,
+        "reason": null,
+        "input": 440.0,
+        "target": 500.0,
+        "tolerance": 100.0,
+        "distance": 60.0,
+        "distanceScale": 1,
+        "clampedToZero": false,
+        "requiresIndependentCalibration": true,
+        "provenance": "independent-corpus-calibration-v1",
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "upper_boundary",
+      "input": 600,
+      "target": 500,
+      "tolerance": 100,
+      "provenance": null,
+      "expected": {
+        "kind": "observed",
+        "value": 0.0,
+        "reason": null,
+        "input": 600.0,
+        "target": 500.0,
+        "tolerance": 100.0,
+        "distance": 100.0,
+        "distanceScale": 1,
+        "clampedToZero": false,
+        "requiresIndependentCalibration": true,
+        "provenance": null,
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "lower_boundary",
+      "input": 400,
+      "target": 500,
+      "tolerance": 100,
+      "provenance": null,
+      "expected": {
+        "kind": "observed",
+        "value": 0.0,
+        "reason": null,
+        "input": 400.0,
+        "target": 500.0,
+        "tolerance": 100.0,
+        "distance": 100.0,
+        "distanceScale": 1,
+        "clampedToZero": false,
+        "requiresIndependentCalibration": true,
+        "provenance": null,
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "clamped_above",
+      "input": 700,
+      "target": 500,
+      "tolerance": 100,
+      "provenance": "calibrated",
+      "expected": {
+        "kind": "observed",
+        "value": 0.0,
+        "reason": null,
+        "input": 700.0,
+        "target": 500.0,
+        "tolerance": 100.0,
+        "distance": 200.0,
+        "distanceScale": 1,
+        "clampedToZero": true,
+        "requiresIndependentCalibration": true,
+        "provenance": "calibrated",
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "clamped_below",
+      "input": 250,
+      "target": 500,
+      "tolerance": 100,
+      "provenance": "calibrated",
+      "expected": {
+        "kind": "observed",
+        "value": 0.0,
+        "reason": null,
+        "input": 250.0,
+        "target": 500.0,
+        "tolerance": 100.0,
+        "distance": 250.0,
+        "distanceScale": 1,
+        "clampedToZero": true,
+        "requiresIndependentCalibration": true,
+        "provenance": "calibrated",
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "zero_tolerance",
+      "input": 500,
+      "target": 500,
+      "tolerance": 0,
+      "provenance": null,
+      "expected": {
+        "kind": "unavailable",
+        "value": null,
+        "reason": "Tolerance half-width is zero",
+        "input": 500.0,
+        "target": 500.0,
+        "tolerance": 0.0,
+        "distance": null,
+        "distanceScale": 1,
+        "clampedToZero": null,
+        "requiresIndependentCalibration": true,
+        "provenance": null,
+        "formulaVersion": "1.0"
+      }
+    },
+    {
+      "name": "large_scale_overflow_guard",
+      "input": 1e+308,
+      "target": -1e+308,
+      "tolerance": 1.5e+308,
+      "provenance": null,
+      "expected": {
+        "kind": "observed",
+        "value": 0.0,
+        "reason": null,
+        "input": 1e+308,
+        "target": -1e+308,
+        "tolerance": 1.5e+308,
+        "distance": null,
+        "distanceScale": 2,
+        "clampedToZero": true,
+        "requiresIndependentCalibration": true,
+        "provenance": null,
+        "formulaVersion": "1.0"
+      }
+    }
+  ]
+}

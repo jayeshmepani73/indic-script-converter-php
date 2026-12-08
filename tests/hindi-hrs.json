@@ -1,0 +1,624 @@
+{
+  "textCases": [
+    {
+      "name": "easy",
+      "text": "यह एक बच्चा है। वह खेलता है। घर अच्छा है। माँ पानी लाई।",
+      "language": "hindi",
+      "expected": {
+        "original": "यह एक बच्चा है। वह खेलता है। घर अच्छा है। माँ पानी लाई।",
+        "profile": "hindi",
+        "normalization": "NFC",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 13,
+        "sentences": 4,
+        "orthographicSyllables": 23,
+        "conjunctBonds": 2,
+        "totalMatras": 11,
+        "longMatras": 11,
+        "matraComplexityZeroFallback": false,
+        "kind": "observed",
+        "reason": null,
+        "avgSyllablesPerWord": 1.7692307692307692,
+        "avgWordsPerSentence": 3.25,
+        "conjunctsPerWord": 0.15384615384615385,
+        "conjunctsPer100Words": 15.384615384615385,
+        "matraComplexity": 1.0,
+        "rawHrs": 75.22692307692309,
+        "clippedToBounds": false,
+        "hrs": {
+          "kind": "observed",
+          "value": 75.23,
+          "rawValue": 75.22692307692309,
+          "unit": "ease score (0-100)",
+          "reason": null
+        },
+        "hgl": {
+          "kind": "observed",
+          "value": 2,
+          "rawValue": 1.8979759999999999,
+          "unit": "CBSE grade (1-13)",
+          "reason": null
+        },
+        "hci": {
+          "kind": "observed",
+          "value": 0.3517,
+          "rawValue": 0.3516666666666667,
+          "unit": "complexity index (0-1)",
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "medium",
+      "text": "भारत में शिक्षा का स्तर तेजी से बदल रहा है। सरकार नई नीतियां बना रही है।",
+      "language": "hindi",
+      "expected": {
+        "original": "भारत में शिक्षा का स्तर तेजी से बदल रहा है। सरकार नई नीतियां बना रही है।",
+        "profile": "hindi",
+        "normalization": "NFC",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 16,
+        "sentences": 2,
+        "orthographicSyllables": 32,
+        "conjunctBonds": 2,
+        "totalMatras": 17,
+        "longMatras": 15,
+        "matraComplexityZeroFallback": false,
+        "kind": "observed",
+        "reason": null,
+        "avgSyllablesPerWord": 2.0,
+        "avgWordsPerSentence": 8.0,
+        "conjunctsPerWord": 0.125,
+        "conjunctsPer100Words": 12.5,
+        "matraComplexity": 0.8823529411764706,
+        "rawHrs": 55.791176470588226,
+        "clippedToBounds": false,
+        "hrs": {
+          "kind": "observed",
+          "value": 55.79,
+          "rawValue": 55.791176470588226,
+          "unit": "ease score (0-100)",
+          "reason": null
+        },
+        "hgl": {
+          "kind": "observed",
+          "value": 4,
+          "rawValue": 4.013048,
+          "unit": "CBSE grade (1-13)",
+          "reason": null
+        },
+        "hci": {
+          "kind": "observed",
+          "value": 0.3769,
+          "rawValue": 0.37693627450980394,
+          "unit": "complexity index (0-1)",
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "hard",
+      "text": "संविधान की प्रस्तावना में भारत को एक संप्रभु, समाजवादी, धर्मनिरपेक्ष, लोकतांत्रिक गणराज्य घोषित किया गया है।",
+      "language": "hindi",
+      "expected": {
+        "original": "संविधान की प्रस्तावना में भारत को एक संप्रभु, समाजवादी, धर्मनिरपेक्ष, लोकतांत्रिक गणराज्य घोषित किया गया है।",
+        "profile": "hindi",
+        "normalization": "NFC",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 16,
+        "sentences": 1,
+        "orthographicSyllables": 47,
+        "conjunctBonds": 7,
+        "totalMatras": 24,
+        "longMatras": 18,
+        "matraComplexityZeroFallback": false,
+        "kind": "observed",
+        "reason": null,
+        "avgSyllablesPerWord": 2.9375,
+        "avgWordsPerSentence": 16.0,
+        "conjunctsPerWord": 0.4375,
+        "conjunctsPer100Words": 43.75,
+        "matraComplexity": 0.75,
+        "rawHrs": -35.675,
+        "clippedToBounds": true,
+        "hrs": {
+          "kind": "observed",
+          "value": 0.0,
+          "rawValue": -35.675,
+          "unit": "ease score (0-100)",
+          "reason": null
+        },
+        "hgl": {
+          "kind": "observed",
+          "value": 10,
+          "rawValue": 10.083,
+          "unit": "CBSE grade (1-13)",
+          "reason": null
+        },
+        "hci": {
+          "kind": "observed",
+          "value": 0.5635,
+          "rawValue": 0.5635416666666666,
+          "unit": "complexity index (0-1)",
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "simple_doc",
+      "text": "यह एक सरल वाक्य है।",
+      "language": "hindi",
+      "expected": {
+        "original": "यह एक सरल वाक्य है।",
+        "profile": "hindi",
+        "normalization": "NFC",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 5,
+        "sentences": 1,
+        "orthographicSyllables": 10,
+        "conjunctBonds": 1,
+        "totalMatras": 2,
+        "longMatras": 2,
+        "matraComplexityZeroFallback": false,
+        "kind": "observed",
+        "reason": null,
+        "avgSyllablesPerWord": 2.0,
+        "avgWordsPerSentence": 5.0,
+        "conjunctsPerWord": 0.2,
+        "conjunctsPer100Words": 20.0,
+        "matraComplexity": 1.0,
+        "rawHrs": 55.0,
+        "clippedToBounds": false,
+        "hrs": {
+          "kind": "observed",
+          "value": 55.0,
+          "rawValue": 55.0,
+          "unit": "ease score (0-100)",
+          "reason": null
+        },
+        "hgl": {
+          "kind": "observed",
+          "value": 4,
+          "rawValue": 4.099,
+          "unit": "CBSE grade (1-13)",
+          "reason": null
+        },
+        "hci": {
+          "kind": "observed",
+          "value": 0.3933,
+          "rawValue": 0.3933333333333333,
+          "unit": "complexity index (0-1)",
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "zero_matras",
+      "text": "कमल घर चल।",
+      "language": "hindi",
+      "expected": {
+        "original": "कमल घर चल।",
+        "profile": "hindi",
+        "normalization": "NFC",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 3,
+        "sentences": 1,
+        "orthographicSyllables": 7,
+        "conjunctBonds": 0,
+        "totalMatras": 0,
+        "longMatras": 0,
+        "matraComplexityZeroFallback": true,
+        "kind": "observed",
+        "reason": null,
+        "avgSyllablesPerWord": 2.3333333333333335,
+        "avgWordsPerSentence": 3.0,
+        "conjunctsPerWord": 0.0,
+        "conjunctsPer100Words": 0.0,
+        "matraComplexity": 0.0,
+        "rawHrs": 60.6,
+        "clippedToBounds": false,
+        "hrs": {
+          "kind": "observed",
+          "value": 60.6,
+          "rawValue": 60.6,
+          "unit": "ease score (0-100)",
+          "reason": null
+        },
+        "hgl": {
+          "kind": "observed",
+          "value": 3,
+          "rawValue": 3.48972,
+          "unit": "CBSE grade (1-13)",
+          "reason": null
+        },
+        "hci": {
+          "kind": "observed",
+          "value": 0.2067,
+          "rawValue": 0.20666666666666667,
+          "unit": "complexity index (0-1)",
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "gujarati_na",
+      "text": "ગુજરાત",
+      "language": "gujarati",
+      "expected": {
+        "original": "ગુજરાત",
+        "profile": "gujarati",
+        "normalization": "NFC",
+        "kind": "N/A",
+        "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to gujarati",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "hrs": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to gujarati"
+        },
+        "hgl": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to gujarati"
+        },
+        "hci": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to gujarati"
+        }
+      }
+    },
+    {
+      "name": "sanskrit_na",
+      "text": "कमलम्",
+      "language": "sanskrit",
+      "expected": {
+        "original": "कमलम्",
+        "profile": "sanskrit",
+        "normalization": "NFC",
+        "kind": "N/A",
+        "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to sanskrit",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "hrs": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to sanskrit"
+        },
+        "hgl": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to sanskrit"
+        },
+        "hci": {
+          "kind": "N/A",
+          "value": null,
+          "reason": "HRS is calibrated for Hindi Devanagari only and does not apply to sanskrit"
+        }
+      }
+    },
+    {
+      "name": "latin_unavailable",
+      "text": "hello world.",
+      "language": "hindi",
+      "expected": {
+        "original": "hello world.",
+        "profile": "hindi",
+        "normalization": "NFC",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 2,
+        "sentences": 1,
+        "orthographicSyllables": 0,
+        "conjunctBonds": 0,
+        "totalMatras": 0,
+        "longMatras": 0,
+        "matraComplexityZeroFallback": true,
+        "kind": "unavailable",
+        "reason": "No Devanagari syllable nuclei supplied",
+        "avgSyllablesPerWord": null,
+        "avgWordsPerSentence": null,
+        "conjunctsPerWord": null,
+        "conjunctsPer100Words": null,
+        "matraComplexity": null,
+        "rawHrs": null,
+        "clippedToBounds": null,
+        "hrs": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No Devanagari syllable nuclei supplied"
+        },
+        "hgl": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No Devanagari syllable nuclei supplied"
+        },
+        "hci": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No Devanagari syllable nuclei supplied"
+        }
+      }
+    },
+    {
+      "name": "punctuation_only_unavailable",
+      "text": "। । ...",
+      "language": "hindi",
+      "expected": {
+        "original": "। । ...",
+        "profile": "hindi",
+        "normalization": "NFC",
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 3,
+        "sentences": 0,
+        "orthographicSyllables": 0,
+        "conjunctBonds": 0,
+        "totalMatras": 0,
+        "longMatras": 0,
+        "matraComplexityZeroFallback": true,
+        "kind": "unavailable",
+        "reason": "No sentences supplied",
+        "avgSyllablesPerWord": null,
+        "avgWordsPerSentence": null,
+        "conjunctsPerWord": null,
+        "conjunctsPer100Words": null,
+        "matraComplexity": null,
+        "rawHrs": null,
+        "clippedToBounds": null,
+        "hrs": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No sentences supplied"
+        },
+        "hgl": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No sentences supplied"
+        },
+        "hci": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No sentences supplied"
+        }
+      }
+    }
+  ],
+  "countCases": [
+    {
+      "name": "counts_observed",
+      "inputs": [
+        13,
+        4,
+        23,
+        2,
+        11,
+        11
+      ],
+      "expected": {
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 13,
+        "sentences": 4,
+        "orthographicSyllables": 23,
+        "conjunctBonds": 2,
+        "totalMatras": 11,
+        "longMatras": 11,
+        "matraComplexityZeroFallback": false,
+        "kind": "observed",
+        "reason": null,
+        "avgSyllablesPerWord": 1.7692307692307692,
+        "avgWordsPerSentence": 3.25,
+        "conjunctsPerWord": 0.15384615384615385,
+        "conjunctsPer100Words": 15.384615384615385,
+        "matraComplexity": 1.0,
+        "rawHrs": 75.22692307692309,
+        "clippedToBounds": false,
+        "hrs": {
+          "kind": "observed",
+          "value": 75.23,
+          "rawValue": 75.22692307692309,
+          "unit": "ease score (0-100)",
+          "reason": null
+        },
+        "hgl": {
+          "kind": "observed",
+          "value": 2,
+          "rawValue": 1.8979759999999999,
+          "unit": "CBSE grade (1-13)",
+          "reason": null
+        },
+        "hci": {
+          "kind": "observed",
+          "value": 0.3517,
+          "rawValue": 0.3516666666666667,
+          "unit": "complexity index (0-1)",
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "counts_zero_words",
+      "inputs": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 0,
+        "sentences": 1,
+        "orthographicSyllables": 1,
+        "conjunctBonds": 0,
+        "totalMatras": 0,
+        "longMatras": 0,
+        "matraComplexityZeroFallback": true,
+        "kind": "unavailable",
+        "reason": "No words supplied",
+        "avgSyllablesPerWord": null,
+        "avgWordsPerSentence": null,
+        "conjunctsPerWord": null,
+        "conjunctsPer100Words": null,
+        "matraComplexity": null,
+        "rawHrs": null,
+        "clippedToBounds": null,
+        "hrs": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No words supplied"
+        },
+        "hgl": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No words supplied"
+        },
+        "hci": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No words supplied"
+        }
+      }
+    },
+    {
+      "name": "counts_zero_sentences",
+      "inputs": [
+        3,
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 3,
+        "sentences": 0,
+        "orthographicSyllables": 5,
+        "conjunctBonds": 0,
+        "totalMatras": 0,
+        "longMatras": 0,
+        "matraComplexityZeroFallback": true,
+        "kind": "unavailable",
+        "reason": "No sentences supplied",
+        "avgSyllablesPerWord": null,
+        "avgWordsPerSentence": null,
+        "conjunctsPerWord": null,
+        "conjunctsPer100Words": null,
+        "matraComplexity": null,
+        "rawHrs": null,
+        "clippedToBounds": null,
+        "hrs": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No sentences supplied"
+        },
+        "hgl": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No sentences supplied"
+        },
+        "hci": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No sentences supplied"
+        }
+      }
+    },
+    {
+      "name": "counts_zero_syllables",
+      "inputs": [
+        3,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": {
+        "formula": "Hindi-Readability-Score-HRS",
+        "formulaVersion": "hindi-readability-v0.3.0",
+        "language": "hi",
+        "reconciledSources": "Chaudhary et al. (2026) IJCRM 5(3):702-705 (Zenodo 20522230) and hindi-readability v0.3.0 executable formulas.py/script.py",
+        "calibrationWarning": "Validated by original authors on a 49-sentence corpus (Pearson r=0.81, MAE=1.67 grades); not independent proof of broad generalization; matraComplexity is long-vowel sign ratio, distinct from heavy-syllable MCI",
+        "words": 3,
+        "sentences": 1,
+        "orthographicSyllables": 0,
+        "conjunctBonds": 0,
+        "totalMatras": 0,
+        "longMatras": 0,
+        "matraComplexityZeroFallback": true,
+        "kind": "unavailable",
+        "reason": "No Devanagari syllable nuclei supplied",
+        "avgSyllablesPerWord": null,
+        "avgWordsPerSentence": null,
+        "conjunctsPerWord": null,
+        "conjunctsPer100Words": null,
+        "matraComplexity": null,
+        "rawHrs": null,
+        "clippedToBounds": null,
+        "hrs": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No Devanagari syllable nuclei supplied"
+        },
+        "hgl": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No Devanagari syllable nuclei supplied"
+        },
+        "hci": {
+          "kind": "unavailable",
+          "value": null,
+          "reason": "No Devanagari syllable nuclei supplied"
+        }
+      }
+    }
+  ]
+}

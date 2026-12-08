@@ -146,3 +146,87 @@ function reference_percentile_clip(mixed $value, array $reference, mixed $lower_
 {
     return referencePercentileClip($value, $reference, $lower_quantile, $upper_quantile);
 }
+
+/**
+ * Map an observation to [0, 1] via max(0, 1 - |x - target| / tolerance).
+ *
+ * @return array<string, mixed>
+ */
+function targetRangeUtility(mixed $value, mixed $target, mixed $tolerance, ?string $provenance = null): array
+{
+    foreach ([$value, $target, $tolerance] as $input) {
+        if ((! is_int($input) && ! is_float($input)) || ! is_finite($input)) {
+            throw new InvalidArgumentException('Inputs must be finite numbers');
+        }
+    }
+
+    $x = (float) $value;
+    $t = (float) $target;
+    $d = (float) $tolerance;
+    if ($d < 0.0) {
+        throw new InvalidArgumentException('Tolerance half-width must be nonnegative');
+    }
+
+    $cleanProvenance = null;
+    if ($provenance !== null) {
+        $trimmed = trim($provenance);
+        if ($trimmed === '') {
+            throw new InvalidArgumentException('Provenance must be a non-empty string when provided');
+        }
+        $cleanProvenance = $trimmed;
+    }
+
+    if ($d === 0.0) {
+        return [
+            'kind' => 'unavailable',
+            'value' => null,
+            'reason' => 'Tolerance half-width is zero',
+            'input' => $x,
+            'target' => $t,
+            'tolerance' => $d,
+            'distance' => null,
+            'distanceScale' => 1,
+            'clampedToZero' => null,
+            'requiresIndependentCalibration' => true,
+            'provenance' => $cleanProvenance,
+            'formulaVersion' => '1.0',
+        ];
+    }
+
+    $diff = $x - $t;
+    $scale = is_finite($diff) ? 1 : 2;
+    $scaledDistance = abs($x / $scale - $t / $scale);
+    $scaledTol = $d / $scale;
+    $ratio = $scaledDistance / $scaledTol;
+    if (! is_finite($ratio)) {
+        $clamped = true;
+        $utility = 0.0;
+    } else {
+        $raw = 1.0 - $ratio;
+        $clamped = $raw < 0.0;
+        $utility = $raw <= 0.0 ? 0.0 : $raw;
+    }
+
+    return [
+        'kind' => 'observed',
+        'value' => $utility,
+        'reason' => null,
+        'input' => $x,
+        'target' => $t,
+        'tolerance' => $d,
+        'distance' => is_finite($diff) ? abs($diff) : null,
+        'distanceScale' => $scale,
+        'clampedToZero' => $clamped,
+        'requiresIndependentCalibration' => true,
+        'provenance' => $cleanProvenance,
+        'formulaVersion' => '1.0',
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function target_range_utility(mixed $value, mixed $target, mixed $tolerance, ?string $provenance = null): array
+{
+    return targetRangeUtility($value, $target, $tolerance, $provenance);
+}

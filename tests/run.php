@@ -72,6 +72,8 @@ use function Lipimala\Validation\referenceMinMax;
 use function Lipimala\Validation\referencePercentileClip;
 use function Lipimala\Validation\referenceZScore;
 use function Lipimala\Validation\spearmanExactIntegers;
+use function Lipimala\Validation\target_range_utility;
+use function Lipimala\Validation\targetRangeUtility;
 
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/../tools/latn_iast_transliteration_verification/example_latn_iast.php';
@@ -142,6 +144,10 @@ use function Lipimala\Metrics\constraintSatisfaction;
 use function Lipimala\Metrics\cosineSimilarity;
 use function Lipimala\Metrics\hdD;
 use function Lipimala\Metrics\herdanC;
+use function Lipimala\Metrics\hindi_hrs;
+use function Lipimala\Metrics\hindi_hrs_from_counts;
+use function Lipimala\Metrics\hindiHrs;
+use function Lipimala\Metrics\hindiHrsFromCounts;
 use function Lipimala\Metrics\hindiReadabilityFromCounts;
 use function Lipimala\Metrics\honoreR;
 use function Lipimala\Metrics\indicReadability;
@@ -3014,6 +3020,60 @@ test('evidence adapter, rank precision contract, and explicit schwa policies', s
     throws(static fn(): array => inspectMovingAverageTtr(['a' => 'x'], 1));
     same(weighted_phone_edit_distance(['a'], ['a'], 1, 1, [], 0)['kind'], 'observed');
     same(compare_phone_candidates([['a']], [['a']], 1, 1, [], 0)['kind'], 'observed');
+});
+
+test('target range utility and reconciled Hindi HRS match shared vectors', static function (): void {
+    $tru = json_decode(file_get_contents(__DIR__.'/target-range-utility.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($tru['cases'] as $c) {
+        $res = targetRangeUtility($c['input'], $c['target'], $c['tolerance'], $c['provenance']);
+        same($res['kind'], $c['expected']['kind'], $c['name']);
+        if ($c['expected']['value'] === null) {
+            same($res['value'], null, $c['name']);
+        } else {
+            same(abs($res['value'] - $c['expected']['value']) <= 1e-14, true, $c['name']);
+        }
+        same($res['clampedToZero'], $c['expected']['clampedToZero'], $c['name']);
+        same($res['distanceScale'], $c['expected']['distanceScale'], $c['name']);
+        same($res['provenance'], $c['expected']['provenance'], $c['name']);
+        same(target_range_utility($c['input'], $c['target'], $c['tolerance'], $c['provenance'])['kind'], $c['expected']['kind']);
+    }
+
+    $agg = aggregateFeatureUtilities([
+        ['kind' => 'observed', 'weight' => 1.0, 'value' => targetRangeUtility(525, 500, 100, 'cal-v1')['value']],
+        ['kind' => 'observed', 'weight' => 1.0, 'value' => targetRangeUtility(500, 500, 100, 'cal-v1')['value']],
+    ]);
+    same($agg['kind'], 'observed');
+    same(abs($agg['value'] - 0.875) <= 1e-14, true);
+
+    foreach ([[NAN, 0, 1], [0, INF, 1], [0, 0, -1], [true, 0, 1], [1, 0, 1, '   ']] as $args) {
+        throws(static fn(): array => targetRangeUtility(...$args));
+    }
+
+    $hrsData = json_decode(file_get_contents(__DIR__.'/hindi-hrs.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach ($hrsData['textCases'] as $c) {
+        $res = hindiHrs($c['text'], $c['language']);
+        same($res['kind'], $c['expected']['kind'], $c['name']);
+        same($res['hrs']['value'], $c['expected']['hrs']['value'], $c['name']);
+        same($res['hgl']['value'], $c['expected']['hgl']['value'], $c['name']);
+        same($res['hci']['value'], $c['expected']['hci']['value'], $c['name']);
+        same(hindi_hrs($c['text'], $c['language'])['kind'], $c['expected']['kind']);
+    }
+    foreach ($hrsData['countCases'] as $c) {
+        $res = hindiHrsFromCounts(...$c['inputs']);
+        same($res['kind'], $c['expected']['kind'], $c['name']);
+        same($res['hrs']['value'], $c['expected']['hrs']['value'], $c['name']);
+        same(hindi_hrs_from_counts(...$c['inputs'])['kind'], $c['expected']['kind']);
+    }
+
+    $nfc = hindiHrs('केंद्र।', 'hindi');
+    $nfd = hindiHrs("क\u{0947}\u{0902}द्र।", 'hindi');
+    same($nfc['hrs']['value'], $nfd['hrs']['value']);
+    same($nfc['hgl']['value'], $nfd['hgl']['value']);
+    same($nfc['hci']['value'], $nfd['hci']['value']);
+    same(hindiHrs("\xED\xA0\x80")['kind'], 'unavailable');
+    throws(static fn(): array => hindiHrs('यह सरल वाक्य है।', 'klingon'));
+    throws(static fn(): array => hindiHrsFromCounts(1, 1, 1, 0, 1, 2));
+    throws(static fn(): array => hindiHrsFromCounts(-1, 1, 1, 0, 0, 0));
 });
 
 echo PHP_EOL, "Result: $tests tests passed; $assertions assertions passed.", PHP_EOL;
